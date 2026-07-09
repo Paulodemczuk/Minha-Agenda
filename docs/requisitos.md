@@ -26,7 +26,7 @@ O Minha Agenda é uma aplicação voltada para centralizar o calendário de comp
 ### 1. Fundação
 
 #### RF-001 - Gerenciamento de Semestres Letivos
-* **Módulo:** UnB (Acadêmico)
+* **Módulo:** Acadêmico
 * **Objetivo:** Permitir ao usuário planejar e registrar os períodos letivos da universidade para organizar suas disciplinas e prazos.
 * **Pré-requisitos:** Nenhum.
 
@@ -62,7 +62,7 @@ Cenário: Erro ao tentar cadastrar semestre com data de fim anterior à data de 
 ---
 
 #### RF-002 - Gerenciamento de Disciplinas e Controle de Faltas
-* **Módulo:** UnB (Acadêmico)
+* **Módulo:** Acadêmico
 * **Objetivo:** Permitir ao usuário cadastrar disciplinas vinculadas ao semestre ativo, definindo os créditos, a sala de aula e os horários das aulas na semana para calcular limites de falta, emitir avisos de choque de horário e gerenciar as presenças automáticas.
 * **Pré-requisitos:** RF-001 (precisa do Semestre ativo cadastrado).
 
@@ -132,13 +132,13 @@ Cenário: Atualização de dias restantes após registrar faltas
 * **Identificador (ID):** Chave primária.
 * **Título:** Texto curto.
 * **Descrição:** Texto descritivo (opcional).
-* **Contexto (Etiqueta):** Pessoal, UnB ou Empresa.
+* **Contexto (Etiqueta):** Pessoal, Acadêmico ou Profissional.
 * **Esforço:** Inteiro de 1 a 5 (padrão = 1).
 * **Data Limite (Deadline):** Data de vencimento da tarefa.
-* **ID da Disciplina (Opcional):** Vínculo com matéria se o contexto for UnB (nullable).
-* **ID do Projeto/Sprint (Opcional):** Vínculo com projeto/sprint se o contexto for Empresa (nullable).
+* **ID da Disciplina (Opcional):** Vínculo com matéria se o contexto for Acadêmico (nullable).
+* **ID do Projeto/Sprint (Opcional):** Vínculo com projeto/sprint se o contexto for Profissional (nullable).
 * **Status:** 
-  * Se contexto = Empresa: To Do, In Progress, In Review, Done (conforme RF-008).
+  * Se contexto = Profissional: To Do, In Progress, In Review, Done (conforme RF-008).
   * Se outros contextos: Pendente, Concluída.
 
 ---
@@ -152,8 +152,8 @@ Cenário: Atualização de dias restantes após registrar faltas
 1. **Configuração de Pesos de Contexto (C):**
    * O sistema deve permitir ao usuário customizar o valor dos pesos de cada contexto nas configurações do aplicativo.
    * Por padrão, a aplicação inicializa os seguintes valores de peso (default):
-     * Empresa = 3
-     * UnB = 2
+     * Profissional = 3
+     * Acadêmico = 2
      * Pessoal = 1
 2. **Cálculo do Score de Urgência:**
    * O Score é calculado com base no prazo e na prioridade intrínseca da tarefa:
@@ -174,7 +174,7 @@ Cenário: Atualização de dias restantes após registrar faltas
 ### 3. Módulo Acadêmico Completo
 
 #### RF-005 - Gerenciamento de Avaliações e Notas
-* **Módulo:** UnB (Acadêmico)
+* **Módulo:** Acadêmico
 * **Objetivo:** Permitir ao usuário cadastrar a estrutura de provas, projetos e trabalhos de cada disciplina (pesos, datas) e lançar as notas obtidas para computar a média parcial acumulada e a menção correspondente.
 * **Pré-requisitos:** RF-002 (a avaliação deve pertencer a uma disciplina existente).
 
@@ -197,7 +197,7 @@ Cenário: Atualização de dias restantes após registrar faltas
 ---
 
 #### RF-006 - Cálculo Preditivo de Menção
-* **Módulo:** UnB (Acadêmico)
+* **Módulo:** Acadêmico
 * **Objetivo:** Calcular dinamicamente a nota mínima necessária nas avaliações pendentes para alcançar a menção alvo definida na disciplina.
 * **Pré-requisitos:** RF-005 (as avaliações precisam existir e a média parcial deve estar calculada).
 
@@ -218,7 +218,7 @@ Cenário: Atualização de dias restantes após registrar faltas
 ### 4. Módulo Profissional
 
 #### RF-007 - Gerenciamento de Projetos e Sprints
-* **Módulo:** Empresa (Profissional)
+* **Módulo:** Profissional
 * **Objetivo:** Permitir ao usuário cadastrar seus projetos corporativos e gerar automaticamente toda a estrutura de sprints sequenciais para o planejamento de tarefas.
 * **Pré-requisitos:** Nenhum.
 
@@ -252,16 +252,16 @@ Cenário: Atualização de dias restantes após registrar faltas
 ---
 
 #### RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]
-* **Módulo:** Empresa (Profissional)
+* **Módulo:** Profissional
 * **Objetivo:** Implementar fluxos de trabalho avançados para as atividades da empresa, mapeando os estágios de desenvolvimento antes da conclusão.
 * **Pré-requisitos:** RF-007 e RF-003 (as tarefas corporativas herdam os status do Kanban e associam-se a sprints).
 
 ##### Regras de Negócio (Evolução Futura):
 1. **Status Estendido em Inglês:**
-   * O fluxo de Kanban corporativo do Módulo Empresa utiliza os status em inglês: `To Do`, `In Progress`, `In Review` e `Done`.
-   * As tarefas gerais dos contextos "UnB" e "Pessoal" utilizam a nomenclatura simplificada em português: `Pendente` e `Concluída`.
+   * O fluxo de Kanban corporativo do Módulo Profissional utiliza os status em inglês: `To Do`, `In Progress`, `In Review` e `Done`.
+   * As tarefas gerais dos contextos "Acadêmico" e "Pessoal" utilizam a nomenclatura simplificada em português: `Pendente` e `Concluída`.
 2. **Associação Flexível:**
-   * Uma tarefa da Empresa pode ser criada sem vínculo com nenhum Projeto ou Sprint (sendo tratada como uma atividade geral da empresa, como "Reunião de Alinhamento Semanal").
+   * Uma tarefa do contexto Profissional pode ser criada sem vínculo com nenhum Projeto ou Sprint (sendo tratada como uma atividade geral da empresa, como "Reunião de Alinhamento Semanal").
 
 ---
 
@@ -277,19 +277,19 @@ Esta seção mapeia os fluxos visuais e a usabilidade do ecossistema Minha Agend
   * **Regra de Trancamento:** Caso uma disciplina seja alterada para o status "Trancada", as suas respectivas aulas recorrentes devem sumir imediatamente da visualização do calendário e do "Resumo do Dia". A matéria trancada só deve ser visível na tela de estatísticas acadêmicas.
 * **Resumo do Dia (Daily Briefing):**
   * Uma seção focada que exibe uma visão unificada dos compromissos e tarefas urgentes que vencem ou devem ser realizadas hoje.
-* **Indicador de Sprint (Módulo Empresa):**
+* **Indicador de Sprint (Módulo Profissional):**
   * Exibição de um cabeçalho sutil e discreto no topo da Dashboard principal indicando o status da Sprint corporativa ativa (Ex: `Sprint Ativa: Sprint 42 (Restam 5 dias | Progresso: 30%)`).
 * **Filtros de Contexto:**
-  * A Dashboard deve dispor de controles visuais (ex: abas ou botões de filtro rápido) para alternar entre a exibição consolidada (todos os contextos) ou visualizar apenas um contexto isolado (ex: ver apenas compromissos/tarefas da "UnB", da "Empresa" ou "Pessoal").
+  * A Dashboard deve dispor de controles visuais (ex: abas ou botões de filtro rápido) para alternar entre a exibição consolidada (todos os contextos) ou visualizar apenas um contexto isolado (ex: ver apenas compromissos/tarefas do "Acadêmico", "Profissional" ou "Pessoal").
 * **Botão de Acesso Rápido:**
   * Um botão fixo na tela inicial para criação instantânea de tarefas.
 
 ### 2. Fluxo de Criação Rápida de Tarefas
 Ao clicar em "Adicionar Tarefa", o fluxo de tela deve ser dinâmico:
 1. O usuário digita o título da tarefa.
-2. O usuário seleciona a etiqueta de contexto (UnB, Empresa, Pessoal).
-3. **Se contexto = UnB:** O formulário exibe um campo de seleção opcional (nullable) contendo as disciplinas ativas. O usuário pode deixar sem disciplina (para tarefas gerais da faculdade, como "Ir na SAA").
-4. **Se contexto = Empresa:** O formulário exibe um campo de seleção opcional (nullable) contendo os projetos ativos. O usuário pode deixar sem projeto (para tarefas gerais da empresa, como "Preencher folha de ponto").
+2. O usuário seleciona a etiqueta de contexto (Acadêmico, Profissional, Pessoal).
+3. **Se contexto = Acadêmico:** O formulário exibe um campo de seleção opcional (nullable) contendo as disciplinas ativas. O usuário pode deixar sem disciplina (para tarefas gerais da faculdade, como "Ir na SAA").
+4. **Se contexto = Profissional:** O formulário exibe um campo de seleção opcional (nullable) contendo os projetos ativos. O usuário pode deixar sem projeto (para tarefas gerais da empresa, como "Preencher folha de ponto").
 
 ### 3. Cancelamento de Aula e Feriados
 * **Cancelamento de Aula:**
@@ -353,11 +353,11 @@ Os requisitos não-funcionais definem as restrições técnicas, de qualidade, s
 
 Esta seção documenta as simplificações deliberadas e tratamentos de exceção adotados para o MVP, visando manter o desenvolvimento ágil e evitar o excesso de complexidade técnica inicial.
 
-### 1. Ajustes e Propagação de Datas em Sprints (Módulo Empresa)
+### 1. Ajustes e Propagação de Datas em Sprints (Módulo Profissional)
 * **Cenário:** Se o usuário precisar alterar a data de início ou fim de uma Sprint em andamento após a geração automática em lote (Bulk Insert) do projeto.
 * **Mitigação no MVP:** A automação limita-se à criação inicial do projeto. Qualquer ajuste posterior de calendário de uma Sprint específica deve ser feito de forma manual pelo usuário no frontend, evitando complexidades de recálculo encadeado de datas no backend.
 
-### 2. Normalização de Pesos das Avaliações (Módulo UnB)
+### 2. Normalização de Pesos das Avaliações (Módulo Acadêmico)
 * **Cenário:** Se a soma dos pesos das avaliações cadastradas em uma disciplina for diferente de 10 (ex: pesos distribuídos em escala de 100 pontos, ou professor que adiciona uma prova extra flutuante).
 * **Mitigação no MVP:** O backend calculará a média parcial e as notas necessárias normalizando a fração com base na soma real dos pesos cadastrados, em vez de assumir uma divisão fixa por 10. A nota final resultante sempre será normalizada para a escala clássica de 0.0 a 10.0 para determinação da menção UnB.
 

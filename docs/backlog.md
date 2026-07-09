@@ -1,4 +1,4 @@
-# Backlog - Módulo 1: Fundação (Acadêmico UnB)
+# Backlog - Módulo 1: Fundação (Acadêmico)
 
 Este documento centraliza as histórias de usuário e tarefas técnicas necessárias para a implementação do Módulo de Fundação (RF-001 e RF-002), utilizando uma divisão profissional por camadas (Fatias Horizontais).
 
@@ -33,7 +33,7 @@ Como usuário do Minha Agenda, quero cadastrar e gerenciar meus semestres letivo
 
 ## [MA-002] US02 - Disciplinas e Controle de Faltas (RF-002)
 
-Como estudante da UnB, quero cadastrar disciplinas vinculadas ao semestre ativo, definindo os horários das aulas e créditos, para calcular meus limites e gerenciar faltas.
+Como estudante, quero cadastrar disciplinas vinculadas ao semestre ativo, definindo os horários das aulas e créditos, para calcular meus limites e gerenciar faltas.
 
 ### Critérios de Aceitação (Definition of Done - DoD)
 - [ ] Toda disciplina deve estar vinculada a um semestre letivo ativo.
