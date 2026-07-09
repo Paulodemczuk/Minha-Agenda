@@ -1,0 +1,27 @@
+# Python (Compilados e Ambientes)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.env
+
+# NodeJS & Next.js
+node_modules/
+.next/
+out/
+build/
+.npm
+
+# Ferramentas e IDEs
+.vscode/
+.idea/
+.gemini/
+.agents/
+
+# Arquivos do Sistema Operacional
+Thumbs.db
+desktop.ini
+.DS_Store
