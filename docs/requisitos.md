@@ -81,11 +81,18 @@ Cenário: Erro ao tentar cadastrar semestre com data de fim anterior à data de 
 1. **Cálculo do Limite de Faltas (Horas):**
    * Limite de Faltas (Horas) = Créditos * 15 * 0.25
 2. **Cálculo de Dias de Falta Permitidos (Exibição Inicial):**
-   * Dias Permitidos = Parte Inteira de ( (Limite de Faltas (Horas) - 0.1) / Horas por Encontro )
+   * Se o resto da divisão de Limite de Faltas (Horas) por Horas por Encontro for igual a zero:
+     * Dias Permitidos = (Limite de Faltas (Horas) / Horas por Encontro) - 1
+   * Caso contrário:
+     * Dias Permitidos = Parte Inteira de (Limite de Faltas (Horas) / Horas por Encontro)
 3. **Cálculo de Dias de Falta Restantes:**
    * Horas Restantes = Limite de Faltas (Horas) - Faltas Acumuladas (Horas)
-   * Dias Restantes = Parte Inteira de ( (Horas Restantes - 0.1) / Horas por Encontro )
-   * Se as Horas Restantes forem menores ou iguais a zero, exibe "0 dias de falta restantes" e alerta sobre a reprovação.
+   * Se Horas Restantes for menor ou igual a zero:
+     * Dias Restantes = 0
+   * Senão se o resto da divisão de Horas Restantes por Horas por Encontro for igual a zero:
+     * Dias Restantes = (Horas Restantes / Horas por Encontro) - 1
+   * Senão:
+     * Dias Restantes = Parte Inteira de (Horas Restantes / Horas por Encontro)
 4. **Presença por Omissão (Default):**
    * O sistema assume presença automática de 100% nas aulas. O contador de faltas só incrementa se o usuário marcar ativamente a falta no dia da aula no calendário.
 5. **Aviso de Choque de Horários:**
@@ -117,7 +124,7 @@ Cenário: Atualização de dias restantes após registrar faltas
   Quando o sistema calcular o status
   Então as Horas Restantes devem ser "11" horas
   E os Dias de Falta Restantes exibidos devem ser "5" dias.
-  (Cálculo: Parte Inteira de ( (11 - 0.1) / 2 ) = 5)
+  (Cálculo: Como 11 não é divisível por 2 de forma exata, Dias Restantes = Parte Inteira de (11 / 2) = 5)
 
 ---
 
@@ -163,9 +170,10 @@ Cenário: Atualização de dias restantes após registrar faltas
        * O cálculo do Score para essas tarefas passa a ser: `Score = (C * Esforço) / D_padrao`.
      * **Se a Data Limite estiver preenchida:**
        * O sistema calcula a diferença em dias: `D = Data Limite - Data Atual`.
-       * Se D menor que 0 (atrasada): `Score = (C * Esforço) * (10 + |D|)`
+       * Se D menor que 0 (atrasada): `Score = (C * Esforço) * (10 + valor_absoluto(D))`
        * Se D igual a 0 (vence hoje): `Score = (C * Esforço) * 5`
-       * Se D maior que 0 (futura): `Score = (C * Esforço) / D`
+       * Se D maior que 0 (futura): `Score = (C * Esforço) / raiz_quadrada(D)`
+       *(Nota: O uso da raiz quadrada no divisor D amortece o impacto de prazos longos, evitando que tarefas de alto esforço fiquem excessivamente desvalorizadas na priorização da Dashboard quando o prazo ainda está distante).*
 3. **Ordenação da Fila:**
    * A Dashboard deve exibir as tarefas não concluídas ordenadas do maior `Score` para o menor.
 
@@ -242,8 +250,10 @@ Cenário: Atualização de dias restantes após registrar faltas
 ##### Regras de Negócio:
 1. **Geração Automatizada de Sprints (Bulk Insert):**
    * Ao salvar um novo projeto, o backend deve gerar automaticamente a quantidade solicitada de sprints de forma encadeada (a Sprint N+1 inicia no dia seguinte ao término da Sprint N).
-2. **Deadline Automático de Tarefas:**
-   * Toda tarefa associada a uma Sprint que não tenha uma data limite preenchida pelo usuário herdará automaticamente a Data de Fim daquela Sprint como seu prazo limite (Deadline). O backend deve preencher e gravar fisicamente esse valor na tabela de tarefas no banco de dados, visando manter as consultas do Score de Urgência performáticas.
+2. **Deadline Automático de Tarefas (Abordagem Dinâmica):**
+   * Toda tarefa associada a uma Sprint que não tenha uma data limite preenchida pelo usuário terá o seu prazo limite calculado dinamicamente pelo backend. O campo data_limite da tabela de tarefas permanece nulo no banco de dados.
+   * Ao buscar as tarefas (para a Dashboard ou relatórios), o backend executa uma junção (JOIN) com a tabela de Sprints e assume a data de fim da sprint associada se o prazo da tarefa for nulo (equivalente a COALESCE(tarefa.data_limite, sprint.data_fim)).
+   * Isso garante consistência de dados: se a data de fim de uma Sprint for alterada no futuro, o deadline de todas as suas tarefas vinculadas sem prazo explícito é automaticamente atualizado em tempo de execução, sem necessidade de atualizações em lote ou em cascata no banco de dados.
 3. **Cálculo de Progresso da Sprint:**
    * O progresso da sprint ativa do projeto é calculado com base na estimativa de Esforço (pontos de 1 a 5) das tarefas associadas a ela:
      * Progresso (%) = (Soma do Esforço das Tarefas com Status "Done") / (Soma do Esforço de Todas as Tarefas da Sprint) * 100
@@ -355,7 +365,7 @@ Esta seção documenta as simplificações deliberadas e tratamentos de exceçã
 
 ### 1. Ajustes e Propagação de Datas em Sprints (Módulo Profissional)
 * **Cenário:** Se o usuário precisar alterar a data de início ou fim de uma Sprint em andamento após a geração automática em lote (Bulk Insert) do projeto.
-* **Mitigação no MVP:** A automação limita-se à criação inicial do projeto. Qualquer ajuste posterior de calendário de uma Sprint específica deve ser feito de forma manual pelo usuário no frontend, evitando complexidades de recálculo encadeado de datas no backend.
+* **Mitigação no MVP:** O ajuste de calendário de uma Sprint específica pode ser feito de forma manual no frontend e persistido no backend. Graças ao cálculo dinâmico de deadlines (RF-007), as tarefas da Sprint herdarão o novo prazo de término de forma automática na Dashboard sem a necessidade de lógicas complexas de propagação em cascata na tabela de tarefas.
 
 ### 2. Normalização de Pesos das Avaliações (Módulo Acadêmico)
 * **Cenário:** Se a soma dos pesos das avaliações cadastradas em uma disciplina for diferente de 10 (ex: pesos distribuídos em escala de 100 pontos, ou professor que adiciona uma prova extra flutuante).
