@@ -9,8 +9,8 @@ Este documento detalha o ciclo de vida do desenvolvimento do MVP do ecossistema 
 | Fase | Objetivo Principal | Principais Critérios de Aceite | Status |
 | :--- | :--- | :--- | :--- |
 | **Fase 1: Concepção & Requisitos** | Alinhar o escopo de negócio e limites do MVP. | Requisitos funcionais e regras descritas em markdown. | **Concluída** |
-| **Fase 2: Gestão, Backlog & ADRs** | Planejar a execução e registrar decisões de stack. | Backlog do Módulo 1 criado e ADRs primordiais registradas. | **Em Progresso** |
-| **Fase 3: Modelagem & Design de APIs** | Desenhar banco e rotas de todos os módulos. | Esquemas de tabelas e endpoints documentados para todo o ecossistema. | Pendente |
+| **Fase 2: Gestão, Backlog & ADRs** | Planejar a execução e registrar decisões de stack. | Backlog do Módulo 1 criado e ADRs primordiais registradas. | **Concluída** |
+| **Fase 3: Modelagem & Design de APIs** | Desenhar banco e rotas de todos os módulos. | Esquemas de tabelas e endpoints documentados para todo o ecossistema. | **Concluída** |
 | **Fase 4: Infraestrutura, CI & Setup** | Isolar ambiente com Docker e garantir CI. | Containers de banco/redis conectados e pipeline de CI (Actions) ativa. | Pendente |
 | **Fase 5: Código & Testes (Módulo 1)** | Implementar a base de Semestres e Disciplinas. | Backend e Frontend de semestres e disciplinas integrados com testes de falta/choque. | Pendente |
 | **Fase 6: Código & Testes (Módulo 3)** | Implementar Avaliações e Menções Preditivas. | Cálculo de média parcial e simulação de notas necessárias operacionais. | Pendente |
@@ -38,8 +38,8 @@ Mapeamento das tarefas de engenharia e registro formal das escolhas de arquitetu
 * **Objetivo:** Organizar a execução do projeto e justificar decisões de infraestrutura.
 * **Critério de Aceite (DoD):**
   - [x] Backlog do Módulo 1 (Fundação) criado com identificadores e tags em [backlog.md](backlog.md).
-  - [ ] Repositório Git remoto inicializado e configurado no GitHub.
-  - [ ] Quadro de tarefas operacional estruturado (Jira ou GitHub Projects) contendo os cartões do Módulo 1.
+  - [x] Repositório Git remoto inicializado e configurado no GitHub.
+  - [x] Quadro de tarefas operacional estruturado (Jira ou GitHub Projects) contendo os cartões do Módulo 1.
   - [x] Decisões arquiteturais primordiais (FastAPI, SQLAlchemy, Docker, Redis) unificadas e salvas em [decisoes_arquitetura.md](decisoes_arquitetura.md).
 * **Transition Gate:** Repositório configurado, quadro de tarefas carregado e decisões primordiais registradas.
 
@@ -50,10 +50,11 @@ Planejamento das estruturas de dados e dos contratos das rotas da aplicação de
 
 * **Objetivo:** Desenhar o banco de dados e os formatos de payload da API antes do código para evitar retrabalho.
 * **Critério de Aceite (DoD):**
-  - [ ] Criação do Diagrama Entidade-Relacionamento (DER) mapeando tabelas, tipos de dados e chaves de todo o ecossistema (Semestre, Disciplina, AulaCancelada, Feriado, Avaliacao, Projeto, Sprint, Tarefa).
-  - [ ] Dicionário de dados das tabelas estruturado no arquivo `docs/modelagem_banco.md`.
-  - [ ] Especificação técnica de todas as rotas de API (métodos, paths, payloads de entrada/saída) no arquivo `docs/contratos_api.md`.
-* **Transition Gate:** Modelagem de banco e design de rotas da API aprovados tecnicamente para início da infraestrutura.
+  - [x] Criação do Diagrama Entidade-Relacionamento (DER) mapeando tabelas, tipos de dados e chaves de todo o ecossistema (Semestre, Disciplina, AulaCancelada, Feriado, Avaliacao, Projeto, Sprint, Tarefa, Compromisso) em [modelagem.md](modelagem.md).
+  - [x] Dicionário de dados das 9 tabelas estruturado no arquivo [modelagem.md](modelagem.md).
+  - [x] Especificação técnica de todas as rotas de API (métodos, paths, payloads de entrada/saída) no arquivo [api_contratos.md](api_contratos.md).
+  - [x] Estrutura de diretórios do Backend FastAPI sob a Clean Architecture em [arquitetura_backend.md](arquitetura_backend.md).
+* **Transition Gate:** Modelagem de banco, design de rotas da API e estrutura de diretórios aprovados tecnicamente para início da infraestrutura.
 
 ---
 
