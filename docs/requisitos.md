@@ -128,6 +128,58 @@ Cenário: Atualização de dias restantes após registrar faltas
 
 ---
 
+#### RF-009 - Gerenciamento de Compromissos (Eventos)
+* **Módulo:** Fundação / Agenda
+* **Objetivo:** Permitir ao usuário agendar compromissos com horário marcado ou de dia inteiro (ex: reuniões, consultas, provas, eventos) para visualização na timeline da Dashboard e no calendário, sem interferir no algoritmo de priorização de tarefas (RF-004).
+* **Pré-requisitos:** Nenhum (vínculos com Disciplinas ou Projetos são opcionais).
+
+##### Campos da Entidade Compromisso:
+* **Identificador (ID):** Chave primária gerada pelo sistema.
+* **Título:** Texto curto descritivo (ex: "Reunião de Alinhamento", "Consulta Médica").
+* **Descrição:** Texto descritivo detalhado (opcional).
+* **Data e Hora de Início:** Data e hora de início (exibição em padrão brasileiro: `10/08/2026 14:00`).
+* **Data e Hora de Fim:** Data e hora de término (exibição em padrão brasileiro: `10/08/2026 15:00`).
+* **Dia Inteiro (is_all_day):** Booleano (padrão = false). Se verdadeiro, o sistema ignora o horário específico e exibe o evento no topo do dia.
+* **Local / Link:** Texto curto contendo local físico ou URL de reunião remota (opcional).
+* **Contexto (Etiqueta):** Pessoal, Acadêmico ou Profissional.
+* **ID da Disciplina (Opcional):** Vínculo com matéria se o contexto for Acadêmico (nullable).
+* **ID do Projeto (Opcional):** Vínculo com projeto se o contexto for Profissional (nullable).
+
+##### Regras de Negócio:
+1. **Validação Temporal:**
+   * A `Data e Hora de Fim` deve ser estritamente posterior à `Data e Hora de Início`.
+2. **Aviso de Choque de Horários (Alerta Suave):**
+   * Ao cadastrar ou editar um compromisso que possua horário definido (`is_all_day = false`), o backend deve verificar se há sobreposição de horário com outro compromisso ativo no mesmo dia.
+   * Havendo choque, o backend retorna uma resposta de aviso (warning) detalhando os eventos colidentes, mas permite o salvamento se o usuário confirmar a operação.
+3. **Isolamento do Algoritmo de Priorização (RF-004):**
+   * Compromissos não possuem estimativa de esforço nem pontuação de urgência. Eles não entram na fila ordenada de tarefas da Dashboard, sendo exibidos exclusivamente na grade horária/timeline do dia de acordo com seu horário de início.
+4. **Comportamento no Calendário e Dashboard:**
+   * Compromissos agendados são plotados no calendário semanal e na visualização diária da Dashboard no respectivo dia de ocorrência.
+
+##### Cenários de Comportamento:
+
+Cenário: Cadastro de compromisso com sucesso
+  Dado que o usuário deseja agendar "Reunião de Alinhamento"
+  E define o início como "10/08/2026 às 14:00" e fim como "10/08/2026 às 15:00"
+  Quando o usuário confirmar o cadastro
+  Então o sistema deve salvar o compromisso no banco de dados
+  E exibir o compromisso na timeline das 14:00 da Dashboard.
+
+Cenário: Erro ao tentar cadastrar compromisso com horário final anterior ao inicial
+  Dado que o usuário tenta agendar um compromisso
+  E define o início como "10/08/2026 às 15:00" e fim como "10/08/2026 às 14:00"
+  Quando o usuário confirmar a criação
+  Então o sistema deve rejeitar a criação
+  E exibir a mensagem: "A data e hora de término deve ser posterior à data e hora de início."
+
+Cenário: Aviso suave ao agendar compromisso com choque de horário
+  Dado que já existe um compromisso "Consulta Médica" das 14:00 às 15:00 no dia "10/08/2026"
+  Quando o usuário tenta cadastrar "Reunião de Equipe" das 14:30 às 15:30 no mesmo dia
+  Então o backend deve retornar um aviso de sobreposição com "Consulta Médica"
+  E solicitar confirmação do usuário para concluir o agendamento.
+
+---
+
 ### 2. Módulo Tarefas
 
 #### RF-003 - Gerenciamento Geral de Tarefas (To-Do)
