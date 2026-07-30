@@ -14,9 +14,12 @@ on:
       - 'mkdocs.yml'
       - '.github/workflows/ci-docs.yml'
 
+permissions:
+  contents: write
+
 jobs:
-  build-docs:
-    name: MkDocs Documentation Build
+  build-and-deploy-docs:
+    name: MkDocs Documentation Build & Deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,5 +39,10 @@ jobs:
       - name: Build MkDocs Site
         run: |
           cd backend
-          pip install mkdocs mkdocs-material
           mkdocs build --strict -f ../mkdocs.yml
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd backend
+          mkdocs gh-deploy --force -f ../mkdocs.yml
