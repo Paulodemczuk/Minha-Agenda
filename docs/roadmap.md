@@ -11,7 +11,7 @@ Este documento detalha o ciclo de vida do desenvolvimento do MVP do ecossistema 
 | **Fase 1: Concepção & Requisitos** | Alinhar o escopo de negócio e limites do MVP. | Requisitos funcionais e regras descritas em markdown. | **Concluída** |
 | **Fase 2: Gestão, Backlog & ADRs** | Planejar a execução e registrar decisões de stack. | Backlog do Módulo 1 criado e ADRs primordiais registradas. | **Concluída** |
 | **Fase 3: Modelagem & Design de APIs** | Desenhar banco e rotas de todos os módulos. | Esquemas de tabelas e endpoints documentados para todo o ecossistema. | **Concluída** |
-| **Fase 4: Infraestrutura, CI & Setup** | Isolar ambiente com Docker e garantir CI. | Containers de banco/redis conectados e pipeline de CI (Actions) ativa. | Pendente |
+| **Fase 4: Infraestrutura, CI & Setup** | Isolar ambiente com Docker e garantir CI. | Containers de banco/redis conectados e pipeline de CI (Actions) ativa. | **Concluída** |
 | **Fase 5: Código & Testes (Módulo 1)** | Implementar a base de Semestres e Disciplinas. | Backend e Frontend de semestres e disciplinas integrados com testes de falta/choque. | Pendente |
 | **Fase 6: Código & Testes (Módulo 3)** | Implementar Avaliações e Menções Preditivas. | Cálculo de média parcial e simulação de notas necessárias operacionais. | Pendente |
 | **Fase 7: Código & Testes (Módulo 4)** | Implementar Projetos, Sprints e Kanban. | Bulk insert de sprints encadeadas e progresso por esforço ativos. | Pendente |
@@ -63,15 +63,15 @@ Configuração do ecossistema local do desenvolvedor usando containers e integra
 
 * **Objetivo:** Garantir que o ambiente de desenvolvimento seja isolado, reprodutível e o código seja protegido desde o início.
 * **Critério de Aceite (DoD):**
-  - [ ] Pipeline do GitHub Actions (CI) ativa executando linters (Ruff/Black) e testes automatizados.
-  - [ ] Regras de proteção de branch configuradas no GitHub (bloqueio de commits na branch `main`).
-  - [ ] Arquivo `docker-compose.yml` configurado com PostgreSQL, Redis e esqueleto da API Backend.
-  - [ ] `Dockerfile` do backend FastAPI configurado e otimizado.
-  - [ ] Dependências do projeto declaradas em `pyproject.toml` ou `requirements.txt` (incluindo `arq`).
-  - [ ] Arquivo `.env` local (variáveis de ambiente locais e segredos) criado.
-  - [ ] Ferramenta de migrações Alembic inicializada e conectada ao banco.
-  - [ ] Estrutura e inicialização do worker `Arq` configurada para tarefas em segundo plano (background tasks).
-  - [ ] Esqueleto da aplicação FastAPI rodando e respondendo com sucesso na rota de status (`GET /health`).
+  - [x] Pipeline do GitHub Actions (CI) ativa executando linters (Ruff/Black) e testes automatizados.
+  - [x] Regras de proteção de branch configuradas no GitHub (bloqueio de commits na branch `main`).
+  - [x] Arquivo `docker-compose.yml` configurado com PostgreSQL, Redis e esqueleto da API Backend.
+  - [x] `Dockerfile` do backend FastAPI configurado e otimizado.
+  - [x] Dependências do projeto declaradas em `pyproject.toml` ou `requirements.txt` (incluindo `arq`).
+  - [x] Arquivo `.env` local (variáveis de ambiente locais e segredos) criado.
+  - [x] Ferramenta de migrações Alembic inicializada e conectada ao banco.
+  - [x] Estrutura e inicialização do worker `Arq` configurada para tarefas em segundo plano (background tasks).
+  - [x] Esqueleto da aplicação FastAPI rodando e respondendo com sucesso na rota de status (`GET /health`).
 * **Transition Gate:** Execução bem-sucedida de `docker compose up` gerando logs limpos, banco acessível e pipeline de CI configurada em verde.
 
 ---
