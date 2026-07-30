@@ -1,0 +1,52 @@
+site_name: Minha Agenda - Documentacao Tecnica
+site_description: Especificacoes, arquitetura, contratos de API e modelagem do ecossistema Minha Agenda.
+site_author: Paulo
+
+theme:
+  name: material
+  language: pt
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Alternar para modo claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Alternar para modo escuro
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Inicio: index.md
+  - Visao Geral:
+      - Roadmap: roadmap.md
+      - Backlog: backlog.md
+  - Arquitetura & Decisoes:
+      - Decisoes Arquiteturais (ADRs): decisoes_arquitetura.md
+      - Arquitetura Backend: arquitetura_backend.md
+  - Especificacoes & Design:
+      - Requisitos do Sistema: requisitos.md
+      - Modelagem de Dados (DER): modelagem.md
+      - Contratos de API REST: api_contratos.md

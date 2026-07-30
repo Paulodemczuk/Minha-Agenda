@@ -25,6 +25,8 @@ build/
 .idea/
 .gemini/
 .agents/
+site/
+
 
 # Arquivos do Sistema Operacional
 Thumbs.db
