@@ -35,7 +35,7 @@ class SemestreUpdate(BaseModel):
     data_fim: date | None = Field(None, description="Data de fim do Semestre")
 
     @model_validator(mode="after")
-    def validar_intervalo_datas(self) -> "SemestreBase":
+    def validar_intervalo_datas(self) -> "SemestreUpdate":
 
         if self.nome is not None:
             self.nome = self.nome.strip()
