@@ -1,0 +1,349 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import { BookOpen, ChevronRight, Plus, Search } from "lucide-react"
+import { cleanErrorMessage, type Semester } from "@/lib/semesters"
+import {
+  type Discipline,
+  type DisciplineFormValues,
+} from "@/lib/disciplines"
+import { DisciplineCard } from "@/components/discipline-card"
+import { DisciplineModal } from "@/components/discipline-modal"
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+
+export default function DisciplinasPage() {
+  const [semesters, setSemesters] = useState<Semester[]>([])
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>("")
+  const [disciplines, setDisciplines] = useState<Discipline[]>([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Discipline | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
+
+  // 1. Carregar lista de semestres
+  const fetchSemesters = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/semestres`)
+      if (!res.ok) return []
+      const data = await res.json()
+      const mapped: Semester[] = data.map((s: any) => ({
+        id: s.id,
+        name: s.nome,
+        startDate: s.data_inicio,
+        endDate: s.data_fim,
+      }))
+      setSemesters(mapped)
+      return mapped
+    } catch (err) {
+      console.error("Erro ao carregar semestres:", err)
+      return []
+    }
+  }
+
+  // 2. Carregar disciplinas (do semestre selecionado ou de todos os semestres se selectedSemesterId === "")
+  const fetchDisciplines = async (semId?: string, currentSemesters?: Semester[]) => {
+    try {
+      setLoading(true)
+      const url = semId
+        ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
+        : `${API_BASE}/disciplinas/`
+      const res = await fetch(url)
+      if (!res.ok) throw new Error("Erro ao carregar disciplinas.")
+      const data = await res.json()
+
+      const sMap = new Map((currentSemesters || semesters).map((s) => [s.id, s.name]))
+
+      const mapped: Discipline[] = data.map((d: any) => ({
+        id: d.id,
+        semestreId: d.semestre_id,
+        semestreName: sMap.get(d.semestre_id) || "",
+        name: d.nome,
+        acronym: d.sigla || "",
+        code: d.codigo || "",
+        professor: d.professor || "",
+        scheduleCode: d.codigo_horario || "",
+        color: d.cor || "#006633",
+        workload: d.carga_horaria,
+        hoursPerClass: d.horas_por_encontro,
+        absenceLimit: d.limite_faltas_horas,
+        absences: d.faltas_atuais_horas,
+      }))
+      setDisciplines(mapped)
+    } catch (err) {
+      console.error("Erro ao buscar disciplinas:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const isInitialMounted = useRef(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const semIdFromUrl = params.get("semestre_id")
+
+    fetchSemesters().then((sems) => {
+      const initialSemId = semIdFromUrl !== null ? semIdFromUrl : (sems.length > 0 ? sems[0].id : "")
+      setSelectedSemesterId(initialSemId)
+      fetchDisciplines(initialSemId, sems)
+      isInitialMounted.current = true
+    })
+  }, [])
+
+  useEffect(() => {
+    if (isInitialMounted.current) {
+      fetchDisciplines(selectedSemesterId)
+    }
+  }, [selectedSemesterId])
+
+  const openCreate = () => {
+    setEditing(null)
+    setError(null)
+    setModalOpen(true)
+  }
+
+  const openEdit = (discipline: Discipline) => {
+    setEditing(discipline)
+    setError(null)
+    setModalOpen(true)
+  }
+
+  const closeModal = () => {
+    setModalOpen(false)
+    setError(null)
+  }
+
+  // Ação visual com Double-Tap limpo de Registrar Falta (+ horas por encontro)
+  const handleRegisterAbsence = async (discipline: Discipline) => {
+    const newAbsences = discipline.absences + discipline.hoursPerClass
+    if (newAbsences > discipline.absenceLimit) return
+
+    try {
+      const res = await fetch(`${API_BASE}/disciplinas/${discipline.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
+      })
+
+      if (res.ok) {
+        setDisciplines((prev) =>
+          prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
+        )
+      }
+    } catch (err) {
+      console.error("Erro ao registrar falta:", err)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/disciplinas/${id}`, {
+        method: "DELETE",
+      })
+      if (res.status === 204) {
+        setDisciplines((prev) => prev.filter((d) => d.id !== id))
+      }
+    } catch (err) {
+      console.error("Erro ao deletar disciplina:", err)
+    }
+  }
+
+  const handleSubmit = async (values: DisciplineFormValues) => {
+    const targetSemesterId = values.semestreId || selectedSemesterId || (editing ? editing.semestreId : semesters[0]?.id)
+
+    if (!targetSemesterId) {
+      setError("Por favor, crie ou selecione um semestre primeiro.")
+      return
+    }
+
+    setError(null)
+    setSubmitting(true)
+
+    const isEdit = Boolean(editing)
+    const url = isEdit ? `${API_BASE}/disciplinas/${editing!.id}` : `${API_BASE}/disciplinas/`
+    const method = isEdit ? "PUT" : "POST"
+
+    const body = JSON.stringify({
+      semestre_id: targetSemesterId,
+      nome: values.name,
+      sigla: values.acronym || null,
+      codigo: values.code || null,
+      professor: values.professor || null,
+      codigo_horario: values.scheduleCode ? values.scheduleCode.toUpperCase() : null,
+      cor: values.color,
+      carga_horaria: values.workload,
+      horas_por_encontro: values.hoursPerClass,
+      limite_faltas_horas: values.absenceLimit,
+      faltas_atuais_horas: values.absences,
+    })
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body,
+      })
+
+      if (!res.ok) {
+        const errData = await res.json()
+        const message = cleanErrorMessage(errData.detail)
+        setError(message)
+        return
+      }
+
+      await fetchDisciplines(selectedSemesterId)
+      closeModal()
+    } catch (err) {
+      setError("Não foi possível se conectar ao servidor da API.")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const filteredDisciplines = disciplines.filter(
+    (d) =>
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.acronym.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.code.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
+
+  const selectedSemester = semesters.find((s) => s.id === selectedSemesterId)
+
+  return (
+    <main className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
+        {/* Cabeçalho Responsivo */}
+        <header className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+              <BookOpen className="size-5 text-foreground" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <Link href="/" className="hover:text-foreground">
+                  Semestres
+                </Link>
+                <ChevronRight className="size-3" />
+                <span className="truncate font-medium text-foreground">
+                  {selectedSemester?.name || "Todos os Semestres"}
+                </span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  Disciplinas
+                </h1>
+                <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                  {disciplines.length}
+                </span>
+
+                {/* Resumo de Faltas Acumuladas */}
+                {disciplines.length > 0 && (() => {
+                  const totalAbsentClasses = disciplines.reduce((acc, d) => {
+                    const hPerClass = d.hoursPerClass > 0 ? d.hoursPerClass : 2
+                    return acc + Math.floor(d.absences / hPerClass)
+                  }, 0)
+
+                  return (
+                    <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                      {totalAbsentClasses === 0
+                        ? "Nenhuma falta"
+                        : `${totalAbsentClasses} ${totalAbsentClasses === 1 ? "falta" : "faltas"}`}
+                    </span>
+                  )
+                })()}
+              </div>
+            </div>
+          </div>
+
+          {/* Controles de Filtro e Busca Responsivos */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <select
+              value={selectedSemesterId}
+              onChange={(e) => setSelectedSemesterId(e.target.value)}
+              className="w-full rounded-lg border border-border bg-card/60 px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-zinc-500 sm:w-auto"
+            >
+              <option value="">Todos os Semestres</option>
+              {semesters.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+
+            <div className="relative w-full sm:w-44">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                autoComplete="off"
+                placeholder="Buscar disciplina..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Nova Disciplina
+            </button>
+          </div>
+        </header>
+
+        {/* Listagem */}
+        {loading ? (
+          <div className="mt-16 flex justify-center text-sm text-muted-foreground">
+            Carregando disciplinas do banco de dados...
+          </div>
+        ) : filteredDisciplines.length === 0 ? (
+          <div className="mt-16 flex flex-col items-center justify-center gap-3 text-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl border border-border bg-card">
+              <BookOpen className="size-6 text-muted-foreground" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-medium text-foreground">
+                {searchQuery ? "Nenhuma disciplina encontrada" : "Nenhuma disciplina cadastrada"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {searchQuery
+                  ? "Tente buscar por outro termo."
+                  : "Clique em “Nova Disciplina” para cadastrar as matérias."}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredDisciplines.map((discipline) => (
+              <DisciplineCard
+                key={discipline.id}
+                discipline={discipline}
+                showSemesterBadge={!selectedSemesterId}
+                onEdit={openEdit}
+                onDelete={handleDelete}
+                onRegisterAbsence={handleRegisterAbsence}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <DisciplineModal
+        open={modalOpen}
+        editing={editing}
+        error={error}
+        submitting={submitting}
+        semesters={semesters}
+        selectedSemesterId={selectedSemesterId}
+        onClose={closeModal}
+        onSubmit={handleSubmit}
+      />
+    </main>
+  )
+}
