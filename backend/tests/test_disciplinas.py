@@ -65,12 +65,19 @@ async def test_crud_disciplina(client: AsyncClient):
     assert res_list_canc.status_code == 200
     assert len(res_list_canc.json()) == 1
 
-    # 6. Remover cancelamento
+    # 6. Obter resumo de aulas efetivas
+    res_resumo = await client.get(f"/api/v1/disciplinas/{disciplina_id}/resumo-aulas")
+    assert res_resumo.status_code == 200
+    resumo_data = res_resumo.json()
+    assert resumo_data["total_encontros_previstos"] > 0
+    assert resumo_data["aulas_canceladas"] == 1
+
+    # 7. Remover cancelamento
     res_del_canc = await client.delete(
         f"/api/v1/disciplinas/{disciplina_id}/cancelamentos/{canc_id}"
     )
     assert res_del_canc.status_code == 204
 
-    # 7. Deletar disciplina
+    # 8. Deletar disciplina
     res_del = await client.delete(f"/api/v1/disciplinas/{disciplina_id}")
     assert res_del.status_code == 204
