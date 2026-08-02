@@ -72,12 +72,35 @@ async def test_crud_disciplina(client: AsyncClient):
     assert resumo_data["total_encontros_previstos"] > 0
     assert resumo_data["aulas_canceladas"] == 1
 
-    # 7. Remover cancelamento
+    # 7. Testar edição parcial de disciplina (troca de nome e alteração de semestre)
+    res_sem2 = await client.post(
+        "/api/v1/semestres/",
+        json={
+            "nome": "2026.2",
+            "data_inicio": "2026-08-01",
+            "data_fim": "2026-12-15",
+        },
+    )
+    assert res_sem2.status_code == 201
+    sem2_id = res_sem2.json()["id"]
+
+    res_edit = await client.put(
+        f"/api/v1/disciplinas/{disciplina_id}",
+        json={
+            "nome": "Estruturas de Dados Avançadas",
+            "semestre_id": sem2_id,
+        },
+    )
+    assert res_edit.status_code == 200
+    assert res_edit.json()["nome"] == "Estruturas de Dados Avançadas"
+    assert res_edit.json()["semestre_id"] == sem2_id
+
+    # 8. Remover cancelamento
     res_del_canc = await client.delete(
         f"/api/v1/disciplinas/{disciplina_id}/cancelamentos/{canc_id}"
     )
     assert res_del_canc.status_code == 204
 
-    # 8. Deletar disciplina
+    # 9. Deletar disciplina
     res_del = await client.delete(f"/api/v1/disciplinas/{disciplina_id}")
     assert res_del.status_code == 204
