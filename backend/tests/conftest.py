@@ -3,6 +3,7 @@ from collections.abc import AsyncGenerator
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -11,8 +12,11 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 
-TEST_DATABASE_URL = settings.async_database_url.replace(
-    "/minha_agenda_db", "/minha_agenda_test_db"
+# URL de banco de dados exclusiva para testes (substitui nome do banco por _test)
+db_url = make_url(settings.async_database_url)
+TEST_DB_NAME = f"{db_url.database}_test"
+TEST_DATABASE_URL = db_url._replace(database=TEST_DB_NAME).render_as_string(
+    hide_password=False
 )
 
 test_engine = create_async_engine(
@@ -36,7 +40,7 @@ async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def garantir_banco_teste_existe() -> None:
-    """Garante a criação do banco minha_agenda_test_db se ele ainda não existir."""
+    """Garante a criação do banco de dados de teste se ele ainda não existir."""
     default_engine = create_async_engine(
         settings.async_database_url,
         isolation_level="AUTOCOMMIT",
@@ -45,10 +49,10 @@ async def garantir_banco_teste_existe() -> None:
     try:
         async with default_engine.connect() as conn:
             res = await conn.execute(
-                text("SELECT 1 FROM pg_database WHERE datname = 'minha_agenda_test_db'")
+                text(f"SELECT 1 FROM pg_database WHERE datname = '{TEST_DB_NAME}'")
             )
             if not res.scalar():
-                await conn.execute(text("CREATE DATABASE minha_agenda_test_db"))
+                await conn.execute(text(f"CREATE DATABASE {TEST_DB_NAME}"))
     except Exception as err:
         print(f"Aviso na criação do banco de teste: {err}")
     finally:

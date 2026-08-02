@@ -10,7 +10,8 @@ import {
 import { SemesterCard } from "@/components/semester-card"
 import { SemesterModal } from "@/components/semester-modal"
 
-const API_URL = "http://localhost:8000/api/v1/semestres"
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+const API_URL = `${API_BASE}/semestres`
 
 export default function Page() {
   const [semesters, setSemesters] = useState<Semester[]>([])
