@@ -130,29 +130,35 @@ const SHIFT_HOURS_MAP: Record<string, Record<string, [string, string]>> = {
   },
 }
 
-/** Interpreta a notação de horário da UnB (ex.: "24T23" ou "35M12") e exibe horários reais. */
+/** Interpreta a notação de horário da UnB (ex.: "24T23", "35M12" ou "2M5 2T1") e exibe horários reais. */
 export function parseUnbSchedule(code: string): string | null {
   if (!code) return null
-  const tokens = code.trim().toUpperCase().split(" ")
-  const match = tokens[0]?.match(/^([2-7]+)([MTN])([1-6]+)$/)
-  if (!match) return null
+  const tokens = code.trim().toUpperCase().split(/\s+/)
+  const parts: string[] = []
 
-  const [, daysPart, shiftPart, slotsPart] = match
-  const days = daysPart
-    .split("")
-    .map((d) => DAY_MAP[d])
-    .filter(Boolean)
-  const shift = SHIFT_MAP[shiftPart]
+  for (const token of tokens) {
+    const match = token.match(/^([2-7]+)([MTN])([1-6]+)$/)
+    if (!match) continue
 
-  const shiftHours = SHIFT_HOURS_MAP[shiftPart]
-  if (!days.length || !shift || !shiftHours) return null
+    const [, daysPart, shiftPart, slotsPart] = match
+    const days = daysPart
+      .split("")
+      .map((d) => DAY_MAP[d])
+      .filter(Boolean)
+    const shift = SHIFT_MAP[shiftPart]
+    const shiftHours = SHIFT_HOURS_MAP[shiftPart]
 
-  const slots = slotsPart.split("")
-  const firstSlot = slots[0]
-  const lastSlot = slots[slots.length - 1]
+    if (!days.length || !shift || !shiftHours) continue
 
-  const startTime = shiftHours[firstSlot]?.[0] || "08:00"
-  const endTime = shiftHours[lastSlot]?.[1] || "09:50"
+    const slots = slotsPart.split("")
+    const firstSlot = slots[0]
+    const lastSlot = slots[slots.length - 1]
 
-  return `${days.join(", ")} • ${shift} (${startTime} - ${endTime})`
+    const startTime = shiftHours[firstSlot]?.[0] || "08:00"
+    const endTime = shiftHours[lastSlot]?.[1] || "09:50"
+
+    parts.push(`${days.join(", ")} • ${shift} (${startTime} - ${endTime})`)
+  }
+
+  return parts.length > 0 ? parts.join(" | ") : null
 }

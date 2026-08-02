@@ -213,6 +213,8 @@ export function DisciplineModal({
               tooltip="Digite a notação UnB como 24T23 ou 35M12 para preencher os horários automaticamente."
               showTooltip={showTooltip}
               onToggleTooltip={() => setShowTooltip((s) => !s)}
+              onOpenTooltip={() => setShowTooltip(true)}
+              onCloseTooltip={() => setShowTooltip(false)}
             >
               <input
                 id="scheduleCode"
@@ -339,6 +341,8 @@ function Field({
   tooltip,
   showTooltip,
   onToggleTooltip,
+  onOpenTooltip,
+  onCloseTooltip,
 }: {
   label: string
   htmlFor: string
@@ -346,6 +350,8 @@ function Field({
   tooltip?: string
   showTooltip?: boolean
   onToggleTooltip?: () => void
+  onOpenTooltip?: () => void
+  onCloseTooltip?: () => void
 }) {
   return (
     <div>
@@ -358,8 +364,8 @@ function Field({
             <button
               type="button"
               onClick={onToggleTooltip}
-              onMouseEnter={onToggleTooltip}
-              onMouseLeave={onToggleTooltip}
+              onMouseEnter={onOpenTooltip}
+              onMouseLeave={onCloseTooltip}
               className="text-muted-foreground transition-colors hover:text-foreground"
               aria-label="Ajuda"
             >
@@ -389,14 +395,33 @@ function NumberInput({
   onChange: (n: number) => void
   suffix?: string
 }) {
+  const [valStr, setValStr] = useState<string>(String(value))
+
+  useEffect(() => {
+    setValStr(String(value))
+  }, [value])
+
   return (
     <div className="relative">
       <input
         id={id}
         type="number"
         min={0}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        value={valStr}
+        onChange={(e) => {
+          const raw = e.target.value
+          setValStr(raw)
+          if (raw !== "") {
+            const num = Number(raw)
+            if (!isNaN(num)) onChange(num)
+          }
+        }}
+        onBlur={() => {
+          if (valStr === "" || isNaN(Number(valStr))) {
+            setValStr("0")
+            onChange(0)
+          }
+        }}
         className={cn(inputClass, "pr-7 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
       />
       {suffix && (

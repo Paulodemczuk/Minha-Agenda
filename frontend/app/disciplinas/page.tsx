@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { BookOpen, ChevronRight, Plus, Search } from "lucide-react"
 import { cleanErrorMessage, type Semester } from "@/lib/semesters"
@@ -80,6 +80,8 @@ export default function DisciplinasPage() {
     }
   }
 
+  const isInitialMounted = useRef(false)
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const semIdFromUrl = params.get("semestre_id")
@@ -88,11 +90,14 @@ export default function DisciplinasPage() {
       const initialSemId = semIdFromUrl !== null ? semIdFromUrl : (sems.length > 0 ? sems[0].id : "")
       setSelectedSemesterId(initialSemId)
       fetchDisciplines(initialSemId, sems)
+      isInitialMounted.current = true
     })
   }, [])
 
   useEffect(() => {
-    fetchDisciplines(selectedSemesterId)
+    if (isInitialMounted.current) {
+      fetchDisciplines(selectedSemesterId)
+    }
   }, [selectedSemesterId])
 
   const openCreate = () => {
