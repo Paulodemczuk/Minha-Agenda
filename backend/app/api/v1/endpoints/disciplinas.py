@@ -7,8 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
+from app.models.aula_cancelada import AulaCancelada
 from app.models.disciplina import Disciplina
 from app.models.semestre import Semestre
+from app.schemas.aula_cancelada import (
+    AulaCanceladaCreate,
+    AulaCanceladaResponse,
+)
 from app.schemas.disciplina import (
     DisciplinaCreate,
     DisciplinaResponse,
@@ -389,4 +394,88 @@ async def deletar_disciplina(
     """Remove permanentemente uma disciplina pelo seu ID."""
     disciplina = await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
     await db.delete(disciplina)
+    await db.commit()
+
+
+@router.post(
+    "/{disciplina_id}/cancelamentos",
+    response_model=AulaCanceladaResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def registrar_aula_cancelada(
+    disciplina_id: uuid.UUID,
+    cancelamento_in: AulaCanceladaCreate,
+    db: AsyncSession = Depends(get_db),
+) -> AulaCancelada:
+    """Registra uma exceção de aula cancelada em uma data específica."""
+    await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+
+    query_duplicado = select(AulaCancelada).where(
+        AulaCancelada.disciplina_id == disciplina_id,
+        AulaCancelada.data == cancelamento_in.data,
+    )
+    res = await db.execute(query_duplicado)
+    if res.scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Esta aula já está registrada como cancelada nesta data.",
+        )
+
+    cancelamento = AulaCancelada(
+        disciplina_id=disciplina_id,
+        data=cancelamento_in.data,
+        motivo=cancelamento_in.motivo,
+    )
+    db.add(cancelamento)
+    await db.commit()
+    await db.refresh(cancelamento)
+    return cancelamento
+
+
+@router.get(
+    "/{disciplina_id}/cancelamentos",
+    response_model=list[AulaCanceladaResponse],
+    status_code=status.HTTP_200_OK,
+)
+async def listar_aulas_canceladas(
+    disciplina_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Lista todas as exceções de aulas canceladas de uma disciplina."""
+    await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+
+    query = (
+        select(AulaCancelada)
+        .where(AulaCancelada.disciplina_id == disciplina_id)
+        .order_by(AulaCancelada.data.asc())
+    )
+    res = await db.execute(query)
+    return res.scalars().all()
+
+
+@router.delete(
+    "/{disciplina_id}/cancelamentos/{cancelamento_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def remover_aula_cancelada(
+    disciplina_id: uuid.UUID,
+    cancelamento_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Desfaz o registro de cancelamento de uma aula específica."""
+    await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+
+    query = select(AulaCancelada).where(
+        AulaCancelada.id == cancelamento_id,
+        AulaCancelada.disciplina_id == disciplina_id,
+    )
+    res = await db.execute(query)
+    cancelamento = res.scalar_one_or_none()
+    if cancelamento is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de aula cancelada não encontrado.",
+        )
+
+    await db.delete(cancelamento)
     await db.commit()
