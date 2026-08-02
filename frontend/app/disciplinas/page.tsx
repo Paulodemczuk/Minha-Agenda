@@ -148,7 +148,7 @@ export default function DisciplinasPage() {
   }
 
   const handleSubmit = async (values: DisciplineFormValues) => {
-    const targetSemesterId = selectedSemesterId || (editing ? editing.semestreId : semesters[0]?.id)
+    const targetSemesterId = values.semestreId || selectedSemesterId || (editing ? editing.semestreId : semesters[0]?.id)
 
     if (!targetSemesterId) {
       setError("Por favor, crie ou selecione um semestre primeiro.")
@@ -334,6 +334,8 @@ export default function DisciplinasPage() {
         editing={editing}
         error={error}
         submitting={submitting}
+        semesters={semesters}
+        selectedSemesterId={selectedSemesterId}
         onClose={closeModal}
         onSubmit={handleSubmit}
       />

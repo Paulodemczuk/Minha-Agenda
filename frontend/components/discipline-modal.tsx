@@ -4,6 +4,7 @@ import type React from "react"
 import { useEffect, useState } from "react"
 import { Check, HelpCircle, Loader2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { type Semester } from "@/lib/semesters"
 import {
   DISCIPLINE_COLORS,
   parseUnbSchedule,
@@ -16,11 +17,14 @@ interface DisciplineModalProps {
   editing: Discipline | null
   error: string | null
   submitting: boolean
+  semesters: Semester[]
+  selectedSemesterId: string
   onClose: () => void
   onSubmit: (values: DisciplineFormValues) => void
 }
 
 const EMPTY: DisciplineFormValues = {
+  semestreId: "",
   name: "",
   acronym: "",
   code: "",
@@ -38,6 +42,8 @@ export function DisciplineModal({
   editing,
   error,
   submitting,
+  semesters,
+  selectedSemesterId,
   onClose,
   onSubmit,
 }: DisciplineModalProps) {
@@ -48,6 +54,7 @@ export function DisciplineModal({
     if (!open) return
     if (editing) {
       setValues({
+        semestreId: editing.semestreId,
         name: editing.name,
         acronym: editing.acronym || "",
         code: editing.code || "",
@@ -60,9 +67,13 @@ export function DisciplineModal({
         absences: editing.absences || 0,
       })
     } else {
-      setValues(EMPTY)
+      const defaultSemId = selectedSemesterId || (semesters.length > 0 ? semesters[0].id : "")
+      setValues({
+        ...EMPTY,
+        semestreId: defaultSemId,
+      })
     }
-  }, [open, editing])
+  }, [open, editing, selectedSemesterId, semesters])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -131,6 +142,25 @@ export function DisciplineModal({
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
           <div className="flex flex-col gap-4 overflow-y-auto p-5">
+            {/* Seletor de Semestre no Modal (visível se estiver criando ou se veio de 'Todos os Semestres') */}
+            {semesters.length > 0 && (!selectedSemesterId || !editing) && (
+              <Field label="Semestre Letivo *" htmlFor="semestreId">
+                <select
+                  id="semestreId"
+                  required
+                  value={values.semestreId}
+                  onChange={(e) => setField("semestreId", e.target.value)}
+                  className={inputClass}
+                >
+                  {semesters.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+
             <Field label="Nome da Disciplina *" htmlFor="name">
               <input
                 id="name"

@@ -15,6 +15,7 @@ export interface Discipline {
 }
 
 export interface DisciplineFormValues {
+  semestreId?: string
   name: string
   acronym: string
   code: string
