@@ -121,3 +121,15 @@ class DisciplinaResponse(DisciplinaBase):
     id: uuid.UUID
     created_at: datetime
     updated_at: datetime
+
+
+class ResumoAulasResponse(BaseModel):
+    disciplina_id: uuid.UUID
+    disciplina_nome: str
+    total_encontros_previstos: int
+    feriados_em_dias_de_aula: int
+    aulas_canceladas: int
+    encontros_efetivos_reais: int
+    limite_faltas_aulas: int
+    faltas_atuais_aulas: int
+    aulas_restantes_para_reprovar: int

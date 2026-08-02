@@ -18,7 +18,9 @@ from app.schemas.disciplina import (
     DisciplinaCreate,
     DisciplinaResponse,
     DisciplinaUpdate,
+    ResumoAulasResponse,
 )
+from app.services.disciplinas_service import calcular_resumo_aulas
 
 router = APIRouter()
 
@@ -479,3 +481,16 @@ async def remover_aula_cancelada(
 
     await db.delete(cancelamento)
     await db.commit()
+
+
+@router.get(
+    "/{disciplina_id}/resumo-aulas",
+    response_model=ResumoAulasResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def obter_resumo_aulas(
+    disciplina_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Calcula o número de encontros reais descontando feriados e cancelamentos."""
+    return await calcular_resumo_aulas(db=db, disciplina_id=disciplina_id)
