@@ -63,12 +63,16 @@ async def garantir_banco_teste_existe() -> None:
 async def preparar_e_limpar_banco_teste() -> AsyncGenerator[None, None]:
     """Cria a estrutura de tabelas no banco de testes e limpa os dados isoladamente."""
     await garantir_banco_teste_existe()
+    truncate_sql = (
+        "TRUNCATE TABLE semestres, disciplinas, feriados, aulas_canceladas "
+        "RESTART IDENTITY CASCADE;"
+    )
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await conn.execute(text("TRUNCATE TABLE semestres RESTART IDENTITY CASCADE;"))
+        await conn.execute(text(truncate_sql))
     yield
     async with test_engine.begin() as conn:
-        await conn.execute(text("TRUNCATE TABLE semestres RESTART IDENTITY CASCADE;"))
+        await conn.execute(text(truncate_sql))
 
 
 @pytest_asyncio.fixture
