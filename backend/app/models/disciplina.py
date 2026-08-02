@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.aula_cancelada import AulaCancelada
     from app.models.semestre import Semestre
 
 
@@ -34,6 +35,11 @@ class Disciplina(Base):
         ForeignKey("semestres.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+    aulas_canceladas: Mapped[list["AulaCancelada"]] = relationship(
+        "AulaCancelada",
+        back_populates="disciplina",
+        cascade="all, delete-orphan",
     )
 
     nome: Mapped[str] = mapped_column(String(100), nullable=False)
