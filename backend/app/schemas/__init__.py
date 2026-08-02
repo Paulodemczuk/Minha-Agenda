@@ -1,13 +1,21 @@
+from app.schemas.disciplina import (
+    DisciplinaCreate,
+    DisciplinaResponse,
+    DisciplinaUpdate,
+    HorarioItem,
+)
 from app.schemas.semestre import (
-    SemestreBase,
     SemestreCreate,
     SemestreResponse,
     SemestreUpdate,
 )
 
 __all__ = [
-    "SemestreBase",
     "SemestreCreate",
     "SemestreUpdate",
     "SemestreResponse",
+    "HorarioItem",
+    "DisciplinaCreate",
+    "DisciplinaUpdate",
+    "DisciplinaResponse",
 ]
