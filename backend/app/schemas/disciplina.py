@@ -53,6 +53,13 @@ class DisciplinaBase(BaseModel):
                 return None
         return v
 
+    @field_validator("sigla", "codigo", "codigo_horario", mode="after")
+    @classmethod
+    def converter_maiusculas(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            return v.upper()
+        return v
+
     @field_validator("nome", mode="after")
     @classmethod
     def validar_nome_obrigatorio(cls, v: str) -> str:
@@ -89,6 +96,13 @@ class DisciplinaUpdate(BaseModel):
             v = v.strip()
             if len(v) == 0:
                 return None
+        return v
+
+    @field_validator("sigla", "codigo", "codigo_horario", mode="after")
+    @classmethod
+    def converter_maiusculas(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            return v.upper()
         return v
 
     @field_validator("nome", mode="after")

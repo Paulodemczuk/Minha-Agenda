@@ -121,9 +121,9 @@ export default function Page() {
   )
 
   return (
-    <main className="min-h-dvh bg-background">
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
-        {/* Cabeçalho */}
+    <main className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
+        {/* Cabeçalho Responsivo */}
         <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
@@ -146,7 +146,7 @@ export default function Page() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* Campo de Busca Rápida */}
-            <div className="relative">
+            <div className="relative w-full sm:w-48">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
@@ -154,14 +154,14 @@ export default function Page() {
                 placeholder="Buscar semestre..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40 sm:w-48"
+                className="w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40"
               />
             </div>
 
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
             >
               <Plus className="size-4" aria-hidden="true" />
               Novo Semestre
