@@ -16,20 +16,20 @@ class DisciplinaBase(BaseModel):
         ...,
         min_length=1,
         max_length=50,
-        description="Nome da disciplina (ex: Calculo 1)",
+        description="Nome da disciplina (ex: Cálculo 1)",
     )
     sigla: str | None = Field(
         None, max_length=10, description="Sigla da disciplina (ex: C1)"
     )
     codigo: str | None = Field(
-        None, max_length=20, description="Codigo da disciplina (ex: MAT0025)"
+        None, max_length=20, description="Código da disciplina (ex: MAT0025)"
     )
     professor: str | None = Field(None, max_length=50, description="Nome do professor")
 
     cor: str = Field("#006633", max_length=20, description="Cor da disciplina")
 
     codigo_horario: str | None = Field(
-        None, max_length=30, description="Codigo do horario da disciplina (ex: 246M12)"
+        None, max_length=30, description="Código de horário da disciplina (ex: 24T23)"
     )
     carga_horaria: int = Field(30, ge=1)
     horas_por_encontro: int = Field(2, ge=1)

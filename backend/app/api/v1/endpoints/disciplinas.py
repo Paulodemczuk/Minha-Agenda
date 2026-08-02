@@ -1,0 +1,317 @@
+import re
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.session import get_db
+from app.models.disciplina import Disciplina
+from app.models.semestre import Semestre
+from app.schemas.disciplina import (
+    DisciplinaCreate,
+    DisciplinaResponse,
+    DisciplinaUpdate,
+)
+
+router = APIRouter()
+
+
+async def validar_semestre_existe(
+    db: AsyncSession,
+    semestre_id: uuid.UUID,
+) -> None:
+    query_busca = select(Semestre).where(Semestre.id == semestre_id)
+    res_busca = await db.execute(query_busca)
+    if res_busca.scalar_one_or_none() is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Semestre não encontrado.",
+        )
+
+
+async def validar_duplicacao_disciplina(
+    db: AsyncSession,
+    nome: str,
+    semestre_id: uuid.UUID,
+    sigla: str | None = None,
+    codigo: str | None = None,
+    disciplina_id: uuid.UUID | None = None,
+) -> None:
+    query_nome = select(Disciplina).where(
+        Disciplina.semestre_id == semestre_id,
+        Disciplina.nome == nome,
+    )
+    if disciplina_id is not None:
+        query_nome = query_nome.where(Disciplina.id != disciplina_id)
+    res_nome = await db.execute(query_nome)
+    if res_nome.first():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Já existe uma disciplina cadastrada com este nome neste semestre.",
+        )
+
+    if sigla:
+        query_sigla = select(Disciplina).where(
+            Disciplina.semestre_id == semestre_id,
+            Disciplina.sigla == sigla,
+        )
+        if disciplina_id is not None:
+            query_sigla = query_sigla.where(Disciplina.id != disciplina_id)
+        res_sigla = await db.execute(query_sigla)
+        if res_sigla.first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Já existe uma disciplina com esta sigla neste semestre.",
+            )
+
+    if codigo:
+        query_codigo = select(Disciplina).where(
+            Disciplina.semestre_id == semestre_id,
+            Disciplina.codigo == codigo,
+        )
+        if disciplina_id is not None:
+            query_codigo = query_codigo.where(Disciplina.id != disciplina_id)
+        res_codigo = await db.execute(query_codigo)
+        if res_codigo.first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Já existe uma disciplina com este código neste semestre.",
+            )
+
+
+def processar_codigo_horario_unb(codigo: str) -> dict[str, Any]:
+    """
+    Processa códigos de horário da UnB (ex: '24T23', '35M12', '2M5 2T1')
+    e deduz: dias_horarios, horas_por_encontro, carga_horaria e limite_faltas_horas.
+    """
+    if not codigo:
+        return {}
+
+    mapa_dias = {
+        "2": "segunda",
+        "3": "terca",
+        "4": "quarta",
+        "5": "quinta",
+        "6": "sexta",
+        "7": "sabado",
+    }
+    mapa_horarios = {
+        "M": {
+            "1": ("08:00", "08:50"),
+            "2": ("08:50", "09:50"),
+            "3": ("10:00", "10:50"),
+            "4": ("10:50", "11:50"),
+            "5": ("11:50", "12:50"),
+        },
+        "T": {
+            "1": ("13:00", "13:50"),
+            "2": ("14:00", "14:50"),
+            "3": ("14:50", "15:50"),
+            "4": ("16:00", "16:50"),
+            "5": ("16:50", "17:50"),
+            "6": ("18:00", "18:50"),
+        },
+        "N": {
+            "1": ("19:00", "19:50"),
+            "2": ("19:50", "20:50"),
+            "3": ("20:50", "21:50"),
+            "4": ("21:50", "22:50"),
+        },
+    }
+
+    tokens = codigo.strip().upper().split()
+    horarios_por_dia: dict[str, dict[str, Any]] = {}
+
+    for token in tokens:
+        match = re.match(r"^([2-7]+)([MTN])([1-6]+)$", token)
+        if not match:
+            continue
+
+        dias_str, turno, blocos_str = match.groups()
+        dias = [mapa_dias[d] for d in dias_str if d in mapa_dias]
+        blocos = list(blocos_str)
+
+        if turno in mapa_horarios and blocos:
+            h_inicio = mapa_horarios[turno].get(blocos[0], ("08:00", "09:50"))[0]
+            h_fim = mapa_horarios[turno].get(blocos[-1], ("08:00", "09:50"))[1]
+            horas_bloco = len(blocos)
+
+            for dia in dias:
+                if dia not in horarios_por_dia:
+                    horarios_por_dia[dia] = {
+                        "dia_semana": dia,
+                        "hora_inicio": h_inicio,
+                        "hora_fim": h_fim,
+                        "horas": horas_bloco,
+                    }
+                else:
+                    horarios_por_dia[dia]["hora_inicio"] = min(
+                        horarios_por_dia[dia]["hora_inicio"], h_inicio
+                    )
+                    horarios_por_dia[dia]["hora_fim"] = max(
+                        horarios_por_dia[dia]["hora_fim"], h_fim
+                    )
+                    horarios_por_dia[dia]["horas"] += horas_bloco
+
+    if not horarios_por_dia:
+        return {}
+
+    dias_horarios = [
+        {
+            "dia_semana": v["dia_semana"],
+            "hora_inicio": v["hora_inicio"],
+            "hora_fim": v["hora_fim"],
+        }
+        for v in horarios_por_dia.values()
+    ]
+
+    horas_por_encontro = list(horarios_por_dia.values())[0]["horas"]
+    total_dias = len(horarios_por_dia)
+    carga_horaria = total_dias * horas_por_encontro * 15
+    limite_faltas_horas = int(carga_horaria * 0.25)
+
+    return {
+        "dias_horarios": dias_horarios,
+        "horas_por_encontro": horas_por_encontro,
+        "carga_horaria": carga_horaria,
+        "limite_faltas_horas": limite_faltas_horas,
+    }
+
+
+async def encontrar_disciplina(
+    db: AsyncSession,
+    disciplina_id: uuid.UUID,
+) -> Disciplina:
+    query = select(Disciplina).where(Disciplina.id == disciplina_id)
+    res = await db.execute(query)
+    disciplina = res.scalar_one_or_none()
+    if disciplina is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Disciplina não encontrada.",
+        )
+    return disciplina
+
+
+@router.post(
+    "/", response_model=DisciplinaResponse, status_code=status.HTTP_201_CREATED
+)
+async def criar_disciplina(
+    disciplina_in: DisciplinaCreate,
+    db: AsyncSession = Depends(get_db),
+) -> Disciplina:
+    """Cria uma nova disciplina no semestre especificado."""
+    await validar_semestre_existe(db, disciplina_in.semestre_id)
+    await validar_duplicacao_disciplina(
+        db=db,
+        nome=disciplina_in.nome,
+        semestre_id=disciplina_in.semestre_id,
+        sigla=disciplina_in.sigla,
+        codigo=disciplina_in.codigo,
+    )
+
+    dados = disciplina_in.model_dump()
+
+    if disciplina_in.codigo_horario:
+        info_unb = processar_codigo_horario_unb(disciplina_in.codigo_horario)
+        if info_unb:
+            if not dados.get("dias_horarios"):
+                dados["dias_horarios"] = info_unb["dias_horarios"]
+            dados["horas_por_encontro"] = info_unb["horas_por_encontro"]
+            dados["carga_horaria"] = info_unb["carga_horaria"]
+            dados["limite_faltas_horas"] = info_unb["limite_faltas_horas"]
+
+    disciplina = Disciplina(**dados)
+    db.add(disciplina)
+    await db.commit()
+    await db.refresh(disciplina)
+    return disciplina
+
+
+@router.get(
+    "/{disciplina_id}",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def obter_disciplina(
+    disciplina_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> Disciplina:
+    """Obtém os detalhes de uma disciplina específica por seu ID."""
+    return await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+
+
+@router.get(
+    "/", response_model=list[DisciplinaResponse], status_code=status.HTTP_200_OK
+)
+async def listar_disciplinas(
+    semestre_id: uuid.UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Lista disciplinas cadastradas (com filtro opcional por semestre_id)."""
+    query = select(Disciplina)
+    if semestre_id is not None:
+        query = query.where(Disciplina.semestre_id == semestre_id)
+    res = await db.execute(query)
+    return res.scalars().all()
+
+
+@router.put(
+    "/{disciplina_id}",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def editar_disciplina(
+    disciplina_id: uuid.UUID,
+    disciplina_in: DisciplinaUpdate,
+    db: AsyncSession = Depends(get_db),
+) -> Disciplina:
+    """Atualiza parcialmente os dados de uma disciplina existente."""
+    disciplina = await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+
+    dados_atualizar = disciplina_in.model_dump(exclude_unset=True)
+
+    if "semestre_id" in dados_atualizar:
+        await validar_semestre_existe(db, dados_atualizar["semestre_id"])
+
+    await validar_duplicacao_disciplina(
+        db=db,
+        nome=dados_atualizar.get("nome", disciplina.nome),
+        semestre_id=dados_atualizar.get("semestre_id", disciplina.semestre_id),
+        sigla=dados_atualizar.get("sigla"),
+        codigo=dados_atualizar.get("codigo"),
+        disciplina_id=disciplina_id,
+    )
+
+    if "codigo_horario" in dados_atualizar and dados_atualizar["codigo_horario"]:
+        info_unb = processar_codigo_horario_unb(dados_atualizar["codigo_horario"])
+        if info_unb:
+            if "dias_horarios" not in dados_atualizar:
+                dados_atualizar["dias_horarios"] = info_unb["dias_horarios"]
+            dados_atualizar.setdefault(
+                "horas_por_encontro", info_unb["horas_por_encontro"]
+            )
+            dados_atualizar.setdefault("carga_horaria", info_unb["carga_horaria"])
+            dados_atualizar.setdefault(
+                "limite_faltas_horas", info_unb["limite_faltas_horas"]
+            )
+
+    for campo, valor in dados_atualizar.items():
+        setattr(disciplina, campo, valor)
+
+    db.add(disciplina)
+    await db.commit()
+    await db.refresh(disciplina)
+    return disciplina
+
+
+@router.delete("/{disciplina_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def deletar_disciplina(
+    disciplina_id: uuid.UUID, db: AsyncSession = Depends(get_db)
+) -> None:
+    """Remove permanentemente uma disciplina pelo seu ID."""
+    disciplina = await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+    await db.delete(disciplina)
+    await db.commit()
