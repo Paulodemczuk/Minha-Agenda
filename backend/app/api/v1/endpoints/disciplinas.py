@@ -81,6 +81,64 @@ async def validar_duplicacao_disciplina(
             )
 
 
+async def validar_choque_horario(
+    db: AsyncSession,
+    semestre_id: uuid.UUID,
+    dias_horarios_novos: list[dict[str, Any]],
+    disciplina_id: uuid.UUID | None = None,
+) -> None:
+    """Verifica se os horários informados entram em conflito no mesmo semestre."""
+    if not dias_horarios_novos:
+        return
+
+    query = select(Disciplina).where(Disciplina.semestre_id == semestre_id)
+    if disciplina_id is not None:
+        query = query.where(Disciplina.id != disciplina_id)
+
+    res = await db.execute(query)
+    disciplinas_existentes = res.scalars().all()
+
+    mapa_dias_pt = {
+        "segunda": "Segunda-feira",
+        "terca": "Terça-feira",
+        "quarta": "Quarta-feira",
+        "quinta": "Quinta-feira",
+        "sexta": "Sexta-feira",
+        "sabado": "Sábado",
+    }
+
+    for disc in disciplinas_existentes:
+        if not disc.dias_horarios:
+            continue
+
+        for h_novo in dias_horarios_novos:
+            dia_novo = h_novo.get("dia_semana")
+            inicio_novo = h_novo.get("hora_inicio")
+            fim_novo = h_novo.get("hora_fim")
+
+            if not (dia_novo and inicio_novo and fim_novo):
+                continue
+
+            for h_exist in disc.dias_horarios:
+                dia_exist = h_exist.get("dia_semana")
+                inicio_exist = h_exist.get("hora_inicio")
+                fim_exist = h_exist.get("hora_fim")
+
+                if not (dia_exist and inicio_exist and fim_exist):
+                    continue
+
+                if dia_novo == dia_exist:
+                    if inicio_novo < fim_exist and inicio_exist < fim_novo:
+                        dia_nome = mapa_dias_pt.get(dia_novo, dia_novo)
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=(
+                                f"Choque de horário com '{disc.nome}' na {dia_nome} "
+                                f"({inicio_exist} às {fim_exist})."
+                            ),
+                        )
+
+
 def processar_codigo_horario_unb(codigo: str) -> dict[str, Any]:
     """
     Processa códigos de horário da UnB (ex: '24T23', '35M12', '2M5 2T1')
@@ -223,6 +281,12 @@ async def criar_disciplina(
             dados["carga_horaria"] = info_unb["carga_horaria"]
             dados["limite_faltas_horas"] = info_unb["limite_faltas_horas"]
 
+    await validar_choque_horario(
+        db=db,
+        semestre_id=disciplina_in.semestre_id,
+        dias_horarios_novos=dados.get("dias_horarios") or [],
+    )
+
     disciplina = Disciplina(**dados)
     db.add(disciplina)
     await db.commit()
@@ -297,6 +361,17 @@ async def editar_disciplina(
             dados_atualizar.setdefault(
                 "limite_faltas_horas", info_unb["limite_faltas_horas"]
             )
+
+    dias_horarios_finais = (
+        dados_atualizar.get("dias_horarios") or disciplina.dias_horarios or []
+    )
+    if dias_horarios_finais:
+        await validar_choque_horario(
+            db=db,
+            semestre_id=dados_atualizar.get("semestre_id", disciplina.semestre_id),
+            dias_horarios_novos=dias_horarios_finais,
+            disciplina_id=disciplina_id,
+        )
 
     for campo, valor in dados_atualizar.items():
         setattr(disciplina, campo, valor)
