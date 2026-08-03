@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { BookOpen, ChevronRight, Plus, Search } from "lucide-react"
+import { BookOpen, Calendar, ChevronRight, Plus, Search } from "lucide-react"
 import { cleanErrorMessage, type Semester } from "@/lib/semesters"
 import {
   type Discipline,
@@ -285,6 +285,14 @@ export default function DisciplinasPage() {
                 className="w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40"
               />
             </div>
+
+            <Link
+              href="/horarios"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-card/80 px-3.5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary sm:w-auto"
+            >
+              <Calendar className="size-4" aria-hidden="true" />
+              Grade Horária
+            </Link>
 
             <button
               type="button"
