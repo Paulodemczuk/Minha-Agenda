@@ -3,5 +3,6 @@ from app.models.aula_cancelada import AulaCancelada
 from app.models.disciplina import Disciplina
 from app.models.feriado import Feriado
 from app.models.semestre import Semestre
+from app.models.tarefa import Tarefa
 
-__all__ = ["Base", "Semestre", "Disciplina", "Feriado", "AulaCancelada"]
+__all__ = ["Base", "Semestre", "Disciplina", "Feriado", "AulaCancelada", "Tarefa"]
