@@ -52,12 +52,23 @@ export function WeeklySchedule({
     ? (nowPos.slotIndex + nowPos.fraction) * ROW_HEIGHT
     : -1
 
-  // Mapear sobreposições de horários no mesmo dia para evitar que cards fiquem empilhados
-  const daySlotMap: Record<string, ScheduleClass[]> = {}
-  classes.forEach((cls) => {
-    const key = `${cls.day}-${cls.startSlot}`
-    if (!daySlotMap[key]) daySlotMap[key] = []
-    daySlotMap[key].push(cls)
+  // Cálculo preciso de sobreposição de intervalos no mesmo dia (evita empilhamento de cards de spans diferentes)
+  const classOverlapMap: Record<string, { index: number; total: number }> = {}
+
+  displayDates.forEach((d) => {
+    const dayClasses = classes.filter((c) => c.day === d.key)
+    dayClasses.forEach((cls) => {
+      const overlapping = dayClasses
+        .filter(
+          (c) =>
+            cls.startSlot < c.startSlot + c.span &&
+            c.startSlot < cls.startSlot + cls.span
+        )
+        .sort((a, b) => a.startSlot - b.startSlot || a.id.localeCompare(b.id))
+
+      const index = overlapping.findIndex((c) => c.id === cls.id)
+      classOverlapMap[cls.id] = { index: Math.max(0, index), total: overlapping.length || 1 }
+    })
   })
 
   // Sincronizar rolagem horizontal da grade com o cabeçalho dos dias
@@ -69,7 +80,7 @@ export function WeeklySchedule({
 
   return (
     <div className="relative rounded-xl border border-white/10 bg-card shadow-sm">
-      {/* 1. CABEÇALHO STICKY NO TOPO DA TELA COM QUINAS SUPERIORES PERFEITAMENTE ARREDONDADAS (rounded-t-xl overflow-hidden) */}
+      {/* 1. CABEÇALHO STICKY NO TOPO DA TELA COM QUINAS SUPERIORES PERFEITAMENTE ARREDONDADAS */}
       <div className="sticky top-0 z-30 flex border-b border-white/10 bg-card/95 backdrop-blur-md rounded-t-xl overflow-hidden">
         {/* Canto superior esquerdo alinhado */}
         <div
@@ -153,10 +164,9 @@ export function WeeklySchedule({
                 const dayIndex = displayDates.findIndex((d) => d.key === cls.day)
                 if (dayIndex < 0) return null
 
-                const slotKey = `${cls.day}-${cls.startSlot}`
-                const overlaps = daySlotMap[slotKey] || [cls]
-                const overlapIdx = overlaps.findIndex((c) => c.id === cls.id)
-                const overlapCount = overlaps.length
+                const overlapInfo = classOverlapMap[cls.id] || { index: 0, total: 1 }
+                const overlapCount = overlapInfo.total
+                const overlapIdx = overlapInfo.index
 
                 const cardWidthPct = 100 / 7 / overlapCount
                 const baseLeftPct = (100 / 7) * dayIndex

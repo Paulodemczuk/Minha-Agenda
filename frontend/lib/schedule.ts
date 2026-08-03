@@ -97,7 +97,7 @@ export function getNowSlotPosition(): { slotIndex: number; fraction: number; isW
 
   for (let i = 0; i < slotStartMinutes.length; i++) {
     const start = slotStartMinutes[i]
-    const end = i < slotStartMinutes.length - 1 ? slotStartMinutes[i + 1] : start + 50
+    const end = i < slotStartMinutes.length - 1 ? slotStartMinutes[i + 1] : start + 60
     if (currentTotalMinutes >= start && currentTotalMinutes < end) {
       const fraction = (currentTotalMinutes - start) / (end - start)
       return { slotIndex: i, fraction, isWithinSchedule: true }
@@ -290,7 +290,9 @@ export function parseApiDisciplineToSchedule(
       }
 
       const firstSlotKey = `${shift}${slotChars[0]}`
-      const startSlot = UNB_SLOT_MAP[firstSlotKey] ?? 0
+      if (!(firstSlotKey in UNB_SLOT_MAP)) continue
+
+      const startSlot = UNB_SLOT_MAP[firstSlotKey]
       const span = slotChars.length
 
       result.push({

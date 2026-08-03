@@ -58,7 +58,7 @@ export function ClassCell({ cls, onClick, variant = "grid" }: ClassCellProps) {
         </span>
       ) : (
         <span className="mt-auto ml-1.5 inline-flex w-fit items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          {cls.note ?? "Aula cancelada"}
+          {cls.note ?? (cls.status === "feriado" ? "Feriado" : "Aula cancelada")}
         </span>
       )}
     </button>

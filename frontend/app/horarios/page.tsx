@@ -154,38 +154,43 @@ export default function HorariosPage() {
         const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
 
         const parsedList: ScheduleClass[] = []
-        for (const d of filteredDisc) {
-          const items = parseApiDisciplineToSchedule(d, weekDates, {
-            data_inicio: currentSem.data_inicio,
-            data_fim: currentSem.data_fim,
-          })
-          
-          try {
-            const resCanc = await fetch(`${API_BASE}/disciplinas/${d.id}/cancelamentos`)
-            if (resCanc.ok) {
-              const cancList: ApiCancelamento[] = await resCanc.json()
-              const cancMap = new Map(cancList.map((c) => [c.data, c.id]))
-              
-              items.forEach((item) => {
-                if (item.dateStr && cancMap.has(item.dateStr)) {
-                  item.status = "cancelada"
-                  item.note = "Aula Cancelada"
-                  item.cancellationId = cancMap.get(item.dateStr)
-                }
-              })
-            }
-          } catch (e) {
-            console.error(`Erro ao buscar cancelamentos da disciplina ${d.id}:`, e)
-          }
 
-          items.forEach((item) => {
-            if (item.dateStr && registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)) {
-              item.hasAbsenceRegistered = true
-            }
-          })
+        // Busca paralela de cancelamentos para evitar padrão N+1 serial
+        await Promise.all(
+          filteredDisc.map(async (d) => {
+            const items = parseApiDisciplineToSchedule(d, weekDates, {
+              data_inicio: currentSem!.data_inicio,
+              data_fim: currentSem!.data_fim,
+            })
 
-          parsedList.push(...items)
-        }
+            try {
+              const resCanc = await fetch(`${API_BASE}/disciplinas/${d.id}/cancelamentos`)
+              if (resCanc.ok) {
+                const cancList: ApiCancelamento[] = await resCanc.json()
+                const cancMap = new Map(cancList.map((c) => [c.data, c.id]))
+
+                items.forEach((item) => {
+                  if (item.dateStr && cancMap.has(item.dateStr)) {
+                    item.status = "cancelada"
+                    item.note = "Aula Cancelada"
+                    item.cancellationId = cancMap.get(item.dateStr)
+                  }
+                })
+              }
+            } catch (e) {
+              console.error(`Erro ao buscar cancelamentos da disciplina ${d.id}:`, e)
+            }
+
+            items.forEach((item) => {
+              if (item.dateStr && registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)) {
+                item.hasAbsenceRegistered = true
+              }
+            })
+
+            parsedList.push(...items)
+          })
+        )
+
         setClasses(parsedList)
       } else {
         setClasses([])
@@ -252,12 +257,25 @@ export default function HorariosPage() {
     }
   }
 
-  // 4. Cancelar Aula: cancela a aula e se havia falta registrada, DEVOLVE a falta ao usuario!
+  // 4. Cancelar Aula: cancela a aula com verificação estrita de resposta ok da API antes de reembolsar faltas
   const handleCancelClass = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
     const dateToCancel = cls.dateStr || new Date().toISOString().split("T")[0]
 
     try {
+      const res = await fetch(`${API_BASE}/disciplinas/${disciplineId}/cancelamentos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: dateToCancel, motivo: "Aula Cancelada" }),
+      })
+
+      if (!res.ok) {
+        console.error("Falha ao registrar cancelamento de aula no servidor:", res.status)
+        return
+      }
+
+      const cancellationId = (await res.json()).id
+
       let refundedAbsence = false
       if (cls.hasAbsenceRegistered) {
         const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
@@ -274,14 +292,6 @@ export default function HorariosPage() {
         }
         removeRegisteredAbsence(disciplineId, cls.dateStr)
       }
-
-      const res = await fetch(`${API_BASE}/disciplinas/${disciplineId}/cancelamentos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: dateToCancel, motivo: "Aula Cancelada" }),
-      })
-
-      const cancellationId = res.ok ? (await res.json()).id : undefined
 
       setClasses((prev) =>
         prev.map((c) => {
