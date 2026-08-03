@@ -139,3 +139,37 @@ async def test_desvincular_data_limite_com_null(client: AsyncClient):
     )
     assert update_res.status_code == 200
     assert update_res.json()["data_limite"] is None
+
+
+@pytest.mark.asyncio
+async def test_filtrar_tarefas_por_contexto_e_status(client: AsyncClient):
+    await client.post(
+        "/api/v1/tarefas/",
+        json={"titulo": "Tarefa Acadêmica", "contexto": ContextoEnum.ACADEMICO.value},
+    )
+    await client.post(
+        "/api/v1/tarefas/",
+        json={"titulo": "Tarefa Pessoal", "contexto": ContextoEnum.PESSOAL.value},
+    )
+
+    res_acad = await client.get(
+        f"/api/v1/tarefas/?contexto={ContextoEnum.ACADEMICO.value}"
+    )
+    assert res_acad.status_code == 200
+    lista_acad = res_acad.json()
+    assert len(lista_acad) == 1
+    assert lista_acad[0]["contexto"] == ContextoEnum.ACADEMICO.value
+
+
+@pytest.mark.asyncio
+async def test_operacoes_com_id_inexistente(client: AsyncClient):
+    fake_id = "00000000-0000-0000-0000-000000000000"
+
+    res_get = await client.get(f"/api/v1/tarefas/{fake_id}")
+    assert res_get.status_code == 404
+
+    res_put = await client.put(f"/api/v1/tarefas/{fake_id}", json={"titulo": "Novo"})
+    assert res_put.status_code == 404
+
+    res_del = await client.delete(f"/api/v1/tarefas/{fake_id}")
+    assert res_del.status_code == 404
