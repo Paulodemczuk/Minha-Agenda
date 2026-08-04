@@ -87,7 +87,21 @@ export default function DisciplinasPage() {
     const semIdFromUrl = params.get("semestre_id")
 
     fetchSemesters().then((sems) => {
-      const initialSemId = semIdFromUrl !== null ? semIdFromUrl : (sems.length > 0 ? sems[0].id : "")
+      let initialSemId = semIdFromUrl !== null ? semIdFromUrl : ""
+
+      if (!initialSemId && sems.length > 0) {
+        const todayStr = new Date().toISOString().slice(0, 10)
+        // Busca o semestre cujo intervalo compreende a data de hoje (Semestre Ativo)
+        const active = sems.find((s) => s.startDate <= todayStr && todayStr <= s.endDate)
+        if (active) {
+          initialSemId = active.id
+        } else {
+          // Se nenhum estiver ativo hoje, seleciona o semestre mais recente
+          const sorted = [...sems].sort((a, b) => b.startDate.localeCompare(a.startDate))
+          initialSemId = sorted[0].id
+        }
+      }
+
       setSelectedSemesterId(initialSemId)
       fetchDisciplines(initialSemId, sems)
       isInitialMounted.current = true
