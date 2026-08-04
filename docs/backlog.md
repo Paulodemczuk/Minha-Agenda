@@ -1,67 +1,71 @@
-# Backlog - Módulo 1: Fundação (Acadêmico)
+# Backlog Geral do Projeto - Minha Agenda
 
-Este documento centraliza as histórias de usuário e tarefas técnicas necessárias para a implementação do Módulo de Fundação (RF-001 e RF-002), utilizando uma divisão profissional por camadas (Fatias Horizontais).
-
----
-
-## [MA-001] US01 - Gerenciamento de Semestres Letivos (RF-001)
-
-Como usuário do Minha Agenda, quero cadastrar e gerenciar meus semestres letivos para organizar minhas disciplinas cronologicamente.
-
-### Critérios de Aceitação (Definition of Done - DoD)
-- [x] O sistema deve permitir criar um Semestre com Nome/Período (único), Data de Início e Data de Fim.
-- [x] A Data de Início deve ser estritamente anterior à Data de Fim.
-- [x] Não deve ser permitido cadastrar semestres cujos intervalos de datas se sobreponham a semestres existentes.
-- [x] Não deve ser permitida a exclusão de um semestre se houver disciplinas ativas vinculadas a ele.
-
-### Quadro de Tarefas Técnicas
-
-#### Banco de Dados (Database)
-- [x] **DB-001:** Projetar a entidade `Semestre` no banco de dados relacional e criar a migração inicial com Alembic.
-
-#### Backend
-- [x] **BE-001:** Criar schemas do Pydantic para validação de dados de entrada/saída de Semestre.
-- [x] **BE-002:** Implementar rotas CRUD no FastAPI (`POST /semestres`, `GET /semestres`, `PUT /semestres/{id}`, `DELETE /semestres/{id}`).
-- [x] **BE-003:** Implementar regras de validação (impedir datas invertidas e sobreposição) na camada de serviço/rotas do backend.
-- [x] **BE-004:** Criar suíte de testes de integração com Pytest para garantir o comportamento das rotas de Semestre e regras de validação.
-
-#### Frontend Web
-- [x] **FE-001:** Desenvolver tela de listagem de Semestres com visualização limpa e status do período.
-- [x] **FE-002:** Criar formulário modal/página para cadastro e edição de Semestre com tratamento amigável de erros da API.
+Este documento centraliza as histórias de usuário e tarefas técnicas necessárias para a implementação de todas as fases do projeto.
 
 ---
 
-## [MA-002] US02 - Disciplinas e Controle de Faltas (RF-002)
+## Módulo 1: Fundação & Módulo Acadêmico [100% CONCLUÍDO]
 
-Como estudante, quero cadastrar disciplinas vinculadas ao semestre ativo, definindo os horários das aulas e créditos, para calcular meus limites e gerenciar faltas.
+### [MA-001] US01 - Gerenciamento de Semestres Letivos (RF-001)
+- [x] **DB-001:** Entidade `Semestre` no banco de dados relacional e migração Alembic.
+- [x] **BE-001/004:** Schemas Pydantic, rotas CRUD no FastAPI, validação de sobreposição e testes Pytest.
+- [x] **FE-001/002:** Tela de listagem e formulário modal de Semestres em Next.js.
 
-### Critérios de Aceitação (Definition of Done - DoD)
-- [x] Toda disciplina deve estar vinculada a um semestre letivo ativo.
-- [x] O sistema deve calcular automaticamente o Limite de Faltas (Horas) como: `Créditos * 15 * 0.25`.
-- [x] O sistema deve exibir a contagem inicial de dias de falta permitidos.
-- [x] Ao cadastrar ou editar uma disciplina, o backend deve verificar se há choque de horários (dia e horário de início + duração de encontros) com matérias do mesmo semestre e emitir um aviso (warning), permitindo salvar se o usuário confirmar.
-- [x] O sistema assume presença por omissão (100% de presença por padrão); as faltas só aumentam se marcadas ativamente.
+### [MA-002] US02 - Disciplinas e Controle de Faltas (RF-002)
+- [x] **DB-002/003:** Entidades `Disciplina`, `AulaCancelada` e `Feriado` com migração Alembic.
+- [x] **BE-005/012:** Schemas Pydantic, rotas CRUD, limite de faltas (`Creditos * 15 * 0.25`), choque de horários e testes.
+- [x] **FE-003/008:** Componente `WeeklySchedule` responsivo, timeline real-time, controle de faltas e aulas canceladas.
 
-### Quadro de Tarefas Técnicas
+---
+
+## Módulo 2: Motor de Priorização de Tarefas [100% CONCLUÍDO]
+
+### [MA-040] US04 - Gerenciamento de Tarefas e Motor de Priorização (RF-003)
+- [x] **DB-004:** Entidade `Tarefa` no banco PostgreSQL com migração Alembic.
+- [x] **BE-013/016:** Schemas Pydantic, algoritmo de Score de Urgência (\(S = \frac{C \cdot E}{\sqrt{D}}\)), rotas CRUD com ordenação dinâmica e 34 testes automatizados.
+- [x] **FE-009/010:** Dashboard de Priorização no Next.js com atualizações otimistas, Regra Híbrida de auto-omissão, confirmação em 2 toques, `TaskBottomSheet` e navegação unificada.
+
+---
+
+## Módulo 3: Avaliações, Provas & Menção UnB (Fase 7 - PRÓXIMA FASE)
+
+### [MA-050] US06 - Gerenciamento de Avaliações e Cálculo de Menção
+Como estudante, quero cadastrar as provas, trabalhos e avaliações das minhas disciplinas com seus respectivos pesos, para que o sistema calcule minha média ponderada e a menção esperada (SS, MS, MM, MI, II).
 
 #### Banco de Dados (Database)
-- [x] **DB-002:** Projetar a entidade `Disciplina` mapeando chaves estrangeiras, contador de faltas e adicionando campo JSON para armazenar os horários das aulas. Criar a respectiva migração com Alembic.
-- [x] **DB-003:** Projetar a entidade `AulaCancelada` (ligada à Disciplina e contendo a data da exceção) e a entidade `Feriado` (data e descrição). Gerar migração com Alembic.
+- [ ] **DB-005:** Projetar a entidade `Avaliacao` (`id`, `disciplina_id`, `nome`, `data_avaliacao`, `peso`, `nota_obtida`, `status`) com migração Alembic.
 
 #### Backend
-- [x] **BE-005:** Desenvolver schemas Pydantic para validação de dados de entrada/saída de Disciplina (incluindo o formato JSON dos horários).
-- [x] **BE-006:** Implementar rotas CRUD no FastAPI para Disciplinas vinculadas ao semestre.
-- [x] **BE-007:** Codificar a lógica matemática de limite de faltas e cálculo de dias restantes com base em encontros.
-- [x] **BE-008:** Implementar o algoritmo de verificação de choque de horários no backend.
-- [x] **BE-009:** Implementar integração com API externa de feriados (ex: BrasilAPI) e rota para sincronização sob demanda.
-- [x] **BE-010:** Criar endpoints para registrar exceções de cancelamento de aulas específicas (`POST/DELETE /disciplinas/{id}/cancelamentos`).
-- [x] **BE-011:** Adaptar a contagem de faltas e exibições do calendário no backend para desconsiderar aulas em feriados ou que foram canceladas.
-- [x] **BE-012:** Desenvolver testes automatizados (unitários e integração) para regras de cálculo de faltas, choque de horários, feriados e cancelamentos.
+- [ ] **BE-017:** Criar schemas Pydantic v2 para `Avaliacao` com validação de pesos e datas.
+- [ ] **BE-018:** Implementar rotas CRUD de Avaliações (`/api/v1/avaliacoes`).
+- [ ] **BE-019:** Codificar o serviço de cálculo de média ponderada e conversão para a escala de menções da UnB (SS: >= 9.0, MS: 7.0-8.9, MM: 5.0-6.9, MI: 3.0-4.9, II: < 3.0).
+- [ ] **BE-020:** Desenvolver testes automatizados no Pytest para o cálculo de menções e conciliação de notas.
 
 #### Frontend Web
-- [x] **FE-003:** Desenvolver tela de listagem de disciplinas da grade ativa com contadores visuais de faltas restantes.
-- [x] **FE-004:** Desenvolver formulário de cadastro de disciplina com inserção dinâmica de múltiplos horários e alerta visual de choque de horários.
-- [x] **FE-005:** Implementar ação visual para o usuário marcar uma aula como cancelada a partir do calendário.
-- [x] **FE-006:** Estilizar feriados e aulas canceladas (semitransparentes/desabilitados) no calendário semanal.
-- [x] **FE-007:** Desenvolver utilitário de fatiamento de códigos UnB (`schedule.ts`) com faixas oficiais M1-M5, T1-T6, N1-N4 e mapeamento de dias 2-7.
-- [x] **FE-008:** Criar componente `WeeklySchedule` responsivo com isolamento de coluna de horas, quinas arredondadas, cabeçalho sticky e timeline mobile (`Visão Dia`).
+- [ ] **FE-011:** Criar aba/modal de Avaliações no detalhe da Disciplina (`/disciplinas`) exibindo o progresso de notas e quanto falta para atingir a menção desejada (MS/SS).
+- [ ] **FE-012:** Desenvolver formulário de cadastro rápido de provas (ex: P1, P2, P3, Trabalho Final).
+
+---
+
+## Módulo 4: Calendário Geral Unificado (Fase 8)
+
+### [MA-060] US07 - Calendário Geral Unificado (RF-009)
+Como estudante, quero visualizar em um único calendário mensal/semanal minhas aulas, entregas de tarefas e datas de provas para planejar minha rotina sem conflitos.
+
+#### Frontend Web
+- [ ] **FE-013:** Criar a página de Calendário Unificado (`/calendario`) que plota simultaneamente em uma única linha do tempo:
+  - Aulas fixas da semana (UnB).
+  - Prazos de tarefas ordenadas por Score de Urgência.
+  - Provas e avaliações marcadas.
+- [ ] **FE-014:** Implementar alternador de visão (Mensal vs Semanal) e suporte a filtros por disciplina/contexto.
+
+---
+
+## Módulo 5: PWA & Notificações Locais (Fase 9)
+
+### [MA-070] US08 - Instalação Mobile & Notificações (PWA)
+Como estudante, quero instalar o aplicativo no celular e receber lembretes de tarefas e limite de faltas diretamente na tela do meu dispositivo.
+
+#### Frontend Web & PWA
+- [ ] **FE-015:** Configurar `manifest.json`, ícones nativos e Service Worker (`sw.js`) no Next.js para suporte a PWA instalável e uso offline.
+- [ ] **FE-016:** Implementar Notificações Locais (Web Push / Service Worker) alertando sobre tarefas vincendas e alertas de limite de faltas.
