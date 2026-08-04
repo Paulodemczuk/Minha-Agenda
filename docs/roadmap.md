@@ -13,9 +13,9 @@ Este documento detalha o ciclo de vida do desenvolvimento do MVP do ecossistema 
 | **Fase 3: Modelagem & Design de APIs** | Desenhar banco e rotas de todos os módulos. | Esquemas de tabelas e endpoints documentados para todo o ecossistema. | **Concluída** |
 | **Fase 4: Infraestrutura, CI & Setup** | Isolar ambiente com Docker e garantir CI. | Containers de banco/redis conectados e pipeline de CI (Actions) ativa. | **Concluída** |
 | **Fase 5: Código & Testes (Módulo 1)** | Implementar Semestres, Disciplinas e Grade Semanal. | Backend e Frontend de semestres, disciplinas e grade semanal integrados com testes. | **Concluída** |
-| **Fase 6: Código & Testes (Módulo 2)** | Implementar Tarefas, Motor & Score de Urgência. | Score de urgência ordenando a fila diária e dashboard de priorização funcional. | Em Andamento |
-| **Fase 7: Código & Testes (Módulo 3)** | Implementar Avaliações e Menções Preditivas. | Cálculo de média parcial e simulação de notas necessárias operacionais. | Pendente |
-| **Fase 8: Código & Testes (Módulo 4)** | Implementar Projetos, Sprints e Kanban. | Bulk insert de sprints encadeadas e progresso por esforço ativos. | Pendente |
+| **Fase 6: Código & Testes (Módulo 2)** | Implementar Tarefas, Motor & Score de Urgência. | Score de urgência ordenando a fila diária e dashboard de priorização funcional. | **Concluída** |
+| **Fase 7: Código & Testes (Módulo 3)** | Implementar Avaliações e Menções Preditivas. | Cálculo de média parcial e simulação de notas necessárias operacionais. | **Em Andamento** |
+| **Fase 8: Código & Testes (Módulo 4)** | Implementar Calendário Geral Unificado. | Linha do tempo integrada cruzando Aulas, Tarefas e Provas marcadas. | Pendente |
 | **Fase 9: Deploy, Governança & PWA** | Garantir documentação e portabilidade PWA. | PWA funcional com push notifications e MkDocs publicado. | Pendente |
 
 ---
@@ -94,16 +94,16 @@ Implementação da base de dados, regras de negócio e telas de Semestres, Disci
 ### Fase 6: Desenvolvimento & Testes (Módulo 2 - Tarefas & Motor de Priorização)
 Construção da interface inicial do usuário, tarefas (To-Do) e implementação do motor lógico de urgência.
 
-* **Objetivo:** Unificar as rotinas de estudos e tarefas cotidianas em um painel diário priorizado pelo Score de Urgência ($S = \frac{E}{\sqrt{D}}$).
+* **Objetivo:** Unificar as rotinas de estudos e tarefas cotidianas em um painel diário priorizado pelo Score de Urgência ($S = \frac{C \cdot E}{\sqrt{D}}$).
 * **Critério de Aceite (DoD):**
-  - [ ] Modelo SQLAlchemy 2.0 criado para `Tarefa` (com conexões opcionais a Disciplinas e Sprints) e migração do Alembic executada.
-  - [ ] Rotas do FastAPI para CRUD de tarefas (com status customizados em inglês para o contexto profissional).
-  - [ ] Algoritmo backend de priorização dinâmica (cálculo do Score de Urgência condicional baseado em pesos de contexto, esforço e prazos).
-  - [ ] Lógica de herança automática de prazos (tarefas em sprint sem data definida herdam a data de término da sprint).
-  - [ ] Testes unitários e de integração validando o Score de Urgência para tarefas atrasadas, para hoje, futuras e sem prazo (usando `D_padrao = 14`).
-  - [ ] Componente visual de calendário semanal e resumo de tarefas diárias renderizando na tela inicial do Next.js.
-  - [ ] Formulário de cadastro rápido de Tarefas e filtros rápidos de contexto integrados na Dashboard.
-* **Transition Gate:** Motor de priorização integrado e renderizando tarefas e cronogramas corretamente na Dashboard.
+  - [x] Modelo SQLAlchemy 2.0 criado para `Tarefa` no PostgreSQL e migração do Alembic executada.
+  - [x] Rotas do FastAPI para CRUD de tarefas (`/api/v1/tarefas/`) com ordenação dinâmica por Score de Urgência.
+  - [x] Algoritmo backend de priorização dinâmica (cálculo do Score de Urgência condicional baseado em pesos de contexto, esforço e prazos).
+  - [x] Suíte de 34 testes automatizados (Pytest) validando o Score de Urgência para tarefas atrasadas, para hoje, futuras e sem prazo.
+  - [x] Dashboard de Priorização no Next.js com atualizações otimistas, Regra Híbrida Inteligente de auto-omissão, confirmação em 2 toques e Popup/Bottom Sheet.
+  - [x] Formulário modal de cadastro e edição rápida de Tarefas com validações visuais e filtro de semestre ativo.
+  - [x] Navegação unificada por Sidebar no desktop e Bottom Navigation Bar no celular.
+* **Transition Gate:** Motor de priorização 100% integrado, com 34 testes aprovados e navegação unificada operacional.
 
 ---
 
@@ -115,25 +115,22 @@ Implementação do controle de avaliações, notas e algoritmo preditivo acadêm
   - [ ] Modelo SQLAlchemy 2.0 criado para `Avaliacao` e migração do Alembic aplicada.
   - [ ] Rotas CRUD para Avaliações associadas a Disciplinas no FastAPI.
   - [ ] Algoritmo de cálculo de média parcial e conversão automática para menções da UnB (SS, MS, MM, MI, II, SR) codificado no backend.
-  - [ ] Lógica de cálculo preditivo (nota mínima necessária nas provas pendentes para alcançar a menção alvo) implementada com tratamentos para notas inalcançáveis (> 10.0) ou garantidas (<= 0.0).
+  - [ ] Lógica de cálculo preditivo (nota mínima necessária nas provas pendentes para alcançar a menção alvo) implementada.
   - [ ] Testes automatizados (Pytest) para as regras de conversão de menções e matemática de notas necessárias.
   - [ ] Interface visual de inserção de notas, cálculo de menção e simulação de metas implementada no Next.js.
 * **Transition Gate:** Lógica matemática de notas preditivas passando em todos os cenários de teste e tela de notas integrada à API.
 
 ---
 
-### Fase 8: Desenvolvimento & Testes (Módulo 4 - Projetos, Sprints & Kanban)
-Implementação de Projetos, geração automática de Sprints e acompanhamento profissional.
+### Fase 8: Desenvolvimento & Testes (Módulo 4 - Calendário Geral Unificado)
+Visualização temporal unificada cruzando Aulas, Tarefas e Provas.
 
-* **Objetivo:** Estruturar o planejamento ágil corporativo (sprints e acompanhamento de progresso).
+* **Objetivo:** Exibir em um único calendário mensal/semanal todas as rotinas e prazos.
 * **Critério de Aceite (DoD):**
-  - [ ] Modelos SQLAlchemy 2.0 criados para `Projeto` e `Sprint` e migrações do Alembic executadas.
-  - [ ] Algoritmo backend para inserção em lote (Bulk Insert) de sprints encadeadas cronologicamente (1 ou 2 semanas).
-  - [ ] Rotas do FastAPI para criação e listagem de Projetos e Sprints.
-  - [ ] Lógica de cálculo do progresso da Sprint baseado na somatória de pontos de esforço das tarefas marcadas como concluídas.
-  - [ ] Testes de integração (Pytest) validando o encadeamento de datas de sprints e cálculo de progresso.
-  - [ ] Interface de controle de projetos e quadros Kanban desenvolvidos no Next.js.
-* **Transition Gate:** Bulk insert de sprints gerando datas encadeadas sem erros e testes de progresso aprovados.
+  - [ ] Tela de Calendário Unificado (`/calendario`) desenvolvida em Next.js.
+  - [ ] Plotagem dinâmica de Aulas UnB, Tarefas por Score e Provas marcadas na mesma linha do tempo.
+  - [ ] Filtros por contexto/disciplina e alternador de visão Semanal/Mensal.
+* **Transition Gate:** Calendário unificado renderizando todas as entidades integradas sem conflitos.
 
 ---
 

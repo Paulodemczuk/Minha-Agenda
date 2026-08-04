@@ -9,6 +9,13 @@ from app.schemas.semestre import (
     SemestreResponse,
     SemestreUpdate,
 )
+from app.schemas.tarefa import (
+    ContextoEnum,
+    StatusTarefaEnum,
+    TarefaCreate,
+    TarefaResponse,
+    TarefaUpdate,
+)
 
 __all__ = [
     "SemestreCreate",
@@ -18,4 +25,9 @@ __all__ = [
     "DisciplinaCreate",
     "DisciplinaUpdate",
     "DisciplinaResponse",
+    "ContextoEnum",
+    "StatusTarefaEnum",
+    "TarefaCreate",
+    "TarefaUpdate",
+    "TarefaResponse",
 ]

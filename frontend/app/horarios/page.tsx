@@ -382,7 +382,7 @@ export default function HorariosPage() {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* breadcrumb */}
         <nav className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground" aria-label="Breadcrumb">
-          <Link href="/" className="transition-colors hover:text-foreground">
+          <Link href="/semestres" className="transition-colors hover:text-foreground">
             Semestres
           </Link>
           <ChevronRight className="size-3" aria-hidden />

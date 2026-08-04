@@ -1,10 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { AppNavigation } from '@/components/app-navigation'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Semestres Letivos | Minha Agenda',
-  description: 'Gerencie os semestres letivos da sua agenda acadêmica',
+  title: 'Minha Agenda | Gestão Acadêmica & Tarefas',
+  description: 'Gerencie semestres, disciplinas, horários da UnB e priorização de tarefas com Score de Urgência',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -38,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className="dark bg-background">
       <body className="antialiased">
-        {children}
+        <AppNavigation>{children}</AppNavigation>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

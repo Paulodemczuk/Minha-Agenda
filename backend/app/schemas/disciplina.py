@@ -75,9 +75,7 @@ class DisciplinaCreate(DisciplinaBase):
 
 
 class DisciplinaUpdate(BaseModel):
-    semestre_id: uuid.UUID | None = Field(
-        None, description="Id do semestre vinculado"
-    )
+    semestre_id: uuid.UUID | None = Field(None, description="Id do semestre vinculado")
     nome: str | None = Field(None, min_length=1, max_length=50)
     sigla: str | None = Field(None, max_length=10)
     codigo: str | None = Field(None, max_length=20)

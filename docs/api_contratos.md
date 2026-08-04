@@ -307,3 +307,52 @@ Retorna a visão unificada de 7 dias (aulas ativas, compromissos, feriados e tar
 
 ---
 
+## 6. Módulo de Avaliações, Provas & Menção UnB (`/api/v1/avaliacoes`)
+
+### `POST /api/v1/avaliacoes`
+Cadastra uma nova avaliação/prova vinculada a uma disciplina.
+
+* **Payload de Entrada (`AvaliacaoCreateSchema`):**
+```json
+{
+  "disciplina_id": "880e8400-e29b-41d4-a716-446655440000",
+  "nome": "Prova 1 (P1)",
+  "data_avaliacao": "2026-09-25",
+  "peso": 4.0,
+  "nota_obtida": null
+}
+```
+
+* **Resposta de Sucesso (`201 Created` - `AvaliacaoResponseSchema`):**
+```json
+{
+  "id": "990e8400-e29b-41d4-a716-446655440123",
+  "disciplina_id": "880e8400-e29b-41d4-a716-446655440000",
+  "nome": "Prova 1 (P1)",
+  "data_avaliacao": "2026-09-25",
+  "peso": 4.0,
+  "nota_obtida": null,
+  "status": "PENDENTE",
+  "created_at": "2026-08-03T22:50:00Z"
+}
+```
+
+### `GET /api/v1/avaliacoes/disciplina/{disciplina_id}`
+Retorna todas as avaliações de uma disciplina com o resumo computado de Média Ponderada Parcial e Menção Esperada (UnB).
+
+* **Resposta de Sucesso (`200 OK` - `ResumoAvaliacoesResponseSchema`):**
+```json
+{
+  "disciplina_id": "880e8400-e29b-41d4-a716-446655440000",
+  "media_parcial": 8.5,
+  "mencao_estimada": "MS",
+  "avaliacoes": [
+    { "id": "1", "nome": "Prova 1 (P1)", "peso": 4.0, "nota_obtida": 8.5, "status": "CONCLUIDA" },
+    { "id": "2", "nome": "Prova 2 (P2)", "peso": 6.0, "nota_obtida": null, "status": "PENDENTE" }
+  ]
+}
+```
+
+
+---
+
