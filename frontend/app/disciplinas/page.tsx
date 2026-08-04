@@ -224,7 +224,7 @@ export default function DisciplinasPage() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                <Link href="/" className="hover:text-foreground">
+                <Link href="/semestres" className="hover:text-foreground">
                   Semestres
                 </Link>
                 <ChevronRight className="size-3" />
