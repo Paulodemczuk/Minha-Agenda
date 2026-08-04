@@ -126,8 +126,10 @@ export function PriorityDashboard() {
   // Regra Híbrida Inteligente para exibição na Fila Principal
   const visibleTasks = React.useMemo(() => {
     const hoje = new Date()
-    hoje.setHours(0, 0, 0, 0)
-    const hojeStr = hoje.toISOString().slice(0, 10)
+    const year = hoje.getFullYear()
+    const month = String(hoje.getMonth() + 1).padStart(2, "0")
+    const day = String(hoje.getDate()).padStart(2, "0")
+    const hojeStr = `${year}-${month}-${day}`
 
     return tasks
       .filter((t) => contextFilter === "TODOS" || t.context === contextFilter)
@@ -135,7 +137,7 @@ export function PriorityDashboard() {
       .filter((t) => {
         if (t.status === "CONCLUIDA" && statusFilter === "TODAS") {
           if (t.deadline) {
-            const deadlineStr = new Date(t.deadline).toISOString().slice(0, 10)
+            const deadlineStr = t.deadline.slice(0, 10)
             if (deadlineStr >= hojeStr) return true
           }
 
