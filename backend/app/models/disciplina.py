@@ -10,6 +10,7 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.aula_cancelada import AulaCancelada
+    from app.models.avaliacao import Avaliacao
     from app.models.semestre import Semestre
 
 
@@ -38,6 +39,11 @@ class Disciplina(Base):
     )
     aulas_canceladas: Mapped[list["AulaCancelada"]] = relationship(
         "AulaCancelada",
+        back_populates="disciplina",
+        cascade="all, delete-orphan",
+    )
+    avaliacoes: Mapped[list["Avaliacao"]] = relationship(
+        "Avaliacao",
         back_populates="disciplina",
         cascade="all, delete-orphan",
     )
