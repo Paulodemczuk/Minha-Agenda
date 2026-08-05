@@ -1,3 +1,9 @@
+from app.schemas.avaliacao import (
+    AvaliacaoCreate,
+    AvaliacaoResponse,
+    AvaliacaoUpdate,
+    ResumoMencaoResponse,
+)
 from app.schemas.disciplina import (
     DisciplinaCreate,
     DisciplinaResponse,
@@ -30,4 +36,8 @@ __all__ = [
     "TarefaCreate",
     "TarefaUpdate",
     "TarefaResponse",
+    "AvaliacaoCreate",
+    "AvaliacaoUpdate",
+    "AvaliacaoResponse",
+    "ResumoMencaoResponse",
 ]
