@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Calendar, Clock, Pencil, Plus, Trash2, User } from "lucide-react"
+import Link from "next/link"
+import { Award, Calendar, Clock, GraduationCap, Pencil, Plus, Trash2, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getAbsenceInfo, parseUnbSchedule, type Discipline } from "@/lib/disciplines"
+import { DisciplineEvaluationsModal } from "@/components/discipline-evaluations-modal"
 
 interface DisciplineCardProps {
   discipline: Discipline
@@ -46,6 +48,7 @@ export function DisciplineCard({
   const absenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const [isHovered, setIsHovered] = useState(false)
+  const [evaluationsModalOpen, setEvaluationsModalOpen] = useState(false)
 
   useEffect(() => {
     if (!confirmingDelete) return
@@ -200,29 +203,45 @@ export function DisciplineCard({
       </div>
 
       {/* Rodapé de ações */}
-      <div className="flex items-center justify-end gap-1 border-t border-border pt-3">
-        <button
-          type="button"
-          onClick={() => onEdit(discipline)}
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <Link
+          href={`/disciplinas/${discipline.id}/avaliacoes`}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <Pencil className="size-4" aria-hidden="true" />
-          Editar
-        </button>
-        <button
-          type="button"
-          onClick={handleDeleteClick}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            confirmingDelete
-              ? "bg-destructive/15 text-red-400 font-semibold"
-              : "text-muted-foreground hover:bg-destructive/15 hover:text-red-400",
-          )}
-        >
-          <Trash2 className="size-4" aria-hidden="true" />
-          {confirmingDelete ? "Tem certeza?" : "Excluir"}
-        </button>
+          <Award className="size-3.5 text-foreground/70" aria-hidden="true" />
+          <span>Notas</span>
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onEdit(discipline)}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <Pencil className="size-3.5" aria-hidden="true" />
+            Editar
+          </button>
+          <button
+            type="button"
+            onClick={handleDeleteClick}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              confirmingDelete
+                ? "bg-destructive/15 text-red-400 font-semibold"
+                : "text-muted-foreground hover:bg-destructive/15 hover:text-red-400",
+            )}
+          >
+            <Trash2 className="size-3.5" aria-hidden="true" />
+            {confirmingDelete ? "Tem certeza?" : "Excluir"}
+          </button>
+        </div>
       </div>
+
+      <DisciplineEvaluationsModal
+        open={evaluationsModalOpen}
+        onOpenChange={setEvaluationsModalOpen}
+        discipline={discipline}
+      />
     </div>
   )
 }
