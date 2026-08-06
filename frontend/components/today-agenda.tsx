@@ -33,9 +33,11 @@ export interface AgendaAulaItem {
     nome: string
     peso: number
     nota_obtida?: number | null
-    nota_alvo_ms?: number | null
     nota_alvo_ss?: number | null
+    nota_alvo_ms?: number | null
+    nota_alvo_mm?: number | null
   } | null
+
 }
 
 export interface AgendaTarefaItem {

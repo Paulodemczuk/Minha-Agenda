@@ -1,5 +1,4 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
-
+import { getApiBase } from "./api-config"
 
 export type TaskContext = "PESSOAL" | "ACADEMICO" | "PROFISSIONAL"
 export type TaskStatus = "PENDENTE" | "CONCLUIDA" | "TO_DO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE"
@@ -65,18 +64,22 @@ export async function fetchTarefasApi(params?: {
   if (params?.status) query.append("status", params.status)
   if (params?.disciplina_id) query.append("disciplina_id", params.disciplina_id)
 
-  const url = `${API_BASE}/tarefas/?${query.toString()}`
+  const apiBase = getApiBase()
+  const queryString = query.toString()
+  const url = queryString ? `${apiBase}/tarefas/?${queryString}` : `${apiBase}/tarefas/`
   const res = await fetch(url)
   if (!res.ok) throw new Error("Erro ao carregar lista de tarefas.")
   return res.json()
 }
 
 export async function criarTarefaApi(payload: TaskCreatePayload): Promise<TaskResponse> {
-  const res = await fetch(`${API_BASE}/tarefas/`, {
+  const apiBase = getApiBase()
+  const res = await fetch(`${apiBase}/tarefas/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   })
+
   if (!res.ok) {
     const err = await res.json()
     const msg = typeof err.detail === "string" ? err.detail : "Erro ao criar tarefa."
@@ -89,7 +92,8 @@ export async function atualizarTarefaApi(
   id: string,
   payload: TaskUpdatePayload,
 ): Promise<TaskResponse> {
-  const res = await fetch(`${API_BASE}/tarefas/${id}`, {
+  const apiBase = getApiBase()
+  const res = await fetch(`${apiBase}/tarefas/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -103,7 +107,8 @@ export async function atualizarTarefaApi(
 }
 
 export async function deletarTarefaApi(id: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/tarefas/${id}`, {
+  const apiBase = getApiBase()
+  const res = await fetch(`${apiBase}/tarefas/${id}`, {
     method: "DELETE",
   })
   if (!res.ok && res.status !== 204) {
@@ -113,7 +118,8 @@ export async function deletarTarefaApi(id: string): Promise<void> {
 
 export async function fetchDisciplinasMapApi(): Promise<Record<string, DisciplinaItem>> {
   try {
-    const res = await fetch(`${API_BASE}/disciplinas/`)
+    const apiBase = getApiBase()
+    const res = await fetch(`${apiBase}/disciplinas/`)
     if (!res.ok) return {}
     const disciplinas: DisciplinaItem[] = await res.json()
     const map: Record<string, DisciplinaItem> = {}
@@ -128,7 +134,8 @@ export async function fetchDisciplinasMapApi(): Promise<Record<string, Disciplin
 }
 
 export async function fetchDisciplinasDoSemestreAtivoApi(): Promise<DisciplinaItem[]> {
-  const resSem = await fetch(`${API_BASE}/semestres/`)
+  const apiBase = getApiBase()
+  const resSem = await fetch(`${apiBase}/semestres/`)
   if (!resSem.ok) return []
   const semestres: SemestreItem[] = await resSem.json()
 
@@ -141,9 +148,10 @@ export async function fetchDisciplinasDoSemestreAtivoApi(): Promise<DisciplinaIt
 
   if (!semestreAtivo) return []
 
-  const resDisc = await fetch(`${API_BASE}/disciplinas/`)
+  const resDisc = await fetch(`${apiBase}/disciplinas/`)
   if (!resDisc.ok) return []
   const disciplinas: DisciplinaItem[] = await resDisc.json()
+
 
   return disciplinas.filter((d) => d.semestre_id === semestreAtivo!.id)
 }

@@ -1,4 +1,5 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+import { getApiBase } from "./api-config"
+
 
 
 export type UnBMentionKey = "SS" | "MS" | "MM" | "MI" | "II" | "SR"
@@ -40,8 +41,9 @@ export type EvaluationUpdatePayload = {
 export async function fetchResumoMencao(
   disciplinaId: string,
 ): Promise<ResumoMencaoResponse> {
+  const apiBase = getApiBase()
   const res = await fetch(
-    `${API_BASE}/disciplinas/${disciplinaId}/resumo-mencao`,
+    `${apiBase}/disciplinas/${disciplinaId}/resumo-mencao`,
     {
       cache: "no-store",
     },
@@ -55,8 +57,9 @@ export async function fetchResumoMencao(
 export async function fetchAvaliacoesDisciplina(
   disciplinaId: string,
 ): Promise<EvaluationResponse[]> {
+  const apiBase = getApiBase()
   const res = await fetch(
-    `${API_BASE}/disciplinas/${disciplinaId}/avaliacoes`,
+    `${apiBase}/disciplinas/${disciplinaId}/avaliacoes`,
     {
       cache: "no-store",
     },
@@ -71,8 +74,9 @@ export async function createAvaliacao(
   disciplinaId: string,
   payload: EvaluationCreatePayload,
 ): Promise<EvaluationResponse> {
+  const apiBase = getApiBase()
   const res = await fetch(
-    `${API_BASE}/disciplinas/${disciplinaId}/avaliacoes`,
+    `${apiBase}/disciplinas/${disciplinaId}/avaliacoes`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -90,7 +94,8 @@ export async function updateAvaliacao(
   avaliacaoId: string,
   payload: EvaluationUpdatePayload,
 ): Promise<EvaluationResponse> {
-  const res = await fetch(`${API_BASE}/avaliacoes/${avaliacaoId}`, {
+  const apiBase = getApiBase()
+  const res = await fetch(`${apiBase}/avaliacoes/${avaliacaoId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -103,10 +108,12 @@ export async function updateAvaliacao(
 }
 
 export async function deleteAvaliacao(avaliacaoId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/avaliacoes/${avaliacaoId}`, {
+  const apiBase = getApiBase()
+  const res = await fetch(`${apiBase}/avaliacoes/${avaliacaoId}`, {
     method: "DELETE",
   })
   if (!res.ok) {
     throw new Error("Falha ao excluir avaliação")
   }
 }
+

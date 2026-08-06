@@ -8,10 +8,12 @@ import { SmartWeeklySchedule } from "@/components/smart-weekly-schedule"
 import type { SmartScheduleClass } from "@/components/smart-class-cell"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { type ScheduleClass, getWeekDatesForOffset } from "@/lib/schedule"
+import { getApiBase } from "@/lib/api-config"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+
 
 const LOCAL_STORAGE_ABSENCES_KEY = "minha_agenda_faltas_registradas"
+
 
 function getStoredRegisteredAbsences(): Set<string> {
   if (typeof window === "undefined") return new Set()
@@ -76,7 +78,7 @@ export default function AgendaPage() {
           ? new Date().toISOString().split("T")[0]
           : weekDates[3]?.fullDate || new Date().toISOString().split("T")[0]
 
-      const res = await fetch(`${API_BASE}/agenda/resumo?data_referencia=${targetRefDate}`)
+      const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
 
 
       if (res.ok) {
@@ -102,7 +104,7 @@ export default function AgendaPage() {
           await Promise.all(
             uniqueDiscIds.map(async (discId) => {
               try {
-                const resCanc = await fetch(`${API_BASE}/disciplinas/${discId}/cancelamentos`)
+                const resCanc = await fetch(`${getApiBase()}/disciplinas/${discId}/cancelamentos`)
                 if (resCanc.ok) {
                   const cancList = await resCanc.json()
                   const dateMap = new Map<string, string>()
@@ -194,13 +196,13 @@ export default function AgendaPage() {
     const dateStr = cls.dateStr || new Date().toISOString().split("T")[0]
 
     try {
-      const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
+      const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
       if (resDisc.ok) {
         const discData = await resDisc.json()
         const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
         const newAbsences = discData.faltas_atuais_horas + hPerClass
 
-        const resPut = await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
+        const resPut = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
@@ -250,7 +252,7 @@ export default function AgendaPage() {
     const dateToCancel = cls.dateStr || new Date().toISOString().split("T")[0]
 
     try {
-      const res = await fetch(`${API_BASE}/disciplinas/${disciplineId}/cancelamentos`, {
+      const res = await fetch(`${getApiBase()}/disciplinas/${disciplineId}/cancelamentos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data: dateToCancel, motivo: "Aula Cancelada" }),
@@ -262,12 +264,12 @@ export default function AgendaPage() {
       let refundedAbsence = false
 
       if (cls.hasAbsenceRegistered) {
-        const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
+        const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
         if (resDisc.ok) {
           const discData = await resDisc.json()
           const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
           const newAbsences = Math.max(0, discData.faltas_atuais_horas - hPerClass)
-          await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
+          await fetch(`${getApiBase()}/disciplinas/${disciplineId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
@@ -332,7 +334,7 @@ export default function AgendaPage() {
     try {
       if (cancellationId) {
         const res = await fetch(
-          `${API_BASE}/disciplinas/${disciplineId}/cancelamentos/${cancellationId}`,
+          `${getApiBase()}/disciplinas/${disciplineId}/cancelamentos/${cancellationId}`,
           { method: "DELETE" }
         )
         if (res.ok || res.status === 204) {
@@ -521,8 +523,9 @@ export default function AgendaPage() {
           <SmartWeeklySchedule
             classes={classesSemana}
             weekDates={weekDates}
-            onSelectClass={(cls) => setSelectedClass(cls)}
+            onSelect={(cls: SmartScheduleClass) => setSelectedClass(cls)}
           />
+
         )}
       </div>
 
