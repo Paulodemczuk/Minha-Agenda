@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import disciplinas, feriados, semestres, tarefas
+from app.api.v1.endpoints import avaliacoes, disciplinas, feriados, semestres, tarefas
 
 api_router = APIRouter()
 api_router.include_router(semestres.router, prefix="/semestres", tags=["Semestres"])
@@ -9,3 +9,4 @@ api_router.include_router(
 )
 api_router.include_router(feriados.router, prefix="/feriados", tags=["Feriados"])
 api_router.include_router(tarefas.router, prefix="/tarefas", tags=["Tarefas"])
+api_router.include_router(avaliacoes.router, tags=["Avaliações"])

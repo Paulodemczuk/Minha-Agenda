@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  Award,
   BookOpen,
   CalendarDays,
   Clock,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   },
   {
     label: "Grade Semanal",
+    shortLabel: "Grade",
     href: "/horarios",
     icon: Clock,
   },
@@ -27,6 +29,11 @@ const NAV_ITEMS = [
     label: "Disciplinas",
     href: "/disciplinas",
     icon: BookOpen,
+  },
+  {
+    label: "Avaliações",
+    href: "/avaliacoes",
+    icon: Award,
   },
   {
     label: "Semestres",
@@ -103,14 +110,14 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-medium transition-colors",
+                "flex flex-col items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors",
                 isActive
                   ? "text-primary font-bold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className={cn("size-5", isActive && "stroke-[2.5]")} />
-              <span>{item.label}</span>
+              <span>{item.shortLabel || item.label}</span>
             </Link>
           )
         })}
