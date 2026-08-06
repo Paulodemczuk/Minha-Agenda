@@ -28,7 +28,7 @@ def calcular_mencao_unb(media: float) -> str:
 
 
 def calcular_resumo_mencao(disciplina_id, avaliacoes: Sequence[Avaliacao]) -> dict:
-    """Calcula a média ponderada dividindo os pontos acumulados pelo peso total cadastrado.
+    """Calcula a média ponderada dividindo os pontos pelo peso total.
 
     Avaliações pendentes sem nota contam como 0.0 na média acumulada.
     Se nenhuma nota tiver sido lançada ainda, retorna None.
