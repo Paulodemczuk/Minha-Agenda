@@ -16,8 +16,7 @@ import { TodayTimeline } from "@/components/today-timeline"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChecks } from "lucide-react"
 
-type MobileView = "day" | "week"
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+import { API_BASE } from "@/lib/api-config"
 
 
 interface ApiSemester {

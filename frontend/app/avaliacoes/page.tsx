@@ -20,7 +20,7 @@ import {
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+import { API_BASE } from "@/lib/api-config"
 
 
 const MENTIONS: Record<

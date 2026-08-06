@@ -11,7 +11,7 @@ import {
 import { DisciplineCard } from "@/components/discipline-card"
 import { DisciplineModal } from "@/components/discipline-modal"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+import { API_BASE } from "@/lib/api-config"
 
 
 export default function DisciplinasPage() {

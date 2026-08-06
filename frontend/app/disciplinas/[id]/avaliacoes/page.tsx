@@ -35,7 +35,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ToastNotification, type ToastMessage } from "@/components/ui/toast-notification"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+import { API_BASE } from "@/lib/api-config"
 
 
 const MENTIONS: Record<
