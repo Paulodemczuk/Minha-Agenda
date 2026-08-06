@@ -18,6 +18,8 @@ import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChe
 
 import { API_BASE } from "@/lib/api-config"
 
+type MobileView = "day" | "week"
+
 
 interface ApiSemester {
   id: string
