@@ -53,3 +53,38 @@ def calcular_resumo_mencao(disciplina_id, avaliacoes: Sequence[Avaliacao]) -> di
         "total_peso_cadastrado": total_peso_cadastrado,
         "avaliacoes": list(avaliacoes),
     }
+
+
+def calcular_nota_necessaria(
+    avaliacoes: Sequence[Avaliacao], media_alvo: float
+) -> float | None:
+    """Calcula a nota média necessária para atingir uma média alvo.
+
+
+    Retorna None se não houver peso pendente.
+    Retorna 0.0 se a meta já foi atingida.
+    """
+    total_peso_cadastrado = sum(a.peso for a in avaliacoes)
+    if total_peso_cadastrado == 0:
+        return None
+
+    avaliacoes_com_nota = [a for a in avaliacoes if a.nota_obtida is not None]
+    avaliacoes_pendentes = [a for a in avaliacoes if a.nota_obtida is None]
+
+    total_peso_pendente = sum(a.peso for a in avaliacoes_pendentes)
+    if total_peso_pendente == 0:
+        return None
+
+    pontos_acumulados = sum(a.nota_obtida * a.peso for a in avaliacoes_com_nota)
+    pontos_necessarios = (media_alvo * total_peso_cadastrado) - pontos_acumulados
+
+    if pontos_necessarios <= 0:
+        return 0.0
+
+    nota_necessaria = round(pontos_necessarios / total_peso_pendente, 2)
+    if nota_necessaria > 10.0:
+        return None
+
+    return nota_necessaria
+
+

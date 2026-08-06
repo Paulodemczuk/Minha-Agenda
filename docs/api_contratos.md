@@ -356,3 +356,50 @@ Retorna todas as avaliações de uma disciplina com o resumo computado de Média
 
 ---
 
+## 7. Módulo de Agenda & Central Operacional (`/api/v1/agenda`)
+
+### `GET /api/v1/agenda/resumo`
+Retorna a agenda consolidada contendo as aulas do dia/semana (com injeção de provas e nota alvo recomendada) e as tarefas pendentes a vencer hoje e amanhã.
+
+* **Parâmetros de Query Opcionais:**
+  * `data_referencia` (date, ex: `2026-08-05`): Data base de consulta. Padrão: data atual do servidor.
+
+* **Resposta de Sucesso (`200 OK` - `AgendaResumoSchema`):**
+```json
+{
+  "data_referencia": "2026-08-05",
+  "aulas_hoje": [
+    {
+      "disciplina_id": "880e8400-e29b-41d4-a716-446655440000",
+      "disciplina_nome": "Cálculo 1",
+      "sala": "PAT 09",
+      "horario_inicio": "14:00",
+      "tem_prova": true,
+      "prova_info": {
+        "id": "990e8400-e29b-41d4-a716-446655440123",
+        "nome": "Prova 1 (P1)",
+        "peso": 4.0,
+        "nota_alvo_ms": 7.0
+      }
+    }
+  ],
+  "tarefas_vincendas": [
+    {
+      "id": "110e8400-e29b-41d4-a716-446655440000",
+      "titulo": "Lista de Exercícios 3",
+      "contexto": "ACADEMICO",
+      "data_limite": "2026-08-05",
+      "score_urgencia": 16.5,
+      "vence_hoje": true
+    },
+    {
+      "id": "220e8400-e29b-41d4-a716-446655440000",
+      "titulo": "Relatório de Física",
+      "contexto": "ACADEMICO",
+      "data_limite": "2026-08-06",
+      "score_urgencia": 9.2,
+      "vence_hoje": false
+    }
+  ]
+}
+```
