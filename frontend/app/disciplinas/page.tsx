@@ -11,7 +11,8 @@ import {
 import { DisciplineCard } from "@/components/discipline-card"
 import { DisciplineModal } from "@/components/discipline-modal"
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+
 
 export default function DisciplinasPage() {
   const [semesters, setSemesters] = useState<Semester[]>([])
@@ -65,6 +66,7 @@ export default function DisciplinasPage() {
         acronym: d.sigla || "",
         code: d.codigo || "",
         professor: d.professor || "",
+        room: d.sala || "",
         scheduleCode: d.codigo_horario || "",
         color: d.cor || "#006633",
         workload: d.carga_horaria,
@@ -89,14 +91,17 @@ export default function DisciplinasPage() {
     fetchSemesters().then((sems) => {
       let initialSemId = semIdFromUrl !== null ? semIdFromUrl : ""
 
-      if (!initialSemId && sems.length > 0) {
-        const todayStr = new Date().toISOString().slice(0, 10)
-        // Busca o semestre cujo intervalo compreende a data de hoje (Semestre Ativo)
-        const active = sems.find((s) => s.startDate <= todayStr && todayStr <= s.endDate)
-        if (active) {
-          initialSemId = active.id
+      if (semIdFromUrl === null && sems.length > 0) {
+        const todayStr = new Date().toISOString().split("T")[0]
+        // Buscar o semestre ativo (cujo intervalo compreende a data de hoje)
+        const activeSemester = sems.find(
+          (s) => s.startDate <= todayStr && todayStr <= s.endDate
+        )
+
+        if (activeSemester) {
+          initialSemId = activeSemester.id
         } else {
-          // Se nenhum estiver ativo hoje, seleciona o semestre mais recente
+          // Fallback: se nenhum estiver ativo hoje, seleciona o semestre mais recente
           const sorted = [...sems].sort((a, b) => b.startDate.localeCompare(a.startDate))
           initialSemId = sorted[0].id
         }
@@ -104,23 +109,25 @@ export default function DisciplinasPage() {
 
       setSelectedSemesterId(initialSemId)
       fetchDisciplines(initialSemId, sems)
-      isInitialMounted.current = true
     })
   }, [])
 
+
   useEffect(() => {
-    if (isInitialMounted.current) {
-      fetchDisciplines(selectedSemesterId)
+    if (!isInitialMounted.current) {
+      isInitialMounted.current = true
+      return
     }
+    fetchDisciplines(selectedSemesterId)
   }, [selectedSemesterId])
 
-  const openCreate = () => {
+  const handleOpenCreate = () => {
     setEditing(null)
     setError(null)
     setModalOpen(true)
   }
 
-  const openEdit = (discipline: Discipline) => {
+  const handleOpenEdit = (discipline: Discipline) => {
     setEditing(discipline)
     setError(null)
     setModalOpen(true)
@@ -133,8 +140,8 @@ export default function DisciplinasPage() {
 
   // Ação visual com Double-Tap limpo de Registrar Falta (+ horas por encontro)
   const handleRegisterAbsence = async (discipline: Discipline) => {
-    const newAbsences = discipline.absences + discipline.hoursPerClass
-    if (newAbsences > discipline.absenceLimit) return
+    const hPerClass = discipline.hoursPerClass > 0 ? discipline.hoursPerClass : 2
+    const newAbsences = discipline.absences + hPerClass
 
     try {
       const res = await fetch(`${API_BASE}/disciplinas/${discipline.id}`, {
@@ -187,6 +194,7 @@ export default function DisciplinasPage() {
       sigla: values.acronym || null,
       codigo: values.code || null,
       professor: values.professor || null,
+      sala: values.room || null,
       codigo_horario: values.scheduleCode ? values.scheduleCode.toUpperCase() : null,
       cor: values.color,
       carga_horaria: values.workload,
@@ -310,7 +318,7 @@ export default function DisciplinasPage() {
 
             <button
               type="button"
-              onClick={openCreate}
+              onClick={handleOpenCreate}
               className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
             >
               <Plus className="size-4" aria-hidden="true" />
@@ -347,13 +355,14 @@ export default function DisciplinasPage() {
                 key={discipline.id}
                 discipline={discipline}
                 showSemesterBadge={!selectedSemesterId}
-                onEdit={openEdit}
+                onEdit={handleOpenEdit}
                 onDelete={handleDelete}
                 onRegisterAbsence={handleRegisterAbsence}
               />
             ))}
           </div>
         )}
+
       </div>
 
       <DisciplineModal

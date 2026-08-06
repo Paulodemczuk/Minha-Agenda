@@ -20,6 +20,12 @@ const NAV_ITEMS = [
     icon: LayoutDashboard,
   },
   {
+    label: "Agenda",
+    shortLabel: "Agenda",
+    href: "/agenda",
+    icon: CalendarDays,
+  },
+  {
     label: "Grade Semanal",
     shortLabel: "Grade",
     href: "/horarios",
@@ -41,6 +47,7 @@ const NAV_ITEMS = [
     icon: GraduationCap,
   },
 ]
+
 
 export function AppNavigation({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

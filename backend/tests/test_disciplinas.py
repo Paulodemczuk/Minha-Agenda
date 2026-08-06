@@ -22,6 +22,8 @@ async def test_crud_disciplina(client: AsyncClient):
             "nome": "Estruturas de Dados 2",
             "sigla": "EDA2",
             "codigo": "CIC0004",
+            "professor": "Prof. Eduardo",
+            "sala": "PAT AT 04/12",
             "codigo_horario": "24T23",
             "cor": "#006633",
         },
@@ -30,14 +32,17 @@ async def test_crud_disciplina(client: AsyncClient):
     disc_data = res_disc.json()
     disciplina_id = disc_data["id"]
     assert disc_data["nome"] == "Estruturas de Dados 2"
+    assert disc_data["sala"] == "PAT AT 04/12"
     assert disc_data["carga_horaria"] == 60
 
     res_get = await client.get(f"/api/v1/disciplinas/{disciplina_id}")
     assert res_get.status_code == 200
     assert res_get.json()["nome"] == "Estruturas de Dados 2"
+    assert res_get.json()["sala"] == "PAT AT 04/12"
 
     res_del = await client.delete(f"/api/v1/disciplinas/{disciplina_id}")
     assert res_del.status_code == 204
+
 
 
 @pytest.mark.asyncio
@@ -110,12 +115,15 @@ async def test_editar_disciplina_e_trocar_semestre(client: AsyncClient):
         f"/api/v1/disciplinas/{disc_id}",
         json={
             "nome": "Algoritmos Avancados",
+            "sala": "PNS BS 12",
             "semestre_id": sem2_id,
         },
     )
     assert res_edit.status_code == 200
     assert res_edit.json()["nome"] == "Algoritmos Avancados"
+    assert res_edit.json()["sala"] == "PNS BS 12"
     assert res_edit.json()["semestre_id"] == sem2_id
+
 
 
 @pytest.mark.asyncio
