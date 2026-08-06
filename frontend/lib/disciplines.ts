@@ -6,6 +6,7 @@ export interface Discipline {
   acronym: string
   code: string
   professor: string
+  room?: string
   scheduleCode: string
   color: string
   workload: number // carga horária total (h)
@@ -20,6 +21,7 @@ export interface DisciplineFormValues {
   acronym: string
   code: string
   professor: string
+  room?: string
   scheduleCode: string
   color: string
   workload: number
@@ -27,6 +29,7 @@ export interface DisciplineFormValues {
   absenceLimit: number
   absences: number
 }
+
 
 /** Paleta curada para o modo escuro. */
 export const DISCIPLINE_COLORS = [

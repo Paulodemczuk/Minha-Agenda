@@ -59,6 +59,7 @@ export function DisciplineModal({
         acronym: editing.acronym || "",
         code: editing.code || "",
         professor: editing.professor || "",
+        room: editing.room || "",
         scheduleCode: (editing.scheduleCode || "").toUpperCase(),
         color: editing.color || DISCIPLINE_COLORS[0].value,
         workload: editing.workload || 60,
@@ -196,16 +197,29 @@ export function DisciplineModal({
               </Field>
             </div>
 
-            <Field label="Professor" htmlFor="professor">
-              <input
-                id="professor"
-                autoComplete="off"
-                value={values.professor}
-                onChange={(e) => setField("professor", e.target.value)}
-                placeholder="Prof. Eduardo"
-                className={inputClass}
-              />
-            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Professor" htmlFor="professor">
+                <input
+                  id="professor"
+                  autoComplete="off"
+                  value={values.professor}
+                  onChange={(e) => setField("professor", e.target.value)}
+                  placeholder="Prof. Eduardo"
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Sala / Local" htmlFor="room">
+                <input
+                  id="room"
+                  autoComplete="off"
+                  value={values.room || ""}
+                  onChange={(e) => setField("room", e.target.value)}
+                  placeholder="PAT AT 04/12"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+
 
             <Field
               label="Código de Horário UnB"

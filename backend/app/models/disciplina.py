@@ -52,8 +52,10 @@ class Disciplina(Base):
     sigla: Mapped[str | None] = mapped_column(String(10), nullable=True)
     codigo: Mapped[str | None] = mapped_column(String(20), nullable=True)
     professor: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    sala: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     cor: Mapped[str] = mapped_column(String(20), nullable=False, default="#006633")
+
 
     codigo_horario: Mapped[str | None] = mapped_column(String(30), nullable=True)
     carga_horaria: Mapped[int] = mapped_column(default=30, nullable=False)

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Award, Calendar, Clock, GraduationCap, Pencil, Plus, Trash2, User } from "lucide-react"
+import { Award, Calendar, Clock, GraduationCap, MapPin, Pencil, Plus, Trash2, User } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import { getAbsenceInfo, parseUnbSchedule, type Discipline } from "@/lib/disciplines"
 import { DisciplineEvaluationsModal } from "@/components/discipline-evaluations-modal"
@@ -133,8 +134,16 @@ export function DisciplineCard({
               <span className="truncate">{discipline.professor}</span>
             </div>
           )}
+
+          {discipline.room && (
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="truncate font-medium text-foreground">{discipline.room}</span>
+            </div>
+          )}
         </div>
       </div>
+
 
       {/* Tags */}
       <div className="flex flex-wrap gap-1.5">

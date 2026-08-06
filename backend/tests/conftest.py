@@ -70,8 +70,12 @@ async def preparar_e_limpar_banco_teste() -> AsyncGenerator[None, None]:
     )
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.execute(
+            text("ALTER TABLE disciplinas ADD COLUMN IF NOT EXISTS sala VARCHAR(50);")
+        )
         await conn.execute(text(truncate_sql))
     yield
+
     async with test_engine.begin() as conn:
         await conn.execute(text(truncate_sql))
 

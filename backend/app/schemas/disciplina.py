@@ -25,6 +25,8 @@ class DisciplinaBase(BaseModel):
         None, max_length=20, description="Código da disciplina (ex: MAT0025)"
     )
     professor: str | None = Field(None, max_length=50, description="Nome do professor")
+    sala: str | None = Field(None, max_length=50, description="Sala/Local da aula")
+
 
     cor: str = Field("#006633", max_length=20, description="Cor da disciplina")
 
@@ -43,7 +45,7 @@ class DisciplinaBase(BaseModel):
     )
 
     @field_validator(
-        "nome", "sigla", "codigo", "professor", "codigo_horario", mode="before"
+        "nome", "sigla", "codigo", "professor", "sala", "codigo_horario", mode="before"
     )
     @classmethod
     def sanitizar_textos(cls, v: str | None) -> str | None:
@@ -80,6 +82,7 @@ class DisciplinaUpdate(BaseModel):
     sigla: str | None = Field(None, max_length=10)
     codigo: str | None = Field(None, max_length=20)
     professor: str | None = Field(None, max_length=50)
+    sala: str | None = Field(None, max_length=50)
     cor: str | None = Field(None, max_length=20)
     codigo_horario: str | None = Field(None, max_length=30)
     carga_horaria: int | None = Field(None, ge=1)
@@ -89,8 +92,9 @@ class DisciplinaUpdate(BaseModel):
     dias_horarios: list[HorarioItem] | None = Field(None)
 
     @field_validator(
-        "nome", "sigla", "codigo", "professor", "codigo_horario", mode="before"
+        "nome", "sigla", "codigo", "professor", "sala", "codigo_horario", mode="before"
     )
+
     @classmethod
     def sanitizar_textos(cls, v: str | None) -> str | None:
         if isinstance(v, str):
