@@ -70,3 +70,29 @@ def test_calcular_resumo_mencao_ponderada():
     assert resumo["mencao_atual"] == "SS"
     assert resumo["total_peso_avaliado"] == 3.0
     assert resumo["total_peso_cadastrado"] == 3.0
+
+
+def test_calcular_resumo_mencao_com_provas_pendentes_como_zero():
+    disc_id = uuid.uuid4()
+    p1 = Avaliacao(
+        id=uuid.uuid4(),
+        disciplina_id=disc_id,
+        nome="Prova 1",
+        peso=2.0,
+        nota_obtida=8.0,
+    )
+    p2 = Avaliacao(
+        id=uuid.uuid4(),
+        disciplina_id=disc_id,
+        nome="Prova 2",
+        peso=2.0,
+        nota_obtida=None,  # Pendente conta como 0.0
+    )
+    # (8*2 + 0*2) / (2 + 2) = 16 / 4 = 4.0 -> MI
+
+    resumo = calcular_resumo_mencao(disc_id, [p1, p2])
+
+    assert resumo["media_ponderada"] == 4.0
+    assert resumo["mencao_atual"] == "MI"
+    assert resumo["total_peso_avaliado"] == 2.0
+    assert resumo["total_peso_cadastrado"] == 4.0

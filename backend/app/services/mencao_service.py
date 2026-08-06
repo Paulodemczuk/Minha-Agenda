@@ -28,17 +28,18 @@ def calcular_mencao_unb(media: float) -> str:
 
 
 def calcular_resumo_mencao(disciplina_id, avaliacoes: Sequence[Avaliacao]) -> dict:
-    """Calcula a média ponderada atual, o peso total cadastrado e a menção UnB esperada
+    """Calcula a média ponderada dividindo os pontos acumulados pelo peso total cadastrado.
 
-    para uma lista de avaliações de uma disciplina.
+    Avaliações pendentes sem nota contam como 0.0 na média acumulada.
+    Se nenhuma nota tiver sido lançada ainda, retorna None.
     """
     total_peso_cadastrado = sum(a.peso for a in avaliacoes)
     avaliacoes_com_nota = [a for a in avaliacoes if a.nota_obtida is not None]
     total_peso_avaliado = sum(a.peso for a in avaliacoes_com_nota)
 
-    if total_peso_avaliado > 0:
+    if total_peso_avaliado > 0 and total_peso_cadastrado > 0:
         soma_ponderada = sum(a.nota_obtida * a.peso for a in avaliacoes_com_nota)
-        media_ponderada = round(soma_ponderada / total_peso_avaliado, 2)
+        media_ponderada = round(soma_ponderada / total_peso_cadastrado, 2)
         mencao_atual = calcular_mencao_unb(media_ponderada)
     else:
         media_ponderada = None
