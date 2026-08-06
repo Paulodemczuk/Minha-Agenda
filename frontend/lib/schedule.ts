@@ -192,7 +192,8 @@ export function getWeekDatesForOffset(weekOffset = 0): {
   const monthStr = monthNames[lastDate.getMonth()]
   const yearStr = lastDate.getFullYear()
 
-  const rangeLabel = `Semana de ${firstDayStr} a ${lastDayStr} de ${monthStr} de ${yearStr}`
+  const rangeLabel = `${firstDayStr} a ${lastDayStr} de ${monthStr} de ${yearStr}`
+
 
   const dayOfWeekIndex = now.getDay()
   const todayKey = WEEK_DAYS[dayOfWeekIndex].key
@@ -243,6 +244,7 @@ export interface ApiDisciplineItem {
   sigla?: string | null
   codigo?: string | null
   professor?: string | null
+  sala?: string | null
   codigo_horario?: string | null
   cor?: string | null
   horas_por_encontro: number
@@ -301,7 +303,7 @@ export function parseApiDisciplineToSchedule(
         semestreId: disc.semestre_id,
         acronym: disc.sigla || disc.nome.slice(0, 4).toUpperCase(),
         name: disc.nome,
-        room: "UnB Campus",
+        room: disc.sala || "UnB Campus",
         color: disc.cor || "#006633",
         day: weekDay,
         dateStr,
@@ -316,3 +318,4 @@ export function parseApiDisciplineToSchedule(
 
   return result
 }
+
