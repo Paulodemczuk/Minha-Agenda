@@ -1,4 +1,5 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api/v1"
+
 
 export type TaskContext = "PESSOAL" | "ACADEMICO" | "PROFISSIONAL"
 export type TaskStatus = "PENDENTE" | "CONCLUIDA" | "TO_DO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE"
