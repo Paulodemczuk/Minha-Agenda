@@ -11,14 +11,26 @@ import {
 import { DisciplineCard } from "@/components/discipline-card"
 import { DisciplineModal } from "@/components/discipline-modal"
 
-import { API_BASE } from "@/lib/api-config"
+import { API_BASE, getApiBase } from "@/lib/api-config"
+import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
+import { getTodayLocalDateString } from "@/lib/tasks"
 
+function getActiveSemesterId(sems: Semester[]): string {
+  if (!sems || sems.length === 0) return ""
+  const todayStr = getTodayLocalDateString()
+  const active = sems.find((s) => s.startDate <= todayStr && todayStr <= s.endDate)
+  return active ? active.id : ""
+}
 
 export default function DisciplinasPage() {
-  const [semesters, setSemesters] = useState<Semester[]>([])
-  const [selectedSemesterId, setSelectedSemesterId] = useState<string>("")
-  const [disciplines, setDisciplines] = useState<Discipline[]>([])
-  const [loading, setLoading] = useState(true)
+  const initialCachedSemesters = getCachedData<Semester[]>("semestres_list") || []
+  const initialSemId = getActiveSemesterId(initialCachedSemesters)
+  const initialCachedDisciplines = getCachedData<Discipline[]>(`disciplines_${initialSemId || "all"}`) || []
+
+  const [semesters, setSemesters] = useState<Semester[]>(initialCachedSemesters)
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
+  const [disciplines, setDisciplines] = useState<Discipline[]>(initialCachedDisciplines)
+  const [loading, setLoading] = useState(initialCachedDisciplines.length === 0)
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Discipline | null>(null)
@@ -28,8 +40,11 @@ export default function DisciplinasPage() {
   // 1. Carregar lista de semestres
   const fetchSemesters = async () => {
     try {
+      const cachedSem = getCachedData<Semester[]>("semestres_list")
+      if (cachedSem) setSemesters(cachedSem)
+
       const res = await fetch(`${API_BASE}/semestres`)
-      if (!res.ok) return []
+      if (!res.ok) return cachedSem || []
       const data = await res.json()
       const mapped: Semester[] = data.map((s: any) => ({
         id: s.id,
@@ -38,6 +53,7 @@ export default function DisciplinasPage() {
         endDate: s.data_fim,
       }))
       setSemesters(mapped)
+      setCachedData("semestres_list", mapped)
       return mapped
     } catch (err) {
       console.error("Erro ao carregar semestres:", err)
@@ -48,7 +64,16 @@ export default function DisciplinasPage() {
   // 2. Carregar disciplinas (do semestre selecionado ou de todos os semestres se selectedSemesterId === "")
   const fetchDisciplines = async (semId?: string, currentSemesters?: Semester[]) => {
     try {
-      setLoading(true)
+      const cacheKey = `disciplines_${semId || "all"}`
+      const cachedDisc = getCachedData<Discipline[]>(cacheKey)
+
+      if (cachedDisc) {
+        setDisciplines(cachedDisc)
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+
       const url = semId
         ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
         : `${API_BASE}/disciplinas/`
@@ -75,6 +100,7 @@ export default function DisciplinasPage() {
         absences: d.faltas_atuais_horas,
       }))
       setDisciplines(mapped)
+      setCachedData(cacheKey, mapped)
     } catch (err) {
       console.error("Erro ao buscar disciplinas:", err)
     } finally {
@@ -101,9 +127,7 @@ export default function DisciplinasPage() {
         if (activeSemester) {
           initialSemId = activeSemester.id
         } else {
-          // Fallback: se nenhum estiver ativo hoje, seleciona o semestre mais recente
-          const sorted = [...sems].sort((a, b) => b.startDate.localeCompare(a.startDate))
-          initialSemId = sorted[0].id
+          initialSemId = ""
         }
       }
 
@@ -144,13 +168,17 @@ export default function DisciplinasPage() {
     const newAbsences = discipline.absences + hPerClass
 
     try {
-      const res = await fetch(`${API_BASE}/disciplinas/${discipline.id}`, {
+      const res = await fetch(`${getApiBase()}/disciplinas/${discipline.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
       })
 
       if (res.ok) {
+        // Limpeza de cache O(1) ultraleve: roda apenas nesta acao pontual sem afetar performance
+        clearCache("disciplines")
+        clearCache("disciplinas_map")
+        clearCache("schedule")
         setDisciplines((prev) =>
           prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
         )
@@ -162,10 +190,14 @@ export default function DisciplinasPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      const res = await fetch(`${API_BASE}/disciplinas/${id}`, {
+      const res = await fetch(`${getApiBase()}/disciplinas/${id}`, {
         method: "DELETE",
       })
-      if (res.status === 204) {
+      if (res.status === 204 || res.ok) {
+        // Limpeza síncrona instantânea para garantir que a matéria excluída suma imediatamente
+        clearCache("disciplines")
+        clearCache("disciplinas_map")
+        clearCache("schedule")
         setDisciplines((prev) => prev.filter((d) => d.id !== id))
       }
     } catch (err) {
@@ -185,7 +217,7 @@ export default function DisciplinasPage() {
     setSubmitting(true)
 
     const isEdit = Boolean(editing)
-    const url = isEdit ? `${API_BASE}/disciplinas/${editing!.id}` : `${API_BASE}/disciplinas/`
+    const url = isEdit ? `${getApiBase()}/disciplinas/${editing!.id}` : `${getApiBase()}/disciplinas/`
     const method = isEdit ? "PUT" : "POST"
 
     const body = JSON.stringify({
@@ -217,6 +249,10 @@ export default function DisciplinasPage() {
         return
       }
 
+      // Expurgar caches antigos para refletir novas cores/nomes em todas as abas sem impacto de CPU
+      clearCache("disciplines")
+      clearCache("disciplinas_map")
+      clearCache("schedule")
       await fetchDisciplines(selectedSemesterId)
       closeModal()
     } catch (err) {
