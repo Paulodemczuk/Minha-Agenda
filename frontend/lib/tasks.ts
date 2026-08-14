@@ -90,9 +90,29 @@ export const INITIAL_TASKS: Task[] = [
   },
 ]
 
+export function getTodayLocalDateString(): string {
+  const d = new Date()
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+export function parseLocalDate(iso: string): Date {
+  if (!iso) return new Date()
+  if (iso.includes("T")) {
+    return new Date(iso)
+  }
+  const parts = iso.split("-").map(Number)
+  if (parts.length === 3) {
+    return new Date(parts[0], parts[1] - 1, parts[2])
+  }
+  return new Date(iso)
+}
+
 export function daysUntil(iso?: string) {
   if (!iso) return undefined
-  const target = new Date(iso)
+  const target = parseLocalDate(iso)
   target.setHours(0, 0, 0, 0)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -103,8 +123,7 @@ export function deadlineLabel(iso?: string): string {
   if (!iso) return "Sem prazo"
   const diff = daysUntil(iso)
   if (diff === undefined) return "Sem prazo"
-  if (diff < -1) return `Atrasado há ${Math.abs(diff)} dias`
-  if (diff === -1) return "Atrasado há 1 dia"
+  if (diff < 0) return `Atrasado há ${Math.abs(diff)} ${Math.abs(diff) === 1 ? "dia" : "dias"}`
   if (diff === 0) return "Vence hoje"
   if (diff === 1) return "Amanhã"
   return `Em ${diff} dias`

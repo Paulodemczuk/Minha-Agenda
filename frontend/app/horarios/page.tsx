@@ -16,7 +16,8 @@ import { TodayTimeline } from "@/components/today-timeline"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChecks } from "lucide-react"
 
-import { API_BASE } from "@/lib/api-config"
+import { API_BASE, getApiBase } from "@/lib/api-config"
+import { getCachedData, setCachedData } from "@/lib/api-cache"
 
 type MobileView = "day" | "week"
 
@@ -77,14 +78,24 @@ export default function HorariosPage() {
   const [selected, setSelected] = useState<ScheduleClass | null>(null)
   const [mobileView, setMobileView] = useState<MobileView>("day")
   const [weekOffset, setWeekOffset] = useState<number>(0)
-  
-  const [allSemesters, setAllSemesters] = useState<ApiSemester[]>([])
-  const [activeSemester, setActiveSemester] = useState<ApiSemester | null | undefined>(null)
-  const [classes, setClasses] = useState<ScheduleClass[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
 
   const { dates: weekDates, rangeLabel, todayKey } = getWeekDatesForOffset(weekOffset)
-  
+
+  const initialCachedSemesters = getCachedData<ApiSemester[]>("semestres_raw_list") || []
+  const midWeekDate = weekDates[3]?.fullDate || ""
+  const initialActiveSem = initialCachedSemesters.find(
+    (s) => s.data_inicio <= midWeekDate && midWeekDate <= s.data_fim
+  )
+  const initialCacheKey = initialActiveSem
+    ? `schedule_classes_${initialActiveSem.id}_${initialActiveSem.data_inicio}_${initialActiveSem.data_fim}_${weekDates[0]?.fullDate || ""}`
+    : ""
+  const initialCachedClasses = initialCacheKey ? getCachedData<ScheduleClass[]>(initialCacheKey) || [] : []
+
+  const [allSemesters, setAllSemesters] = useState<ApiSemester[]>(initialCachedSemesters)
+  const [activeSemester, setActiveSemester] = useState<ApiSemester | null | undefined>(initialActiveSem)
+  const [classes, setClasses] = useState<ScheduleClass[]>(initialCachedClasses)
+  const [loading, setLoading] = useState<boolean>(initialCachedClasses.length === 0 && Boolean(initialActiveSem))
+
   // Estado do dia selecionado no seletor mobile (inicia no dia atual ou Segunda)
   const [selectedDayKey, setSelectedDayKey] = useState<WeekDay>(todayKey)
 
@@ -101,10 +112,14 @@ export default function HorariosPage() {
   useEffect(() => {
     const fetchSemesters = async () => {
       try {
+        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
+        if (cached) setAllSemesters(cached)
+
         const resSem = await fetch(`${API_BASE}/semestres/`)
         if (resSem.ok) {
           const semList: ApiSemester[] = await resSem.json()
           setAllSemesters(semList)
+          setCachedData("semestres_raw_list", semList)
         }
       } catch (e) {
         console.error("Erro ao carregar semestres:", e)
@@ -116,14 +131,20 @@ export default function HorariosPage() {
   // 2. Recalcular dinamicamente qual semestre corresponde a semana exibida
   const loadDataForWeek = async () => {
     try {
-      setLoading(true)
-      
       let semList = allSemesters
       if (semList.length === 0) {
-        const resSem = await fetch(`${API_BASE}/semestres/`)
-        if (resSem.ok) {
-          semList = await resSem.json()
-          setAllSemesters(semList)
+        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
+        if (cached) {
+          semList = cached
+          setAllSemesters(cached)
+        } else {
+          setLoading(true)
+          const resSem = await fetch(`${API_BASE}/semestres/`)
+          if (resSem.ok) {
+            semList = await resSem.json()
+            setAllSemesters(semList)
+            setCachedData("semestres_raw_list", semList)
+          }
         }
       }
 
@@ -145,12 +166,23 @@ export default function HorariosPage() {
 
       if (!currentSem) {
         setClasses([])
+        setLoading(false)
         return
+      }
+
+      const cacheKey = `schedule_classes_${currentSem.id}_${currentSem.data_inicio}_${currentSem.data_fim}_${weekDates[0]?.fullDate || ""}`
+      const cachedClasses = getCachedData<ScheduleClass[]>(cacheKey)
+
+      if (cachedClasses && cachedClasses.length > 0) {
+        setClasses(cachedClasses)
+        setLoading(false)
+      } else {
+        setLoading(true)
       }
 
       const registeredAbsenceSet = getStoredRegisteredAbsences()
 
-      const resDisc = await fetch(`${API_BASE}/disciplinas/`)
+      const resDisc = await fetch(`${getApiBase()}/disciplinas/`)
       if (resDisc.ok) {
         const dataDisc: ApiDisciplineItem[] = await resDisc.json()
         const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
@@ -166,7 +198,7 @@ export default function HorariosPage() {
             })
 
             try {
-              const resCanc = await fetch(`${API_BASE}/disciplinas/${d.id}/cancelamentos`)
+              const resCanc = await fetch(`${getApiBase()}/disciplinas/${d.id}/cancelamentos`)
               if (resCanc.ok) {
                 const cancList: ApiCancelamento[] = await resCanc.json()
                 const cancMap = new Map(cancList.map((c) => [c.data, c.id]))
@@ -194,6 +226,7 @@ export default function HorariosPage() {
         )
 
         setClasses(parsedList)
+        setCachedData(cacheKey, parsedList)
       } else {
         setClasses([])
       }

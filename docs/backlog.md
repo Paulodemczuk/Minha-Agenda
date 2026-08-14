@@ -4,7 +4,7 @@ Este documento centraliza as histórias de usuário e tarefas técnicas necessá
 
 ---
 
-## Módulo 1: Fundação & Módulo Acadêmico [100% CONCLUÍDO]
+## Módulo 1: Fundação & Módulo Acadêmico [CONCLUÍDO]
 
 ### [MA-001] US01 - Gerenciamento de Semestres Letivos (RF-001)
 - [x] **DB-001:** Entidade `Semestre` no banco de dados relacional e migração Alembic.
@@ -18,7 +18,7 @@ Este documento centraliza as histórias de usuário e tarefas técnicas necessá
 
 ---
 
-## Módulo 2: Motor de Priorização de Tarefas [100% CONCLUÍDO]
+## Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]
 
 ### [MA-040] US04 - Gerenciamento de Tarefas e Motor de Priorização (RF-003)
 - [x] **DB-004:** Entidade `Tarefa` no banco PostgreSQL com migração Alembic.
@@ -61,11 +61,29 @@ Como estudante, quero visualizar em um único calendário mensal/semanal minhas 
 
 ---
 
-## Módulo 5: PWA & Notificações Locais (Fase 9)
+## Módulo 5: PWA & Notificações Locais (Fase 9) [EM ANDAMENTO]
 
-### [MA-070] US08 - Instalação Mobile & Notificações (PWA)
+### [MA-070] US08 - Instalação Mobile & Notificações (PWA) (`MA-51`)
 Como estudante, quero instalar o aplicativo no celular e receber lembretes de tarefas e limite de faltas diretamente na tela do meu dispositivo.
 
 #### Frontend Web & PWA
-- [ ] **FE-015:** Configurar `manifest.json`, ícones nativos e Service Worker (`sw.js`) no Next.js para suporte a PWA instalável e uso offline.
-- [ ] **FE-016:** Implementar Notificações Locais (Web Push / Service Worker) alertando sobre tarefas vincendas e alertas de limite de faltas.
+- [x] **FE-015:** Configurar `manifest.json`, ícones nativos e Service Worker (`sw.js`) no Next.js para suporte a PWA instalável e casca offline.
+- [x] **FE-016:** Refatoração da resolução da URL base da API no frontend em `lib/api-config.ts` (`getApiBase()`).
+- [ ] **FE-022:** Implementação de Notificações Locais (Web Push / Service Worker) alertando sobre tarefas vincendas e alerta de limite de faltas.
+
+---
+
+## Módulo 6: Polimento de UX, Performance & Fuso Horário (Fase 11) [EM ANDAMENTO]
+
+### [MA-057] US09 - Cache em Memória, Fuso Horário e Otimização de Performance [CONCLUÍDO]
+Como estudante, quero que o aplicativo abra e navegue entre as abas instantaneamente sem telas brancas ou relógios de carregamento, e que os prazos respeitem rigorosamente o fuso horário oficial de Brasília.
+
+#### Backend
+- [x] **BE-021:** Padronização da data de referência com `ZoneInfo("America/Sao_Paulo")` nos serviços de priorização e agenda (`priorizacao.py` e `agenda_service.py`).
+
+#### Frontend Web
+- [x] **FE-017:** Criação da camada de cache híbrido em memória (`Map`) e `localStorage` com suporte ao padrão Stale-While-Revalidate (`lib/api-cache.ts`).
+- [x] **FE-018:** Utilitário `getTodayLocalDateString()` e `parseLocalDate()` para cálculo de datas locais em GMT-3 (`lib/tasks.ts`).
+- [x] **FE-019:** Renderização síncrona em 0ms e eliminação de piscadas (*flickers*) nas páginas Agenda, Disciplinas, Horários, Semestres e Avaliações.
+- [x] **FE-020:** Sincronização instantânea de cache em atualizações otimistas e expurgo por chaves (`clearCache`).
+- [x] **FE-021:** Indicadores visuais de carregamento (`Loader2`) nos botões de formulário e registro do Service Worker com componente `<Script>` do Next.js.

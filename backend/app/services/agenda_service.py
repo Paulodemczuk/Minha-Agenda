@@ -1,6 +1,7 @@
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Sequence
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -129,7 +130,7 @@ async def get_agenda_resumo(
     2. Tarefas vincendas (hoje e amanhã) com Score de Urgência computado.
     """
     if data_referencia is None:
-        data_referencia = date.today()
+        data_referencia = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 
     data_amanha = data_referencia + timedelta(days=1)
 

@@ -2,7 +2,7 @@
 
 * **Autor:** Paulo
 * **Status:** Ativo
-* **Última Atualização:** 2026-07-09
+* **Última Atualização:** 2026-08-14
 
 ## Contexto Geral das Escolhas
 
@@ -44,3 +44,25 @@ Utilizar **Docker e Docker Compose** para gerenciar a infraestrutura local (Post
 ### Justificativa: Prática e Best Fit
 * **Prática:** Configurar containers ajuda a praticar infraestrutura como código (IaC) e orquestração básica de serviços locais.
 * **Best Fit:** Garante que o banco de dados e o Redis rodem com as exatas mesmas versões e configurações no desenvolvimento e no futuro deploy, evitando problemas de compatibilidade e dispensando a necessidade de instalar serviços pesados na máquina host local.
+
+---
+
+## 4. Estratégia de Cache Híbrido e Renderização Síncrona (SWR)
+
+### Decisão
+Utilizar uma camada de cache híbrido em 2 níveis no Frontend (**Memória RAM via `Map` + Persistência em `localStorage`**) com suporte ao padrão **Stale-While-Revalidate (SWR)** e inicialização síncrona nos hooks React.
+
+### Justificativa: Prática e Best Fit
+* **Prática:** Aplicação do padrão SWR adotado por frameworks modernos (Vercel SWR / TanStack Query), eliminando telas brancas e piscadas (*Layout Shift*) ao inicializar o estado dos componentes diretamente do cache síncrono no milissegundo zero.
+* **Best Fit:** Garante que a abertura do aplicativo e a troca entre as abas (`/agenda`, `/disciplinas`, `/horarios`, `/semestres`, `/avaliacoes`) ocorram instantaneamente em **0ms**, revalidando os dados com a API em segundo plano de forma silenciosa e expirando o cache pontualmente em mutações (`clearCache`).
+
+---
+
+## 5. Padronização de Fuso Horário de Referência (Brasília & Data Local)
+
+### Decisão
+Utilizar explicitamente o fuso horário **`ZoneInfo("America/Sao_Paulo")`** em todas as rotinas do Backend Python e implementar utilitários de cálculo de data local (`getTodayLocalDateString()` e `parseLocalDate()`) no Frontend TypeScript.
+
+### Justificativa: Prática e Best Fit
+* **Prática:** Garantia da integridade temporal de regras de negócio acadêmicas e de priorização de tarefas, independentemente da localização física dos servidores de produção (ex: instâncias UTC na nuvem Vercel ou Render).
+* **Best Fit:** Corrige a discrepância noturna em fusos horários negativos (GMT-3), onde chamadas padrão como `ISOString` convertem a data para o dia seguinte a partir das 21:00 no Brasil, assegurando que o cálculo de prazos e o semestre ativo reflitam sempre a data real do dispositivo do usuário.

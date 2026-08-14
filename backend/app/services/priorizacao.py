@@ -1,5 +1,6 @@
 import math
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 PESOS_CONTEXTO = {
     "PROFISSIONAL": 3,
@@ -8,6 +9,10 @@ PESOS_CONTEXTO = {
 }
 
 DIAS_PADRAO_SEM_PRAZO = 14.0
+
+
+def get_today_brasilia() -> date:
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 
 
 def calcular_score_urgencia(
@@ -26,7 +31,7 @@ def calcular_score_urgencia(
     - Futura (D > 0): S = (C * E) / sqrt(D)
     """
     if data_referencia is None:
-        data_referencia = date.today()
+        data_referencia = get_today_brasilia()
 
     contexto_str = str(contexto).upper()
     peso_c = PESOS_CONTEXTO.get(contexto_str, 1)

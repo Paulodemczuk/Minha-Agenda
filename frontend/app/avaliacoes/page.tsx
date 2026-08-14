@@ -20,7 +20,8 @@ import {
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
 
-import { API_BASE } from "@/lib/api-config"
+import { API_BASE, getApiBase } from "@/lib/api-config"
+import { getCachedData, setCachedData } from "@/lib/api-cache"
 
 
 const MENTIONS: Record<
@@ -185,15 +186,21 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
 }
 
 export default function AvaliacoesPage() {
-  const [semesters, setSemesters] = useState<Semester[]>([])
-  const [selectedSemesterId, setSelectedSemesterId] = useState<string>("")
-  const [items, setItems] = useState<DisciplineItemWithResumo[]>([])
-  const [loading, setLoading] = useState(true)
+  const initialCachedSem = getCachedData<Semester[]>("semestres_list") || []
+  const initialSemId = findCurrentSemesterId(initialCachedSem)
+  const initialCachedItems = getCachedData<DisciplineItemWithResumo[]>(`avaliacoes_items_${initialSemId || "all"}`) || []
+  const [semesters, setSemesters] = useState<Semester[]>(initialCachedSem)
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
+  const [items, setItems] = useState<DisciplineItemWithResumo[]>(initialCachedItems)
+  const [loading, setLoading] = useState(initialCachedItems.length === 0)
 
   async function loadSemesters() {
     try {
+      const cached = getCachedData<Semester[]>("semestres_list")
+      if (cached && cached.length > 0) setSemesters(cached)
+
       const res = await fetch(`${API_BASE}/semestres`)
-      if (!res.ok) return []
+      if (!res.ok) return cached || []
       const data = await res.json()
       const mapped: Semester[] = data.map((s: any) => ({
         id: s.id,
@@ -202,6 +209,7 @@ export default function AvaliacoesPage() {
         endDate: s.data_fim,
       }))
       setSemesters(mapped)
+      setCachedData("semestres_list", mapped)
       return mapped
     } catch (err) {
       console.error("Erro ao carregar semestres:", err)
@@ -211,7 +219,16 @@ export default function AvaliacoesPage() {
 
   async function loadDisciplinesAndResumos(semId?: string, currentSemesters?: Semester[]) {
     try {
-      setLoading(true)
+      const cacheKey = `avaliacoes_items_${semId || "all"}`
+      const cached = getCachedData<DisciplineItemWithResumo[]>(cacheKey)
+
+      if (cached && cached.length > 0) {
+        setItems(cached)
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+
       const url = semId
         ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
         : `${API_BASE}/disciplinas/`
@@ -250,6 +267,7 @@ export default function AvaliacoesPage() {
       )
 
       setItems(combined)
+      setCachedData(cacheKey, combined)
     } catch (err) {
       console.error("Erro ao carregar disciplinas e resumos:", err)
     } finally {

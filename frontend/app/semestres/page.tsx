@@ -10,13 +10,13 @@ import {
 import { SemesterCard } from "@/components/semester-card"
 import { SemesterModal } from "@/components/semester-modal"
 
-import { API_BASE } from "@/lib/api-config"
-
-const API_URL = `${API_BASE}/semestres`
+import { API_BASE, getApiBase } from "@/lib/api-config"
+import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 
 export default function SemestresPage() {
-  const [semesters, setSemesters] = useState<Semester[]>([])
-  const [loading, setLoading] = useState(true)
+  const initialCached = getCachedData<Semester[]>("semestres_list") || []
+  const [semesters, setSemesters] = useState<Semester[]>(initialCached)
+  const [loading, setLoading] = useState(initialCached.length === 0)
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Semester | null>(null)
@@ -25,8 +25,15 @@ export default function SemestresPage() {
 
   const fetchSemesters = async () => {
     try {
-      setLoading(true)
-      const res = await fetch(API_URL)
+      const cached = getCachedData<Semester[]>("semestres_list")
+      if (cached && cached.length > 0) {
+        setSemesters(cached)
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+
+      const res = await fetch(`${getApiBase()}/semestres`)
       if (!res.ok) throw new Error("Erro ao carregar semestres.")
       const data = await res.json()
 
@@ -39,6 +46,7 @@ export default function SemestresPage() {
         }),
       )
       setSemesters(mapped)
+      setCachedData("semestres_list", mapped)
     } catch (err) {
       console.error("Erro ao buscar semestres:", err)
     } finally {
@@ -69,14 +77,23 @@ export default function SemestresPage() {
 
   const handleDelete = async (semester: Semester) => {
     try {
-      const res = await fetch(`${API_URL}/${semester.id}`, {
+      const res = await fetch(`${getApiBase()}/semestres/${semester.id}`, {
         method: "DELETE",
       })
-      if (res.status === 204) {
-        setSemesters((prev) => prev.filter((s) => s.id !== semester.id))
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        throw new Error(cleanErrorMessage(data?.detail) || "Erro ao deletar semestre.")
       }
-    } catch (err) {
+      clearCache("semestres")
+      clearCache("schedule")
+      setSemesters((prev) => prev.filter((s) => s.id !== semester.id))
+      setCachedData(
+        "semestres_list",
+        semesters.filter((s) => s.id !== semester.id),
+      )
+    } catch (err: any) {
       console.error("Erro ao deletar semestre:", err)
+      setError(err.message || "Não foi possível excluir o semestre.")
     }
   }
 
@@ -85,7 +102,7 @@ export default function SemestresPage() {
     setSubmitting(true)
 
     const isEdit = Boolean(editing)
-    const url = isEdit ? `${API_URL}/${editing!.id}` : `${API_URL}/`
+    const url = isEdit ? `${getApiBase()}/semestres/${editing!.id}` : `${getApiBase()}/semestres/`
     const method = isEdit ? "PUT" : "POST"
 
     const body = JSON.stringify({
@@ -108,6 +125,8 @@ export default function SemestresPage() {
         return
       }
 
+      clearCache("semestres")
+      clearCache("schedule")
       await fetchSemesters()
       closeModal()
     } catch (err) {

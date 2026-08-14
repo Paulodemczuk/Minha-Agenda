@@ -27,6 +27,8 @@ export const viewport: Viewport = {
   maximumScale: 1,
 }
 
+import Script from 'next/script'
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -37,7 +39,9 @@ export default function RootLayout({
       <body className="antialiased">
         <AppNavigation>{children}</AppNavigation>
         {process.env.NODE_ENV === 'production' && <Analytics />}
-        <script
+        <Script
+          id="sw-register"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {

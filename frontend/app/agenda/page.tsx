@@ -8,7 +8,8 @@ import { SmartWeeklySchedule } from "@/components/smart-weekly-schedule"
 import type { SmartScheduleClass } from "@/components/smart-class-cell"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { type ScheduleClass, getWeekDatesForOffset } from "@/lib/schedule"
-import { getApiBase } from "@/lib/api-config"
+import { API_BASE, getApiBase } from "@/lib/api-config"
+import { getCachedData, setCachedData } from "@/lib/api-cache"
 
 
 
@@ -53,12 +54,15 @@ function removeRegisteredAbsence(disciplineId: string, dateStr?: string) {
 export default function AgendaPage() {
   const router = useRouter()
   const [activeTab, setActiveTab] = React.useState<"hoje" | "semana">("hoje")
-  const [loading, setLoading] = React.useState(true)
 
-  const [aulasHoje, setAulasHoje] = React.useState<AgendaAulaItem[]>([])
-  const [tarefasVincendas, setTarefasVincendas] = React.useState<AgendaTarefaItem[]>([])
+  const todayIso = new Date().toISOString().split("T")[0]
+  const initialCachedAgenda = getCachedData<any>(`agenda_resumo_${todayIso}`)
+
+  const [loading, setLoading] = React.useState(!initialCachedAgenda)
+  const [aulasHoje, setAulasHoje] = React.useState<AgendaAulaItem[]>(initialCachedAgenda?.aulas_hoje || [])
+  const [tarefasVincendas, setTarefasVincendas] = React.useState<AgendaTarefaItem[]>(initialCachedAgenda?.tarefas_vincendas || [])
   const [classesSemana, setClassesSemana] = React.useState<SmartScheduleClass[]>([])
-  const [dataRefStr, setDataRefStr] = React.useState<string>("")
+  const [dataRefStr, setDataRefStr] = React.useState<string>(initialCachedAgenda?.data_referencia || "")
   const [selectedClass, setSelectedClass] = React.useState<ScheduleClass | null>(null)
 
   // Controle de Navegação de Semanas na Agenda
@@ -69,8 +73,6 @@ export default function AgendaPage() {
 
   const fetchAgenda = React.useCallback(async () => {
     try {
-      setLoading(true)
-      // Se estiver na tab 'hoje', força estritamente a data real de hoje
       const targetRefDate =
         activeTab === "hoje"
           ? new Date().toISOString().split("T")[0]
@@ -78,11 +80,23 @@ export default function AgendaPage() {
           ? new Date().toISOString().split("T")[0]
           : weekDates[3]?.fullDate || new Date().toISOString().split("T")[0]
 
-      const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
+      const cacheKey = `agenda_resumo_${targetRefDate}`
+      const cached = getCachedData<any>(cacheKey)
 
+      if (cached) {
+        setDataRefStr(cached.data_referencia || "")
+        setAulasHoje(cached.aulas_hoje || [])
+        setTarefasVincendas(cached.tarefas_vincendas || [])
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+
+      const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
 
       if (res.ok) {
         const data = await res.json()
+        setCachedData(cacheKey, data)
         setDataRefStr(data.data_referencia || "")
         setAulasHoje(data.aulas_hoje || [])
         setTarefasVincendas(data.tarefas_vincendas || [])
