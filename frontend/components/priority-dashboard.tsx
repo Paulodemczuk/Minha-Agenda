@@ -29,6 +29,7 @@ import {
   daysUntil,
   type Task,
   type TaskContext,
+  type TaskStatus,
 } from "@/lib/tasks"
 import {
   atualizarTarefaApi,
@@ -39,14 +40,17 @@ import {
   type DisciplinaItem,
   type TaskResponse,
 } from "@/lib/tasks-api"
+import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 
 type ContextFilter = "TODOS" | TaskContext
 type StatusFilter = "TODAS" | "PENDENTE" | "CONCLUIDA"
 
 export function PriorityDashboard() {
-  const [tasks, setTasks] = React.useState<Task[]>([])
-  const [disciplinasMap, setDisciplinasMap] = React.useState<Record<string, DisciplinaItem>>({})
-  const [loading, setLoading] = React.useState(true)
+  const initialCachedTasks = getCachedData<Task[]>("dashboard_tasks") || []
+  const initialCachedMap = getCachedData<Record<string, DisciplinaItem>>("disciplinas_map") || {}
+  const [tasks, setTasks] = React.useState<Task[]>(initialCachedTasks)
+  const [disciplinasMap, setDisciplinasMap] = React.useState<Record<string, DisciplinaItem>>(initialCachedMap)
+  const [loading, setLoading] = React.useState(initialCachedTasks.length === 0)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
 
   const [contextFilter, setContextFilter] = React.useState<ContextFilter>("TODOS")
@@ -62,7 +66,19 @@ export function PriorityDashboard() {
   // Carrega mapa de disciplinas e tarefas (suporta recarga silenciosa sem pular scroll)
   const carregarDados = React.useCallback(async (options?: { silent?: boolean }) => {
     try {
-      if (!options?.silent) setLoading(true)
+      const cachedTasks = getCachedData<Task[]>("dashboard_tasks")
+      const cachedMap = getCachedData<Record<string, DisciplinaItem>>("disciplinas_map")
+
+      if (cachedTasks && cachedTasks.length > 0) {
+        setTasks(cachedTasks)
+      }
+      if (cachedMap) {
+        setDisciplinasMap(cachedMap)
+      }
+      if ((!cachedTasks || cachedTasks.length === 0) && !options?.silent) {
+        setLoading(true)
+      }
+
       setErrorMessage(null)
 
       const [mapDisc, dataTarefas] = await Promise.all([
@@ -71,6 +87,7 @@ export function PriorityDashboard() {
       ])
 
       setDisciplinasMap(mapDisc)
+      setCachedData("disciplinas_map", mapDisc)
 
       const mapeadas: Task[] = dataTarefas.map((t: TaskResponse) => ({
         id: t.id,
@@ -86,6 +103,7 @@ export function PriorityDashboard() {
       }))
 
       setTasks(mapeadas)
+      setCachedData("dashboard_tasks", mapeadas)
     } catch (err: unknown) {
       console.error("Erro ao carregar dados do servidor:", err)
       setErrorMessage("Não foi possível conectar ao servidor da API FastAPI.")
@@ -177,25 +195,27 @@ export function PriorityDashboard() {
       })
   }, [tasks, contextFilter, statusFilter, query, disciplinasMap])
 
-  // Atualização Otimista Local
+  // Atualização Otimista Local com sincronização instantânea de cache
   async function toggleTask(id: string) {
     const alvo = tasks.find((t) => t.id === id)
     if (!alvo) return
 
-    const novoStatus = alvo.status === "CONCLUIDA" ? "PENDENTE" : "CONCLUIDA"
+    const novoStatus: TaskStatus = alvo.status === "CONCLUIDA" ? "PENDENTE" : "CONCLUIDA"
     const nowIso = new Date().toISOString()
 
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== id) return t
-        return {
-          ...t,
-          status: novoStatus,
-          score: novoStatus === "CONCLUIDA" ? 0.0 : t.score,
-          updatedAt: nowIso,
-        }
-      }),
-    )
+    const novasTarefas = tasks.map((t) => {
+      if (t.id !== id) return t
+      return {
+        ...t,
+        status: novoStatus,
+        score: novoStatus === "CONCLUIDA" ? 0.0 : t.score,
+        updatedAt: nowIso,
+      }
+    })
+
+    setTasks(novasTarefas)
+    setCachedData("dashboard_tasks", novasTarefas)
+    clearCache("agenda_resumo")
 
     try {
       await atualizarTarefaApi(id, { status: novoStatus })
@@ -207,7 +227,10 @@ export function PriorityDashboard() {
   }
 
   async function deleteTask(id: string) {
-    setTasks((prev) => prev.filter((t) => t.id !== id))
+    const novasTarefas = tasks.filter((t) => t.id !== id)
+    setTasks(novasTarefas)
+    setCachedData("dashboard_tasks", novasTarefas)
+    clearCache("agenda_resumo")
 
     try {
       await deletarTarefaApi(id)

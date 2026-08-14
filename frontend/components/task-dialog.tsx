@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Loader2 } from "lucide-react"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import {
@@ -288,7 +289,14 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
               Cancelar
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Salvando..." : "Salvar Tarefa"}
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                "Salvar Tarefa"
+              )}
             </Button>
           </DialogFooter>
         </form>
