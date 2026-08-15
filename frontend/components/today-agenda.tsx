@@ -147,7 +147,7 @@ export function TodayAgenda({
   const currentSlot = nowPos.isWithinSchedule ? nowPos.slotIndex : -1
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto px-4 pt-4 md:px-6 md:pt-6">
       {/* Bloco 1: Aulas de Hoje (Timeline com a cor original do fundo dos cards) */}
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">

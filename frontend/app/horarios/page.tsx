@@ -18,6 +18,7 @@ import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChe
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData } from "@/lib/api-cache"
+import { getTodayLocalDateString } from "@/lib/tasks"
 
 type MobileView = "day" | "week"
 
@@ -295,7 +296,7 @@ export default function HorariosPage() {
   // 4. Cancelar Aula: cancela a aula com verificação estrita de resposta ok da API antes de reembolsar faltas
   const handleCancelClass = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
-    const dateToCancel = cls.dateStr || new Date().toISOString().split("T")[0]
+    const dateToCancel = cls.dateStr || getTodayLocalDateString()
 
     try {
       const res = await fetch(`${API_BASE}/disciplinas/${disciplineId}/cancelamentos`, {
