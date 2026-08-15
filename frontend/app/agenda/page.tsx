@@ -177,12 +177,31 @@ export default function AgendaPage() {
       const year = d.getFullYear()
       const month = String(d.getMonth() + 1).padStart(2, "0")
       const day = String(d.getDate()).padStart(2, "0")
-      return `${year}-${month}-${day}`
+      const nextDate = `${year}-${month}-${day}`
+
+      // Leitura otimista instantânea do cache local de 0ms ao mudar de dia
+      const cached = getCachedData<any>(`agenda_resumo_${nextDate}`)
+      if (cached) {
+        if (cached.data_referencia) setDataRefStr(cached.data_referencia)
+        if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
+      } else {
+        const dayOfWeekNames = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"]
+        const dayLabel = dayOfWeekNames[d.getDay()] || ""
+        setDataRefStr(`${dayLabel}, ${day}/${month}`)
+      }
+
+      return nextDate
     })
   }
 
   const handleResetToday = () => {
-    setSelectedDate(getTodayLocalDateString())
+    const today = getTodayLocalDateString()
+    const cached = getCachedData<any>(`agenda_resumo_${today}`)
+    if (cached) {
+      if (cached.data_referencia) setDataRefStr(cached.data_referencia)
+      if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
+    }
+    setSelectedDate(today)
   }
 
   // Controle de Navegação de Semanas na Agenda
@@ -201,7 +220,15 @@ export default function AgendaPage() {
           : weekDates[3]?.fullDate || getTodayLocalDateString()
 
       const cacheKey = `agenda_resumo_${targetRefDate}`
-      setIsSyncing(true)
+      const cached = getCachedData<any>(cacheKey)
+
+      if (cached) {
+        if (cached.data_referencia) setDataRefStr(cached.data_referencia)
+        if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
+        if (cached.tarefas_vincendas) setTarefasVincendas(cached.tarefas_vincendas)
+      } else {
+        setIsSyncing(true)
+      }
 
       const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
 
