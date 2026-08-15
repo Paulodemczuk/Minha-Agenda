@@ -173,7 +173,7 @@ export function TodayAgenda({
   const currentSlot = nowPos.isWithinSchedule ? nowPos.slotIndex : -1
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto px-4 pt-4 md:px-6 md:pt-6">
+    <div className="flex flex-col gap-6 w-full">
       {/* Bloco 1: Aulas de Hoje (Timeline com a cor original do fundo dos cards) */}
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-card/60 border border-border shadow-sm">
@@ -183,7 +183,7 @@ export function TodayAgenda({
             </div>
             <div className="flex flex-col truncate">
               <h2 className="text-base font-bold tracking-tight text-foreground leading-tight truncate">
-                {isToday ? "Aulas de Hoje" : `Aulas (${friendlyDate.split(" ")[0]})`}
+                {isToday ? "Aulas de Hoje" : "Aulas"}
               </h2>
               <p className="text-xs text-muted-foreground font-medium truncate">
                 {friendlyDate} • {sortedClasses.length} {sortedClasses.length === 1 ? "aula" : "aulas"}
@@ -201,17 +201,6 @@ export function TodayAgenda({
             >
               <ChevronLeft className="size-4" />
             </Button>
-
-            {!isToday && onResetToday && (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="h-8 px-2 text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg"
-                onClick={onResetToday}
-              >
-                Hoje
-              </Button>
-            )}
 
             <Button
               variant="ghost"

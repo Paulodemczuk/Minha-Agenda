@@ -149,8 +149,8 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
         {children}
       </div>
 
-      {/* Botão Flutuante de Criação (+ FAB) */}
-      <FloatingActionButton />
+      {/* Botão Flutuante de Criação (+ FAB) - Exibido Apenas na Agenda */}
+      {(pathname === "/" || pathname === "/agenda") && <FloatingActionButton />}
 
       {/* Bottom Navigation Bar no Mobile (4 Abas Ergonômicas com Suporte a Safe Area iOS) */}
       <nav
