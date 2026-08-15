@@ -293,7 +293,8 @@ export default function AvaliacoesPage() {
   const selectedSemester = semesters.find((s) => s.id === selectedSemesterId)
 
   return (
-    <main className="container mx-auto max-w-6xl p-4 sm:p-6 md:p-8 space-y-6">
+    <main className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Cabeçalho Padronizado */}
       <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
@@ -369,6 +370,7 @@ export default function AvaliacoesPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
+  </main>
   )
 }
