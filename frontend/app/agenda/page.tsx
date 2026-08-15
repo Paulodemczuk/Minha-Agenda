@@ -10,8 +10,7 @@ import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { type ScheduleClass, getWeekDatesForOffset } from "@/lib/schedule"
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData } from "@/lib/api-cache"
-
-
+import { getTodayLocalDateString } from "@/lib/tasks"
 
 const LOCAL_STORAGE_ABSENCES_KEY = "minha_agenda_faltas_registradas"
 
@@ -55,15 +54,24 @@ export default function AgendaPage() {
   const router = useRouter()
   const [activeTab, setActiveTab] = React.useState<"hoje" | "semana">("hoje")
 
-  const todayIso = new Date().toISOString().split("T")[0]
-  const initialCachedAgenda = getCachedData<any>(`agenda_resumo_${todayIso}`)
-
-  const [loading, setLoading] = React.useState(!initialCachedAgenda)
-  const [aulasHoje, setAulasHoje] = React.useState<AgendaAulaItem[]>(initialCachedAgenda?.aulas_hoje || [])
-  const [tarefasVincendas, setTarefasVincendas] = React.useState<AgendaTarefaItem[]>(initialCachedAgenda?.tarefas_vincendas || [])
+  const [loading, setLoading] = React.useState(true)
+  const [aulasHoje, setAulasHoje] = React.useState<AgendaAulaItem[]>([])
+  const [tarefasVincendas, setTarefasVincendas] = React.useState<AgendaTarefaItem[]>([])
   const [classesSemana, setClassesSemana] = React.useState<SmartScheduleClass[]>([])
-  const [dataRefStr, setDataRefStr] = React.useState<string>(initialCachedAgenda?.data_referencia || "")
+  const [dataRefStr, setDataRefStr] = React.useState<string>("")
   const [selectedClass, setSelectedClass] = React.useState<ScheduleClass | null>(null)
+
+  // Carregar cache síncrono imediatamente após a montagem do cliente sem hydration mismatch
+  React.useEffect(() => {
+    const todayIso = getTodayLocalDateString()
+    const cached = getCachedData<any>(`agenda_resumo_${todayIso}`)
+    if (cached) {
+      setDataRefStr(cached.data_referencia || "")
+      setAulasHoje(cached.aulas_hoje || [])
+      setTarefasVincendas(cached.tarefas_vincendas || [])
+      setLoading(false)
+    }
+  }, [])
 
   // Controle de Navegação de Semanas na Agenda
   const [weekOffset, setWeekOffset] = React.useState(0)
@@ -75,10 +83,10 @@ export default function AgendaPage() {
     try {
       const targetRefDate =
         activeTab === "hoje"
-          ? new Date().toISOString().split("T")[0]
+          ? getTodayLocalDateString()
           : weekOffset === 0
-          ? new Date().toISOString().split("T")[0]
-          : weekDates[3]?.fullDate || new Date().toISOString().split("T")[0]
+          ? getTodayLocalDateString()
+          : weekDates[3]?.fullDate || getTodayLocalDateString()
 
       const cacheKey = `agenda_resumo_${targetRefDate}`
       const cached = getCachedData<any>(cacheKey)
@@ -136,7 +144,7 @@ export default function AgendaPage() {
           const mappedList: SmartScheduleClass[] = rawItems.map(
             (item: any, idx: number) => {
               const dayKey = item.dia_semana || "SEG"
-              const dateStr = dayDateMap[dayKey] || new Date().toISOString().split("T")[0]
+              const dateStr = dayDateMap[dayKey] || getTodayLocalDateString()
               const discId = item.disciplina_id
 
               let status: "normal" | "cancelada" = "normal"
@@ -207,7 +215,7 @@ export default function AgendaPage() {
 
   const handleRegisterAbsence = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
-    const dateStr = cls.dateStr || new Date().toISOString().split("T")[0]
+    const dateStr = cls.dateStr || getTodayLocalDateString()
 
     try {
       const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
@@ -263,7 +271,7 @@ export default function AgendaPage() {
 
   const handleCancelClass = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
-    const dateToCancel = cls.dateStr || new Date().toISOString().split("T")[0]
+    const dateToCancel = cls.dateStr || getTodayLocalDateString()
 
     try {
       const res = await fetch(`${getApiBase()}/disciplinas/${disciplineId}/cancelamentos`, {
@@ -390,9 +398,9 @@ export default function AgendaPage() {
 
   return (
     <main className="min-h-dvh w-full overflow-x-hidden bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 flex flex-col gap-6">
         {/* Cabeçalho Responsivo Padronizado com Navegador de Semanas */}
-        <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="hidden md:flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
               <Calendar className="size-5 text-foreground" aria-hidden="true" />

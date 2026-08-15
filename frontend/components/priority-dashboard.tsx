@@ -46,12 +46,23 @@ type ContextFilter = "TODOS" | TaskContext
 type StatusFilter = "TODAS" | "PENDENTE" | "CONCLUIDA"
 
 export function PriorityDashboard() {
-  const initialCachedTasks = getCachedData<Task[]>("dashboard_tasks") || []
-  const initialCachedMap = getCachedData<Record<string, DisciplinaItem>>("disciplinas_map") || {}
-  const [tasks, setTasks] = React.useState<Task[]>(initialCachedTasks)
-  const [disciplinasMap, setDisciplinasMap] = React.useState<Record<string, DisciplinaItem>>(initialCachedMap)
-  const [loading, setLoading] = React.useState(initialCachedTasks.length === 0)
+  const [tasks, setTasks] = React.useState<Task[]>([])
+  const [disciplinasMap, setDisciplinasMap] = React.useState<Record<string, DisciplinaItem>>({})
+  const [loading, setLoading] = React.useState(true)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+
+  // Carregar cache síncrono imediatamente na montagem do cliente
+  React.useEffect(() => {
+    const cachedTasks = getCachedData<Task[]>("dashboard_tasks")
+    const cachedMap = getCachedData<Record<string, DisciplinaItem>>("disciplinas_map")
+    if (cachedTasks && cachedTasks.length > 0) {
+      setTasks(cachedTasks)
+      setLoading(false)
+    }
+    if (cachedMap) {
+      setDisciplinasMap(cachedMap)
+    }
+  }, [])
 
   const [contextFilter, setContextFilter] = React.useState<ContextFilter>("TODOS")
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("TODAS")
