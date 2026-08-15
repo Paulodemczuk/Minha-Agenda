@@ -26,7 +26,7 @@ export function TodayTimeline({ classes, onSelect, isToday = true }: TodayTimeli
 
   if (sorted.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-card px-6 py-16 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-16 text-center">
         <div className="flex size-12 items-center justify-center rounded-full bg-muted">
           <CalendarDays className="size-6 text-muted-foreground" aria-hidden />
         </div>
@@ -43,7 +43,7 @@ export function TodayTimeline({ classes, onSelect, isToday = true }: TodayTimeli
   return (
     <ol className="relative flex flex-col gap-4 pl-6">
       {/* linha vertical do timeline */}
-      <span className="absolute left-[7px] top-2 bottom-2 w-px bg-white/10" aria-hidden />
+      <span className="absolute left-[7px] top-2 bottom-2 w-px bg-border" aria-hidden />
 
       {sorted.map((cls) => {
         const isPast = currentSlot >= 0 && cls.startSlot + cls.span <= currentSlot
@@ -56,7 +56,7 @@ export function TodayTimeline({ classes, onSelect, isToday = true }: TodayTimeli
                 isNow
                   ? "border-red-500 bg-red-500"
                   : isPast
-                    ? "border-white/20 bg-muted"
+                    ? "border-border bg-muted"
                     : "border-primary bg-card"
               }`}
               aria-hidden

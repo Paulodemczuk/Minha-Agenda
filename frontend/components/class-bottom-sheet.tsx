@@ -126,13 +126,13 @@ export function ClassBottomSheet({
         role="dialog"
         aria-modal="true"
         aria-label={cls ? `Detalhes de ${cls.name}` : undefined}
-        className={`absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-white/10 bg-card pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out ${
+        className={`absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-border bg-card pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
         {/* handle */}
         <div className="flex justify-center pt-3">
-          <span className="h-1.5 w-10 rounded-full bg-white/20" aria-hidden />
+          <span className="h-1.5 w-10 rounded-full bg-border" aria-hidden />
         </div>
 
         {cls && (
@@ -170,7 +170,7 @@ export function ClassBottomSheet({
                 <MapPin className="size-4 text-muted-foreground" aria-hidden />
                 <span className="text-foreground">{cls.room}</span>
               </div>
-              <div className="h-px bg-white/10" />
+              <div className="h-px bg-border" />
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Faltas restantes</span>
                 <span
@@ -192,7 +192,7 @@ export function ClassBottomSheet({
                 onClick={handleAbsenceClick}
                 className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all ${
                   cls.status === "cancelada" || cls.hasAbsenceRegistered
-                    ? "bg-muted/40 text-muted-foreground opacity-60 cursor-not-allowed border border-white/10"
+                    ? "bg-muted/40 text-muted-foreground opacity-60 cursor-not-allowed border border-border"
                     : absenceState === "success"
                       ? "bg-emerald-600 text-white"
                       : absenceState === "confirming"
@@ -241,7 +241,7 @@ export function ClassBottomSheet({
                       ? "border-red-500 bg-red-600 text-white animate-pulse"
                       : cancelState === "success"
                         ? "border-emerald-500 bg-emerald-600 text-white"
-                        : "border-white/10 bg-secondary text-foreground hover:bg-muted"
+                        : "border-border bg-secondary text-foreground hover:bg-muted"
                 }`}
               >
                 {cancelState === "success" ? (

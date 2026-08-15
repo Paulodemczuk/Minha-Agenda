@@ -17,7 +17,7 @@ import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChecks } from "lucide-react"
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
-import { getCachedData, setCachedData } from "@/lib/api-cache"
+import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
 
 type MobileView = "day" | "week"
@@ -82,20 +82,32 @@ export default function HorariosPage() {
 
   const { dates: weekDates, rangeLabel, todayKey } = getWeekDatesForOffset(weekOffset)
 
-  const initialCachedSemesters = getCachedData<ApiSemester[]>("semestres_raw_list") || []
-  const midWeekDate = weekDates[3]?.fullDate || ""
-  const initialActiveSem = initialCachedSemesters.find(
-    (s) => s.data_inicio <= midWeekDate && midWeekDate <= s.data_fim
-  )
-  const initialCacheKey = initialActiveSem
-    ? `schedule_classes_${initialActiveSem.id}_${initialActiveSem.data_inicio}_${initialActiveSem.data_fim}_${weekDates[0]?.fullDate || ""}`
-    : ""
-  const initialCachedClasses = initialCacheKey ? getCachedData<ScheduleClass[]>(initialCacheKey) || [] : []
+  const cachedSemestersStore = useCacheStore<ApiSemester[]>("semestres_raw_list", [])
+  const [semestersState, setSemestersState] = useState<ApiSemester[] | null>(null)
+  const allSemesters = semestersState !== null ? semestersState : cachedSemestersStore
 
-  const [allSemesters, setAllSemesters] = useState<ApiSemester[]>(initialCachedSemesters)
-  const [activeSemester, setActiveSemester] = useState<ApiSemester | null | undefined>(initialActiveSem)
-  const [classes, setClasses] = useState<ScheduleClass[]>(initialCachedClasses)
-  const [loading, setLoading] = useState<boolean>(initialCachedClasses.length === 0 && Boolean(initialActiveSem))
+  const setAllSemesters = (val: React.SetStateAction<ApiSemester[]>) => {
+    setSemestersState((prev) => {
+      const current = prev !== null ? prev : cachedSemestersStore
+      return typeof val === "function" ? val(current) : val
+    })
+  }
+
+  const initialSemester = useState<ApiSemester | null | undefined>(() => {
+    if (cachedSemestersStore.length === 0) return null
+    const midDate = weekDates[3]?.fullDate || ""
+    return cachedSemestersStore.find((s) => s.data_inicio <= midDate && midDate <= s.data_fim) || cachedSemestersStore[0]
+  })[0]
+
+  const [activeSemesterState, setActiveSemesterState] = useState<ApiSemester | null | undefined>(undefined)
+  const activeSemester = activeSemesterState !== undefined ? activeSemesterState : initialSemester
+
+  const setActiveSemester = (val: React.SetStateAction<ApiSemester | null | undefined>) => {
+    setActiveSemesterState(val)
+  }
+
+  const [classes, setClasses] = useState<ScheduleClass[]>([])
+  const [loading, setLoading] = useState<boolean>(false)
 
   // Estado do dia selecionado no seletor mobile (inicia no dia atual ou Segunda)
   const [selectedDayKey, setSelectedDayKey] = useState<WeekDay>(todayKey)
@@ -451,7 +463,7 @@ export default function HorariosPage() {
 
           {/* controles de semana com seletor de data e ano explicito */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-card p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-border bg-card p-1">
               <button
                 type="button"
                 onClick={() => setWeekOffset((prev) => prev - 1)}
@@ -473,7 +485,7 @@ export default function HorariosPage() {
               </button>
 
               {/* Botao seletor de data direta no calendario */}
-              <div className="relative flex items-center ml-1 border-l border-white/10 pl-1">
+              <div className="relative flex items-center ml-1 border-l border-border pl-1">
                 <input
                   type="date"
                   onChange={(e) => {
@@ -512,14 +524,14 @@ export default function HorariosPage() {
                 setSelectedDayKey(todayKey)
                 setMobileView("day")
               }}
-              className="rounded-xl border border-white/10 bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
               Hoje
             </button>
           </div>
 
           {/* switcher mobile: Visao por Dia (Timeline) vs Visao Grade Semanal */}
-          <div className="flex rounded-xl border border-white/10 bg-card p-1 md:hidden">
+          <div className="flex rounded-xl border border-border bg-card p-1 md:hidden">
             <button
               type="button"
               onClick={() => setMobileView("day")}
@@ -572,7 +584,7 @@ export default function HorariosPage() {
                               ? "bg-primary text-primary-foreground font-bold shadow-[0_0_12px_rgba(0,102,51,0.4)]"
                               : d.isToday
                                 ? "border border-primary/40 bg-card text-primary font-semibold"
-                                : "border border-white/5 bg-card/60 text-muted-foreground hover:bg-muted"
+                                : "border border-border/50 bg-card/60 text-muted-foreground hover:bg-muted"
                           }`}
                         >
                           <span className="text-[10px] uppercase tracking-wider">{dayInfo.short}</span>
