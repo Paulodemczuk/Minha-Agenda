@@ -441,23 +441,21 @@ export default function HorariosPage() {
           <span className="text-foreground">Quadro de Horários</span>
         </nav>
 
-        {/* header */}
-        <header className="mb-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <CalendarRange className="size-5" aria-hidden />
-              </div>
-              <div>
-                <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                  Quadro de Horários
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  {activeSemester
-                    ? `Semestre ${activeSemester.nome}`
-                    : "Semestre: Recesso / Sem aulas"}
-                </p>
-              </div>
+        {/* header padronizado */}
+        <header className="mb-6 flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+              <CalendarRange className="size-5 text-foreground" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                Quadro de Horários
+              </h1>
+              <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
+                {activeSemester
+                  ? `Semestre ${activeSemester.nome}`
+                  : "Semestre: Recesso / Sem aulas"}
+              </p>
             </div>
           </div>
 

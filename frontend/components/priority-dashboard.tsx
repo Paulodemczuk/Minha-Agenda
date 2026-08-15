@@ -325,33 +325,38 @@ export function PriorityDashboard() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6 lg:py-12">
-        {/* Header com Busca Integrada no Topo */}
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Tarefas
-              </h1>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-bold border transition-colors ${
-                  metrics.dueToday > 0
-                    ? "bg-amber-500/15 border-amber-500/30 text-amber-500"
-                    : "bg-primary/10 border-primary/20 text-primary"
-                }`}
-              >
-                {metrics.pending} pendentes
-              </span>
-
-              {metrics.overdue > 0 && (
-                <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-xs font-bold text-rose-400">
-                  {metrics.overdue} {metrics.overdue === 1 ? "atrasada" : "atrasadas"}
-                </span>
-              )}
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Header Padronizado com Busca Integrada no Topo */}
+        <header className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+              <CheckSquare className="size-5 text-foreground" aria-hidden="true" />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Fila de prioridade por inteligência de prazos e contexto
-            </p>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  Tarefas
+                </h1>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold border transition-colors ${
+                    metrics.dueToday > 0
+                      ? "bg-amber-500/15 border-amber-500/30 text-amber-500"
+                      : "bg-primary/10 border-primary/20 text-primary"
+                  }`}
+                >
+                  {metrics.pending} pendentes
+                </span>
+
+                {metrics.overdue > 0 && (
+                  <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-xs font-bold text-rose-400">
+                    {metrics.overdue} {metrics.overdue === 1 ? "atrasada" : "atrasadas"}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
+                Fila de prioridade por inteligência de prazos e contexto
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
