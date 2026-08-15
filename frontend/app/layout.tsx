@@ -14,17 +14,21 @@ export const metadata: Metadata = {
     title: 'Minha Agenda',
   },
   icons: {
-    icon: '/icon-192.png',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', type: 'image/png' },
+    ],
     apple: '/apple-touch-icon.png',
   },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#006633',
+  themeColor: '#0F172A',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: 'cover',
 }
 
 import Script from 'next/script'

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Gestão acadêmica, controle de faltas, notas de provas e priorização de tarefas para estudantes da UnB.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#006633',
+    background_color: '#0F172A',
+    theme_color: '#0F172A',
     orientation: 'portrait',
     icons: [
       {
