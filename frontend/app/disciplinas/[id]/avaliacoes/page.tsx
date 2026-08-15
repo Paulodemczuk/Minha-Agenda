@@ -36,6 +36,7 @@ import { Label } from "@/components/ui/label"
 import { ToastNotification, type ToastMessage } from "@/components/ui/toast-notification"
 
 import { API_BASE } from "@/lib/api-config"
+import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 
 
 const MENTIONS: Record<
@@ -163,11 +164,20 @@ export default function DisciplineEvaluationsPage({
 }) {
   const { id: disciplinaId } = use(params)
 
-  const [discipline, setDiscipline] = useState<any>(null)
-  const [loadingDiscipline, setLoadingDiscipline] = useState(true)
+  const cachedDiscStore = useCacheStore<any>(`discipline_detail_${disciplinaId}`, null)
+  const cachedResumoStore = useCacheStore<ResumoMencaoResponse | null>(`resumo_mencao_${disciplinaId}`, null)
 
-  const [loading, setLoading] = useState(true)
-  const [resumo, setResumo] = useState<ResumoMencaoResponse | null>(null)
+  const [disciplineState, setDisciplineState] = useState<any>(null)
+  const [resumoState, setResumoState] = useState<ResumoMencaoResponse | null>(null)
+
+  const discipline = disciplineState !== null ? disciplineState : cachedDiscStore
+  const resumo = resumoState !== null ? resumoState : cachedResumoStore
+
+  const [loadingDisciplineState, setLoadingDisciplineState] = useState(false)
+  const [loadingState, setLoadingState] = useState(false)
+
+  const loadingDiscipline = !discipline && loadingDisciplineState
+  const loading = !resumo && loadingState
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [toast, setToast] = useState<ToastMessage | null>(null)
 
@@ -195,30 +205,32 @@ export default function DisciplineEvaluationsPage({
 
   async function fetchDiscipline() {
     try {
-      setLoadingDiscipline(true)
+      if (!discipline) setLoadingDisciplineState(true)
       const res = await fetch(`${API_BASE}/disciplinas/${disciplinaId}`)
       if (res.ok) {
         const data = await res.json()
-        setDiscipline(data)
+        setDisciplineState(data)
+        setCachedData(`discipline_detail_${disciplinaId}`, data)
       }
     } catch (err) {
       console.error("Erro ao carregar disciplina:", err)
     } finally {
-      setLoadingDiscipline(false)
+      setLoadingDisciplineState(false)
     }
   }
 
   async function loadResumo(silent = false) {
     if (!disciplinaId) return
-    if (!silent) setLoading(true)
+    if (!silent && !resumo) setLoadingState(true)
     setErrorMsg(null)
     try {
       const data = await fetchResumoMencao(disciplinaId)
-      setResumo(data)
+      setResumoState(data)
+      setCachedData(`resumo_mencao_${disciplinaId}`, data)
     } catch (err: any) {
       setErrorMsg(err.message || "Erro ao carregar resumo de avaliações")
     } finally {
-      if (!silent) setLoading(false)
+      if (!silent) setLoadingState(false)
     }
   }
 

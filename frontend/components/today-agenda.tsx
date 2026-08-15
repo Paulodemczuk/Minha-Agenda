@@ -7,10 +7,14 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
 } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { SmartClassCell, type SmartScheduleClass } from "@/components/smart-class-cell"
 import { TIME_SLOTS, getNowSlotPosition } from "@/lib/schedule"
+import { getTodayLocalDateString } from "@/lib/tasks"
 
 export interface AgendaAulaItem {
   disciplina_id: string
@@ -56,58 +60,80 @@ interface TodayAgendaProps {
   aulasHoje: AgendaAulaItem[]
   tarefasVincendas: AgendaTarefaItem[]
   dataReferenciaFormatted: string
+  selectedDateIso?: string
+  isToday?: boolean
+  loading?: boolean
+  isInitialLoading?: boolean
+  onNavigateDay?: (delta: number) => void
+  onResetToday?: () => void
   onSelectAula?: (aula: AgendaAulaItem) => void
+  onSelectTask?: (tarefa: AgendaTarefaItem) => void
 }
 
 export interface SmartScheduleClassWithOrig extends SmartScheduleClass {
   origAula: AgendaAulaItem
 }
 
-function formatFriendlyDate(dateStr?: string): string {
+function formatFriendlyDate(dateStr?: string, dateIso?: string): string {
+  if (dateIso) {
+    const parts = dateIso.split("-")
+    if (parts.length === 3) {
+      const year = Number(parts[0])
+      const month = Number(parts[1])
+      const day = Number(parts[2])
+      if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+        const d = new Date(year, month - 1, day)
+        const weekdays = [
+          "Domingo",
+          "Segunda-feira",
+          "Terça-feira",
+          "Quarta-feira",
+          "Quinta-feira",
+          "Sexta-feira",
+          "Sábado",
+        ]
+        const weekday = weekdays[d.getDay()] || ""
+        const dayFmt = String(day).padStart(2, "0")
+        const monthFmt = String(month).padStart(2, "0")
+        return `${weekday} (${dayFmt}/${monthFmt})`
+      }
+    }
+  }
   if (!dateStr || dateStr === "Hoje") return "Hoje"
-  const parts = dateStr.split("-")
-  if (parts.length !== 3) return dateStr
-  const year = Number(parts[0])
-  const month = Number(parts[1])
-  const day = Number(parts[2])
-  if (isNaN(year) || isNaN(month) || isNaN(day)) return dateStr
-
-  const d = new Date(year, month - 1, day)
-  const weekdays = [
-    "Domingo",
-    "Segunda-feira",
-    "Terça-feira",
-    "Quarta-feira",
-    "Quinta-feira",
-    "Sexta-feira",
-    "Sábado",
-  ]
-  const weekday = weekdays[d.getDay()] || ""
-  const dayFmt = String(day).padStart(2, "0")
-  const monthFmt = String(month).padStart(2, "0")
-  return `${weekday} (${dayFmt}/${monthFmt})`
+  return dateStr
 }
 
 export function TodayAgenda({
   aulasHoje,
   tarefasVincendas,
   dataReferenciaFormatted,
+  selectedDateIso,
+  isToday = true,
+  loading = false,
+  isInitialLoading = false,
+  onNavigateDay,
+  onResetToday,
   onSelectAula,
+  onSelectTask,
 }: TodayAgendaProps) {
-  // Por padrao, a bandeja de tarefas comeca FECHADA
   const [isTasksOpen, setIsTasksOpen] = React.useState(false)
-  const [nowPos, setNowPos] = React.useState(getNowSlotPosition())
+  const [nowPos, setNowPos] = React.useState(() => getNowSlotPosition())
 
   React.useEffect(() => {
-    setNowPos(getNowSlotPosition())
     const interval = setInterval(() => {
       setNowPos(getNowSlotPosition())
     }, 60000)
     return () => clearInterval(interval)
   }, [])
 
-  const friendlyDate = formatFriendlyDate(dataReferenciaFormatted)
-  const countAtrasadas = tarefasVincendas.filter((t) => t.esta_atrasada).length
+  const friendlyDate = formatFriendlyDate(dataReferenciaFormatted, selectedDateIso)
+
+  // Filtrar apenas tarefas pendentes para a bandeja do Hoje & Amanhã
+  const tarefasPendentes = React.useMemo(() => {
+    return tarefasVincendas.filter((t) => !t.concluida)
+  }, [tarefasVincendas])
+
+  const countAtrasadas = tarefasPendentes.filter((t) => t.esta_atrasada).length
 
   // Mapear e ordenar aulas de hoje preservando vinculo exato com a origAula
   const sortedClasses: SmartScheduleClassWithOrig[] = React.useMemo(() => {
@@ -147,25 +173,49 @@ export function TodayAgenda({
   const currentSlot = nowPos.isWithinSchedule ? nowPos.slotIndex : -1
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto">
+    <div className="flex flex-col gap-6 w-full">
       {/* Bloco 1: Aulas de Hoje (Timeline com a cor original do fundo dos cards) */}
       <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <BookOpen className="size-4" />
+        <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-card/60 border border-border shadow-sm">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
+              <BookOpen className="size-5" />
             </div>
-            <h2 className="text-base font-bold tracking-tight text-foreground">
-              Aulas de Hoje ({friendlyDate})
-            </h2>
+            <div className="flex flex-col truncate">
+              <h2 className="text-base font-bold tracking-tight text-foreground leading-tight truncate">
+                {isToday ? "Aulas de Hoje" : "Aulas"}
+              </h2>
+              <p className="text-xs text-muted-foreground font-medium truncate">
+                {friendlyDate} • {sortedClasses.length} {sortedClasses.length === 1 ? "aula" : "aulas"}
+              </p>
+            </div>
           </div>
-          <span className="text-xs text-muted-foreground font-medium">
-            {sortedClasses.length} {sortedClasses.length === 1 ? "aula" : "aulas"}
-          </span>
+
+          <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl border border-border shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={() => onNavigateDay && onNavigateDay(-1)}
+              title="Dia anterior"
+            >
+              <ChevronLeft className="size-4" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={() => onNavigateDay && onNavigateDay(+1)}
+              title="Próximo dia"
+            >
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
         </div>
 
         {sortedClasses.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-card px-6 py-12 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-12 text-center">
             <div className="flex size-12 items-center justify-center rounded-full bg-muted/40">
               <CalendarDays className="size-6 text-muted-foreground" aria-hidden />
             </div>
@@ -175,14 +225,22 @@ export function TodayAgenda({
         ) : (
           <ol className="relative flex flex-col gap-5 pl-6 mt-1">
             {/* Linha vertical continua do timeline */}
-            <span className="absolute left-[7px] top-2 bottom-2 w-px bg-white/10" aria-hidden />
+            <span className="absolute left-[7px] top-2 bottom-2 w-px bg-border" aria-hidden />
 
             {sortedClasses.map((cls) => {
-              const isPast = currentSlot >= 0 && cls.startSlot + cls.span <= currentSlot
-              const isNow =
-                currentSlot >= 0 &&
-                cls.startSlot <= currentSlot &&
-                cls.startSlot + cls.span > currentSlot
+              const todayIso = getTodayLocalDateString()
+              const isFutureDay = selectedDateIso ? selectedDateIso > todayIso : !isToday
+              const isPastDay = selectedDateIso ? selectedDateIso < todayIso : false
+
+              const isPast = isToday
+                ? currentSlot >= 0 && cls.startSlot + cls.span <= currentSlot
+                : isPastDay
+
+              const isNow = isToday
+                ? currentSlot >= 0 &&
+                  cls.startSlot <= currentSlot &&
+                  cls.startSlot + cls.span > currentSlot
+                : false
 
               return (
                 <li key={cls.id} className="relative">
@@ -192,7 +250,7 @@ export function TodayAgenda({
                       isNow
                         ? "border-red-500 bg-red-500"
                         : isPast
-                        ? "border-white/20 bg-muted"
+                        ? "border-border bg-muted"
                         : "border-primary bg-card"
                     }`}
                     aria-hidden
@@ -252,8 +310,8 @@ export function TodayAgenda({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-white/10">
-              {tarefasVincendas.length}
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+              {tarefasPendentes.length}
             </span>
             <div className="text-muted-foreground flex items-center justify-center size-5">
               {isTasksOpen ? (
@@ -270,7 +328,7 @@ export function TodayAgenda({
         {isTasksOpen && (
           <div className="flex flex-col gap-2.5 pt-1">
             {tarefasVincendas.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-white/10">
+              <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-border">
                 <CheckCircle2 className="size-7 text-emerald-500/60 mb-2" />
                 <p className="text-sm font-medium text-muted-foreground">
                   Nenhuma tarefa urgente ou atrasada no momento!
@@ -278,13 +336,17 @@ export function TodayAgenda({
               </div>
             ) : (
               tarefasVincendas.map((tarefa) => {
-                const accentColor = tarefa.esta_atrasada
-                  ? "#f43f5e"
-                  : tarefa.vence_hoje
-                  ? "#f59e0b"
-                  : "#0ea5e9"
+                const contextColors: Record<string, string> = {
+                  ACADEMICO: "#059669",
+                  PROFISSIONAL: "#6366F1",
+                  PESSOAL: "#F43F5E",
+                }
+                const accentColor = contextColors[tarefa.contexto] || "#6366F1"
+                const isDone = tarefa.concluida
 
-                const badgeStyle = tarefa.esta_atrasada
+                const badgeStyle = isDone
+                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                  : tarefa.esta_atrasada
                   ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
                   : tarefa.vence_hoje
                   ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
@@ -300,7 +362,10 @@ export function TodayAgenda({
                 return (
                   <div
                     key={tarefa.id}
-                    className="relative flex items-center justify-between gap-3 p-3.5 pl-4 rounded-xl border border-white/10 bg-card/80 hover:bg-card transition-all"
+                    onClick={() => onSelectTask && onSelectTask(tarefa)}
+                    className={`relative flex items-center justify-between gap-3 p-3.5 pl-4 rounded-xl border border-border bg-card/80 hover:bg-card transition-all cursor-pointer ${
+                      isDone ? "opacity-60" : ""
+                    }`}
                   >
                     {/* Barra lateral colorida de urgência (igual às matérias) */}
                     <span
@@ -313,13 +378,15 @@ export function TodayAgenda({
                       <span
                         className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeStyle}`}
                       >
-                        {tarefa.esta_atrasada
+                        {isDone
+                          ? "CONCLUÍDA"
+                          : tarefa.esta_atrasada
                           ? "ATRASADA"
                           : tarefa.vence_hoje
                           ? "VENCE HOJE"
                           : "AMANHÃ"}
                       </span>
-                      <span className="text-sm font-semibold text-foreground truncate">
+                      <span className={`text-sm font-semibold text-foreground truncate ${isDone ? "line-through text-muted-foreground" : ""}`}>
                         {tarefa.titulo}
                       </span>
                     </div>

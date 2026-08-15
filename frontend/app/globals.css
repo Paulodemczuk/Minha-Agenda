@@ -161,3 +161,15 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Ocultar barra de rolagem visual globalmente em todos os navegadores */
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}

@@ -21,7 +21,7 @@ import {
 } from "@/lib/evaluations-api"
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
-import { getCachedData, setCachedData } from "@/lib/api-cache"
+import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 
 
 const MENTIONS: Record<
@@ -188,16 +188,25 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
 export default function AvaliacoesPage() {
   const initialCachedSem = getCachedData<Semester[]>("semestres_list") || []
   const initialSemId = findCurrentSemesterId(initialCachedSem)
-  const initialCachedItems = getCachedData<DisciplineItemWithResumo[]>(`avaliacoes_items_${initialSemId || "all"}`) || []
-  const [semesters, setSemesters] = useState<Semester[]>(initialCachedSem)
+
+  const [semestersState, setSemestersState] = useState<Semester[] | null>(null)
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
-  const [items, setItems] = useState<DisciplineItemWithResumo[]>(initialCachedItems)
-  const [loading, setLoading] = useState(initialCachedItems.length === 0)
+  const [itemsState, setItemsState] = useState<DisciplineItemWithResumo[] | null>(null)
+
+  const cachedSemStore = useCacheStore<Semester[]>("semestres_list", initialCachedSem)
+  const semesters = semestersState !== null ? semestersState : (cachedSemStore || [])
+
+  const currentSemId = selectedSemesterId || findCurrentSemesterId(semesters)
+  const cacheKey = `avaliacoes_items_${currentSemId || "all"}`
+  const cachedItemsStore = useCacheStore<DisciplineItemWithResumo[]>(cacheKey, [])
+  const items = itemsState !== null ? itemsState : (cachedItemsStore || [])
+
+  const loading = items.length === 0
 
   async function loadSemesters() {
     try {
       const cached = getCachedData<Semester[]>("semestres_list")
-      if (cached && cached.length > 0) setSemesters(cached)
+      if (cached && cached.length > 0) setSemestersState(cached)
 
       const res = await fetch(`${API_BASE}/semestres`)
       if (!res.ok) return cached || []
@@ -208,7 +217,7 @@ export default function AvaliacoesPage() {
         startDate: s.data_inicio,
         endDate: s.data_fim,
       }))
-      setSemesters(mapped)
+      setSemestersState(mapped)
       setCachedData("semestres_list", mapped)
       return mapped
     } catch (err) {
@@ -219,14 +228,11 @@ export default function AvaliacoesPage() {
 
   async function loadDisciplinesAndResumos(semId?: string, currentSemesters?: Semester[]) {
     try {
-      const cacheKey = `avaliacoes_items_${semId || "all"}`
-      const cached = getCachedData<DisciplineItemWithResumo[]>(cacheKey)
+      const key = `avaliacoes_items_${semId || "all"}`
+      const cached = getCachedData<DisciplineItemWithResumo[]>(key)
 
       if (cached && cached.length > 0) {
-        setItems(cached)
-        setLoading(false)
-      } else {
-        setLoading(true)
+        setItemsState(cached)
       }
 
       const url = semId
@@ -266,12 +272,10 @@ export default function AvaliacoesPage() {
         }),
       )
 
-      setItems(combined)
-      setCachedData(cacheKey, combined)
+      setItemsState(combined)
+      setCachedData(key, combined)
     } catch (err) {
       console.error("Erro ao carregar disciplinas e resumos:", err)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -286,14 +290,17 @@ export default function AvaliacoesPage() {
   }, [])
 
   function handleSemesterChange(semId: string) {
+    setItemsState(null)
     setSelectedSemesterId(semId)
     loadDisciplinesAndResumos(semId)
   }
 
-  const selectedSemester = semesters.find((s) => s.id === selectedSemesterId)
+  const activeSemId = selectedSemesterId || currentSemId
+  const selectedSemester = semesters.find((s) => s.id === activeSemId)
 
   return (
-    <main className="container mx-auto max-w-6xl p-4 sm:p-6 md:p-8 space-y-6">
+    <main className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Cabeçalho Padronizado */}
       <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
@@ -307,7 +314,7 @@ export default function AvaliacoesPage() {
               </Link>
               <ChevronRight className="size-3" />
               <span className="truncate font-medium text-foreground">
-                {selectedSemester?.name || "Todos os Semestres"}
+                {selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")}
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -369,6 +376,7 @@ export default function AvaliacoesPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
+  </main>
   )
 }

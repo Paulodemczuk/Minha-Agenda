@@ -72,12 +72,12 @@ export function SmartWeeklySchedule({
   }
 
   return (
-    <div className="relative rounded-xl border border-white/10 bg-card shadow-sm">
+    <div className="relative rounded-xl border border-border bg-card shadow-sm">
       {/* 1. CABEÇALHO STICKY NO TOPO DA TELA COM QUINAS SUPERIORES PERFEITAMENTE ARREDONDADAS */}
-      <div className="sticky top-0 z-30 flex border-b border-white/10 bg-card/95 backdrop-blur-md rounded-t-xl overflow-hidden">
+      <div className="sticky top-0 z-30 flex border-b border-border bg-card/95 backdrop-blur-md rounded-t-xl overflow-hidden">
         {/* Canto superior esquerdo alinhado */}
         <div
-          className="shrink-0 border-r border-white/10 bg-card rounded-tl-xl"
+          className="shrink-0 border-r border-border bg-card rounded-tl-xl"
           style={{ width: TIME_COL_WIDTH, height: HEADER_HEIGHT }}
         />
 
@@ -91,7 +91,7 @@ export function SmartWeeklySchedule({
                   key={d.key}
                   style={{ height: HEADER_HEIGHT }}
                   className={`flex flex-col items-center justify-center px-1 text-center ${
-                    d.isToday ? "bg-white/[0.04]" : "bg-card"
+                    d.isToday ? "bg-accent/40" : "bg-card"
                   }`}
                 >
                   <div className="flex flex-col items-center gap-0.5">
@@ -120,11 +120,11 @@ export function SmartWeeklySchedule({
       {/* 2. CORPO DA GRADE */}
       <div className="flex">
         {/* Coluna de horas à esquerda */}
-        <div className="shrink-0 flex flex-col border-r border-white/10 bg-card rounded-bl-xl">
+        <div className="shrink-0 flex flex-col border-r border-border bg-card rounded-bl-xl">
           {TIME_SLOTS.map((time) => (
             <div
               key={time}
-              className="flex items-start justify-end px-2 pt-1 text-[11px] tabular-nums text-muted-foreground border-b border-white/5"
+              className="flex items-start justify-end px-2 pt-1 text-[11px] tabular-nums text-muted-foreground border-b border-border/50"
               style={{ height: ROW_HEIGHT, width: TIME_COL_WIDTH }}
             >
               {time}
@@ -144,8 +144,8 @@ export function SmartWeeklySchedule({
                 displayDates.map((d) => (
                   <div
                     key={`${d.key}-${time}`}
-                    className={`relative border-b border-white/5 ${
-                      d.isToday ? "bg-white/[0.02]" : ""
+                    className={`relative border-b border-border/50 ${
+                      d.isToday ? "bg-accent/20" : ""
                     }`}
                     style={{ height: ROW_HEIGHT }}
                   />
