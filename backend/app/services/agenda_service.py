@@ -282,13 +282,12 @@ async def get_agenda_resumo(
 
 
 
-    # 2. Buscar tarefas vincendas e atrasadas
+    # 2. Buscar tarefas do período (vincendas, atrasadas e concluídas)
     stmt_tarefas = (
         select(Tarefa)
         .where(
             Tarefa.data_limite.is_not(None),
             Tarefa.data_limite <= data_amanha,
-            Tarefa.status != "CONCLUIDA",
         )
         .order_by(Tarefa.data_limite.asc())
     )
@@ -310,7 +309,7 @@ async def get_agenda_resumo(
                 contexto=t.contexto,
                 data_limite=t.data_limite,
                 score_urgencia=score,
-                esta_atrasada=(t.data_limite < data_referencia),
+                esta_atrasada=(t.data_limite < data_referencia and t.status != "CONCLUIDA"),
                 vence_hoje=(t.data_limite == data_referencia),
                 vence_amanha=(t.data_limite == data_amanha),
                 concluida=(t.status == "CONCLUIDA"),

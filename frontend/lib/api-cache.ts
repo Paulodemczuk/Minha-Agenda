@@ -1,13 +1,22 @@
-/**
- * Gerenciador de Cache em Memória e LocalStorage para Navegação Instantânea (0ms).
- * Permite exibir os dados da última versão imediatamente (Stale-While-Revalidate)
- * eliminando telas brancas e a sensação de lentidão na troca de abas e abertura do PWA.
- */
+import * as React from "react"
 
 const memoryCache = new Map<string, { data: any; timestamp: number }>()
 
 const CACHE_PREFIX = "minha_agenda_cache_"
 const DEFAULT_TTL_MS = 5 * 60 * 1000 // 5 minutos
+
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function notifyListeners() {
+  listeners.forEach((l) => l())
+}
 
 export function getCachedData<T>(key: string): T | null {
   // 1. Tentar Memória (Instantâneo - 0ms)
@@ -44,6 +53,18 @@ export function setCachedData<T>(key: string, data: T): void {
       // Ignorar falhas de armazenamento de cuotas
     }
   }
+  notifyListeners()
+}
+
+export function useCacheStore<T>(key: string, fallback: T): T {
+  const getSnapshot = React.useCallback(() => {
+    const cached = getCachedData<T>(key)
+    return cached !== null ? cached : fallback
+  }, [key, fallback])
+
+  const getServerSnapshot = React.useCallback(() => fallback, [fallback])
+
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
 
 export function clearCache(keyPrefix?: string): void {
