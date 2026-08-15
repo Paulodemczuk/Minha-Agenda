@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation"
 import { Calendar, ChevronLeft, ChevronRight, Clock, Sparkles } from "lucide-react"
 import { TodayAgenda, type AgendaAulaItem, type AgendaTarefaItem } from "@/components/today-agenda"
 import { SmartWeeklySchedule } from "@/components/smart-weekly-schedule"
+import { MobileWeekAccordion } from "@/components/mobile-week-accordion"
 import type { SmartScheduleClass } from "@/components/smart-class-cell"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
-import { type ScheduleClass, getWeekDatesForOffset } from "@/lib/schedule"
+import { TaskBottomSheet } from "@/components/task-bottom-sheet"
+import { type ScheduleClass, getWeekDatesForOffset, WEEK_DAYS } from "@/lib/schedule"
 import { API_BASE, getApiBase } from "@/lib/api-config"
-import { getCachedData, setCachedData } from "@/lib/api-cache"
-import { getTodayLocalDateString } from "@/lib/tasks"
+import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { getTodayLocalDateString, type Task, type TaskContext } from "@/lib/tasks"
+import { atualizarTarefaApi, deletarTarefaApi, fetchTarefasApi } from "@/lib/tasks-api"
 
 const LOCAL_STORAGE_ABSENCES_KEY = "minha_agenda_faltas_registradas"
 
@@ -53,25 +56,134 @@ function removeRegisteredAbsence(disciplineId: string, dateStr?: string) {
 export default function AgendaPage() {
   const router = useRouter()
   const [activeTab, setActiveTab] = React.useState<"hoje" | "semana">("hoje")
+  const [selectedDate, setSelectedDate] = React.useState<string>(() => getTodayLocalDateString())
 
-  const [loading, setLoading] = React.useState(true)
-  const [aulasHoje, setAulasHoje] = React.useState<AgendaAulaItem[]>([])
-  const [tarefasVincendas, setTarefasVincendas] = React.useState<AgendaTarefaItem[]>([])
+  const cacheKey = `agenda_resumo_${selectedDate}`
+  const cachedAgendaStore = useCacheStore<any>(cacheKey, null)
+
+  const [aulasHojeState, setAulasHojeState] = React.useState<AgendaAulaItem[] | null>(null)
+  const [tarefasState, setTarefasState] = React.useState<AgendaTarefaItem[] | null>(null)
+  const [dataRefState, setDataRefState] = React.useState<string | null>(null)
   const [classesSemana, setClassesSemana] = React.useState<SmartScheduleClass[]>([])
-  const [dataRefStr, setDataRefStr] = React.useState<string>("")
-  const [selectedClass, setSelectedClass] = React.useState<ScheduleClass | null>(null)
+  const [isSyncing, setIsSyncing] = React.useState(false)
 
-  // Carregar cache síncrono imediatamente após a montagem do cliente sem hydration mismatch
-  React.useEffect(() => {
-    const todayIso = getTodayLocalDateString()
-    const cached = getCachedData<any>(`agenda_resumo_${todayIso}`)
-    if (cached) {
-      setDataRefStr(cached.data_referencia || "")
-      setAulasHoje(cached.aulas_hoje || [])
-      setTarefasVincendas(cached.tarefas_vincendas || [])
-      setLoading(false)
+  const aulasHoje = aulasHojeState !== null ? aulasHojeState : (cachedAgendaStore?.aulas_hoje || [])
+  const tarefasVincendas = tarefasState !== null ? tarefasState : (cachedAgendaStore?.tarefas_vincendas || [])
+  const dataRefStr = dataRefState !== null ? dataRefState : (cachedAgendaStore?.data_referencia || "")
+
+  const setAulasHoje = (val: React.SetStateAction<AgendaAulaItem[]>) => {
+    setAulasHojeState((prev) => {
+      const current = prev !== null ? prev : (cachedAgendaStore?.aulas_hoje || [])
+      const nextVal = typeof val === "function" ? val(current) : val
+      if (
+        current.length === nextVal.length &&
+        current.every(
+          (c: AgendaAulaItem, idx: number) =>
+            c.disciplina_id === nextVal[idx]?.disciplina_id &&
+            c.start_slot === nextVal[idx]?.start_slot &&
+            c.status === nextVal[idx]?.status
+        )
+      ) {
+        return current
+      }
+      return nextVal
+    })
+  }
+
+  const setTarefasVincendas = (val: React.SetStateAction<AgendaTarefaItem[]>) => {
+    setTarefasState((prev) => {
+      const current = prev !== null ? prev : (cachedAgendaStore?.tarefas_vincendas || [])
+      const nextVal = typeof val === "function" ? val(current) : val
+      if (
+        current.length === nextVal.length &&
+        current.every(
+          (t: AgendaTarefaItem, idx: number) =>
+            t.id === nextVal[idx]?.id &&
+            t.concluida === nextVal[idx]?.concluida &&
+            Math.abs(t.score_urgencia - (nextVal[idx]?.score_urgencia ?? 0)) < 0.01
+        )
+      ) {
+        return current
+      }
+      return nextVal
+    })
+  }
+
+  const setDataRefStr = (val: React.SetStateAction<string>) => {
+    setDataRefState((prev) => {
+      const current = prev !== null ? prev : (cachedAgendaStore?.data_referencia || "")
+      const nextVal = typeof val === "function" ? val(current) : val
+      if (current === nextVal) return current
+      return nextVal
+    })
+  }
+  const [selectedClass, setSelectedClass] = React.useState<ScheduleClass | null>(null)
+  const [selectedTask, setSelectedTask] = React.useState<Task | null>(null)
+  const [taskSheetOpen, setTaskSheetOpen] = React.useState(false)
+
+  const handleSelectTask = async (tarefaItem: AgendaTarefaItem) => {
+    try {
+      const rawTarefas = await fetchTarefasApi()
+      const matched = rawTarefas.find((t: any) => t.id === tarefaItem.id)
+      if (matched) {
+        setSelectedTask({
+          id: matched.id,
+          title: matched.titulo,
+          description: matched.descricao,
+          context: matched.contexto as TaskContext,
+          effort: matched.esforco,
+          deadline: matched.data_limite,
+          score: matched.score_urgencia ?? 0,
+          status: matched.status === "CONCLUIDA" ? "CONCLUIDA" : "PENDENTE",
+          discipline: matched.disciplina_id,
+          updatedAt: matched.updated_at,
+        })
+      } else {
+        setSelectedTask({
+          id: tarefaItem.id,
+          title: tarefaItem.titulo,
+          description: undefined,
+          context: (tarefaItem.contexto as TaskContext) || "ACADEMICO",
+          effort: 3,
+          deadline: tarefaItem.data_limite,
+          score: tarefaItem.score_urgencia,
+          status: tarefaItem.concluida ? "CONCLUIDA" : "PENDENTE",
+        })
+      }
+      setTaskSheetOpen(true)
+    } catch (err) {
+      console.error("Erro ao carregar detalhes da tarefa:", err)
     }
-  }, [])
+  }
+
+  const handleToggleTask = async (id: string) => {
+    if (!selectedTask) return
+    const newStatus = selectedTask.status === "CONCLUIDA" ? "PENDENTE" : "CONCLUIDA"
+    await atualizarTarefaApi(id, { status: newStatus as any })
+    fetchAgenda()
+  }
+
+  const handleDeleteTask = async (id: string) => {
+    await deletarTarefaApi(id)
+    fetchAgenda()
+  }
+
+  const handleNavigateDay = (delta: number) => {
+    setSelectedDate((prev) => {
+      const parts = prev.split("-")
+      if (parts.length !== 3) return getTodayLocalDateString()
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+      d.setDate(d.getDate() + delta)
+      const year = d.getFullYear()
+      const month = String(d.getMonth() + 1).padStart(2, "0")
+      const day = String(d.getDate()).padStart(2, "0")
+      return `${year}-${month}-${day}`
+    })
+  }
+
+  const handleResetToday = () => {
+    setSelectedDate(getTodayLocalDateString())
+  }
 
   // Controle de Navegação de Semanas na Agenda
   const [weekOffset, setWeekOffset] = React.useState(0)
@@ -83,22 +195,13 @@ export default function AgendaPage() {
     try {
       const targetRefDate =
         activeTab === "hoje"
-          ? getTodayLocalDateString()
+          ? selectedDate
           : weekOffset === 0
           ? getTodayLocalDateString()
           : weekDates[3]?.fullDate || getTodayLocalDateString()
 
       const cacheKey = `agenda_resumo_${targetRefDate}`
-      const cached = getCachedData<any>(cacheKey)
-
-      if (cached) {
-        setDataRefStr(cached.data_referencia || "")
-        setAulasHoje(cached.aulas_hoje || [])
-        setTarefasVincendas(cached.tarefas_vincendas || [])
-        setLoading(false)
-      } else {
-        setLoading(true)
-      }
+      setIsSyncing(true)
 
       const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
 
@@ -107,7 +210,35 @@ export default function AgendaPage() {
         setCachedData(cacheKey, data)
         setDataRefStr(data.data_referencia || "")
         setAulasHoje(data.aulas_hoje || [])
-        setTarefasVincendas(data.tarefas_vincendas || [])
+
+        // Carregar todas as tarefas para garantir que tarefas concluídas continuem visíveis no dia
+        let mergedTarefas: AgendaTarefaItem[] = data.tarefas_vincendas || []
+        try {
+          const allTasksApi = await fetchTarefasApi()
+          const todayIsoStr = getTodayLocalDateString()
+          const mappedTasks: AgendaTarefaItem[] = allTasksApi.map((t: any) => ({
+            id: t.id,
+            titulo: t.titulo,
+            contexto: t.contexto,
+            data_limite: t.data_limite,
+            score_urgencia: t.score_urgencia ?? 0,
+            esta_atrasada: t.data_limite ? t.data_limite.split("T")[0] < todayIsoStr && t.status !== "CONCLUIDA" : false,
+            vence_hoje: t.data_limite ? t.data_limite.split("T")[0] === todayIsoStr : false,
+            vence_amanha: false,
+            concluida: t.status === "CONCLUIDA",
+          }))
+
+          const taskMap = new Map<string, AgendaTarefaItem>()
+          mappedTasks.forEach((t) => taskMap.set(t.id, t))
+          mergedTarefas.forEach((t) => {
+            if (!taskMap.has(t.id)) taskMap.set(t.id, t)
+          })
+          mergedTarefas = Array.from(taskMap.values())
+        } catch {
+          // Fallback para tarefas do resumo se API falhar
+        }
+
+        setTarefasVincendas(mergedTarefas)
 
         const registeredAbsences = getStoredRegisteredAbsences()
 
@@ -118,6 +249,17 @@ export default function AgendaPage() {
 
         if (data.aulas_semana) {
           const rawItems = data.aulas_semana
+
+          weekDates.forEach((d) => {
+            const dayClasses = rawItems.filter((i: any) => (i.dia_semana || "SEG") === d.key)
+            const dayLabel = WEEK_DAYS.find((w) => w.key === d.key)?.label || ""
+            setCachedData(`agenda_resumo_${d.fullDate}`, {
+              data_referencia: `${dayLabel}, ${d.date}`,
+              aulas_hoje: dayClasses,
+              tarefas_vincendas: mergedTarefas,
+            })
+          })
+
           const uniqueDiscIds: string[] = Array.from(
             new Set(rawItems.map((i: any) => i.disciplina_id).filter(Boolean))
           )
@@ -199,15 +341,28 @@ export default function AgendaPage() {
             }
           )
 
-          setClassesSemana(mappedList)
+          setClassesSemana((prev) => {
+            if (
+              prev.length === mappedList.length &&
+              prev.every(
+                (c, idx) =>
+                  c.id === mappedList[idx]?.id &&
+                  c.status === mappedList[idx]?.status &&
+                  c.hasAbsenceRegistered === mappedList[idx]?.hasAbsenceRegistered
+              )
+            ) {
+              return prev
+            }
+            return mappedList
+          })
         }
       }
     } catch (err) {
       console.warn("Aviso ao carregar dados da agenda:", err)
     } finally {
-      setLoading(false)
+      setIsSyncing(false)
     }
-  }, [weekDates, weekOffset])
+  }, [weekDates, weekOffset, selectedDate, activeTab])
 
   React.useEffect(() => {
     fetchAgenda()
@@ -396,22 +551,28 @@ export default function AgendaPage() {
     router.push(`/disciplinas/${disciplineId}/avaliacoes`)
   }
 
+  const filteredTarefasHoje = React.useMemo(() => {
+    return tarefasVincendas.filter(
+      (t: AgendaTarefaItem) => (t.vence_hoje || t.vence_amanha) || (!t.concluida && t.esta_atrasada)
+    )
+  }, [tarefasVincendas])
+
   return (
     <main className="min-h-dvh w-full overflow-x-hidden bg-background">
       <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 flex flex-col gap-6">
         {/* Cabeçalho Responsivo Padronizado com Navegador de Semanas */}
-        <header className="hidden md:flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
               <Calendar className="size-5 text-foreground" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                  Agenda do Estudante
+                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  Agenda
                 </h1>
               </div>
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
                 Visão unificada das aulas de hoje, provas agendadas e tarefas a vencer.
               </p>
             </div>
@@ -421,7 +582,7 @@ export default function AgendaPage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             {/* Navegador de Semanas (exibido apenas na visão de Grade Semanal) */}
             {activeTab === "semana" && (
-              <div className="flex items-center justify-between gap-1 rounded-xl border border-white/10 bg-card p-1 w-full sm:w-auto">
+              <div className="flex items-center justify-between gap-1 rounded-xl border border-border bg-card p-1 w-full sm:w-auto">
                 <div className="flex flex-1 items-center justify-between sm:justify-start gap-1 min-w-0">
                   <button
                     type="button"
@@ -446,7 +607,7 @@ export default function AgendaPage() {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1 border-l border-white/10 pl-1 shrink-0">
+                <div className="flex items-center gap-1 border-l border-border pl-1 shrink-0">
                   <div className="relative flex items-center">
                     <input
                       type="date"
@@ -491,19 +652,17 @@ export default function AgendaPage() {
             )}
 
 
-            {/* Alternador de Tabs */}
-            <div className="flex rounded-xl border border-white/10 bg-card p-1">
-
+            {/* Alternador de Tabs (Pílula 50-50 estilizada com indigo) */}
+            <div className="grid grid-cols-2 w-full max-w-xs sm:max-w-sm mx-auto p-1 rounded-xl bg-card/90 border border-border shadow-inner">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab("hoje")
                   setWeekOffset(0)
                 }}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-
+                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                   activeTab === "hoje"
-                    ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                    ? "bg-indigo-600 text-white shadow-md"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -513,41 +672,58 @@ export default function AgendaPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("semana")}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                   activeTab === "semana"
-                    ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                    ? "bg-indigo-600 text-white shadow-md"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Calendar className="size-3.5" />
-                Grade Semanal Inteligente
+                Visão Semana
               </button>
             </div>
           </div>
         </header>
 
         {/* Conteúdo das Tabs */}
-        {loading ? (
-          <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-            Carregando agenda do estudante...
-          </div>
-        ) : activeTab === "hoje" ? (
+        {activeTab === "hoje" ? (
           <TodayAgenda
             aulasHoje={aulasHoje}
-            tarefasVincendas={tarefasVincendas}
+            tarefasVincendas={filteredTarefasHoje}
             dataReferenciaFormatted={dataRefStr}
+            selectedDateIso={selectedDate}
+            isToday={selectedDate === getTodayLocalDateString()}
+            loading={isSyncing && aulasHoje.length === 0}
+            isInitialLoading={cachedAgendaStore === null && aulasHojeState === null}
+            onNavigateDay={handleNavigateDay}
+            onResetToday={handleResetToday}
             onSelectAula={(aula) => {
               const matched = classesSemana.find((c) => c.disciplineId === aula.disciplina_id)
               if (matched) setSelectedClass(matched)
             }}
+            onSelectTask={handleSelectTask}
           />
         ) : (
-          <SmartWeeklySchedule
-            classes={classesSemana}
-            weekDates={weekDates}
-            onSelect={(cls: SmartScheduleClass) => setSelectedClass(cls)}
-          />
-
+          <>
+            {/* Visualização de Semana no Mobile: Cards Verticais de Dias (Acordeão com Aulas e Tarefas) */}
+            <div className="md:hidden">
+              <MobileWeekAccordion
+                classes={classesSemana}
+                weekDates={weekDates}
+                tarefasVincendas={tarefasVincendas}
+                onSelect={(cls: SmartScheduleClass) => setSelectedClass(cls)}
+                onSelectTask={handleSelectTask}
+              />
+            </div>
+            {/* Visualização de Semana no Desktop: Grade Matriz */}
+            <div className="hidden md:block">
+              <SmartWeeklySchedule
+                classes={classesSemana}
+                weekDates={weekDates}
+                onSelect={(cls: SmartScheduleClass) => setSelectedClass(cls)}
+              />
+            </div>
+          </>
         )}
       </div>
 
@@ -558,6 +734,15 @@ export default function AgendaPage() {
         onCancelClass={handleCancelClass}
         onUncancelClass={handleUncancelClass}
         onViewDetails={handleViewDetails}
+      />
+
+      <TaskBottomSheet
+        task={selectedTask}
+        open={taskSheetOpen}
+        onClose={() => setTaskSheetOpen(false)}
+        onToggle={handleToggleTask}
+        onEdit={() => router.push("/tarefas")}
+        onDelete={handleDeleteTask}
       />
     </main>
   )
