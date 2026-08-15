@@ -1,5 +1,7 @@
-import { PriorityDashboard } from "@/components/priority-dashboard"
+"use client"
+
+import AgendaPage from "@/app/agenda/page"
 
 export default function Home() {
-  return <PriorityDashboard />
+  return <AgendaPage />
 }
