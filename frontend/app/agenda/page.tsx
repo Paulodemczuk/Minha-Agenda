@@ -160,12 +160,12 @@ export default function AgendaPage() {
     if (!selectedTask) return
     const newStatus = selectedTask.status === "CONCLUIDA" ? "PENDENTE" : "CONCLUIDA"
     await atualizarTarefaApi(id, { status: newStatus as any })
-    fetchAgenda()
+    fetchAgenda(true)
   }
 
   const handleDeleteTask = async (id: string) => {
     await deletarTarefaApi(id)
-    fetchAgenda()
+    fetchAgenda(true)
   }
 
   const handleNavigateDay = (delta: number) => {
@@ -179,29 +179,18 @@ export default function AgendaPage() {
       const day = String(d.getDate()).padStart(2, "0")
       const nextDate = `${year}-${month}-${day}`
 
-      // Leitura otimista instantânea do cache local de 0ms ao mudar de dia
-      const cached = getCachedData<any>(`agenda_resumo_${nextDate}`)
-      if (cached) {
-        if (cached.data_referencia) setDataRefStr(cached.data_referencia)
-        if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
-      } else {
-        const dayOfWeekNames = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"]
-        const dayLabel = dayOfWeekNames[d.getDay()] || ""
-        setDataRefStr(`${dayLabel}, ${day}/${month}`)
-      }
+      // Reseta os estados de sobreposição local para permitir que useCacheStore leia o cache da nova data no Frame 0
+      setAulasHojeState(null)
+      setDataRefState(null)
 
       return nextDate
     })
   }
 
   const handleResetToday = () => {
-    const today = getTodayLocalDateString()
-    const cached = getCachedData<any>(`agenda_resumo_${today}`)
-    if (cached) {
-      if (cached.data_referencia) setDataRefStr(cached.data_referencia)
-      if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
-    }
-    setSelectedDate(today)
+    setAulasHojeState(null)
+    setDataRefState(null)
+    setSelectedDate(getTodayLocalDateString())
   }
 
   // Controle de Navegação de Semanas na Agenda
@@ -210,7 +199,7 @@ export default function AgendaPage() {
   const weekDates = weekInfo.dates
   const rangeLabel = weekInfo.rangeLabel
 
-  const fetchAgenda = React.useCallback(async () => {
+  const fetchAgenda = React.useCallback(async (forceRefresh = false) => {
     try {
       const targetRefDate =
         activeTab === "hoje"
@@ -222,13 +211,15 @@ export default function AgendaPage() {
       const cacheKey = `agenda_resumo_${targetRefDate}`
       const cached = getCachedData<any>(cacheKey)
 
-      if (cached) {
-        if (cached.data_referencia) setDataRefStr(cached.data_referencia)
-        if (cached.aulas_hoje) setAulasHoje(cached.aulas_hoje)
-        if (cached.tarefas_vincendas) setTarefasVincendas(cached.tarefas_vincendas)
-      } else {
-        setIsSyncing(true)
+      // Se os dados da data já estiverem cacheados e não for um refresh forçado, renderiza instantaneamente e cancela a busca de rede
+      if (!forceRefresh && cached && cached.aulas_hoje !== undefined) {
+        if (cached.data_referencia) setDataRefState(cached.data_referencia)
+        if (cached.aulas_hoje) setAulasHojeState(cached.aulas_hoje)
+        if (cached.tarefas_vincendas) setTarefasState(cached.tarefas_vincendas)
+        return
       }
+
+      setIsSyncing(true)
 
       const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
 
