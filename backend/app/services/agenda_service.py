@@ -122,7 +122,8 @@ def parse_horarios_disciplina(disc: Disciplina) -> list[dict]:
     if not items:
         return items
 
-    # Mesclar blocos de aula contíguos no mesmo dia para a mesma disciplina (ex: T6 + N1)
+    # Mesclar blocos de aula contíguos no mesmo dia
+    # para a mesma disciplina (ex: T6 + N1)
     by_day: dict[str, list[dict]] = {}
     for item in items:
         d_key = item["dia_semana"]
