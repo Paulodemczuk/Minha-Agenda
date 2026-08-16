@@ -211,11 +211,44 @@ export default function AgendaPage() {
       const cacheKey = `agenda_resumo_${targetRefDate}`
       const cached = getCachedData<any>(cacheKey)
 
-      // Se os dados da data já estiverem cacheados e não for um refresh forçado, renderiza instantaneamente e cancela a busca de rede
-      if (!forceRefresh && cached && cached.aulas_hoje !== undefined) {
+      // Se os dados da data já estiverem cacheados e não for um refresh forçado, renderiza instantaneamente
+      if (!forceRefresh && cached && cached.aulas_hoje !== undefined && cached.aulas_semana !== undefined) {
         if (cached.data_referencia) setDataRefState(cached.data_referencia)
         if (cached.aulas_hoje) setAulasHojeState(cached.aulas_hoje)
         if (cached.tarefas_vincendas) setTarefasState(cached.tarefas_vincendas)
+        if (Array.isArray(cached.aulas_semana)) {
+          const registeredAbsences = getStoredRegisteredAbsences()
+          const dayDateMap: Record<string, string> = {}
+          weekDates.forEach((d) => {
+            dayDateMap[d.key] = d.fullDate
+          })
+          const mappedList: SmartScheduleClass[] = cached.aulas_semana.map((item: any, idx: number) => {
+            const dayKey = item.dia_semana || "SEG"
+            const dateStr = dayDateMap[dayKey] || getTodayLocalDateString()
+            const discId = item.disciplina_id
+            const hasAbsenceRegistered = registeredAbsences.has(`${discId}-${dateStr}`)
+            return {
+              id: `agenda-cls-${idx}-${dateStr}`,
+              disciplineId: discId,
+              acronym: item.sigla || item.disciplina_nome?.slice(0, 4).toUpperCase() || "DISC",
+              name: item.disciplina_nome || "Disciplina",
+              room: item.sala || "UnB Campus",
+              color: item.cor || "#006633",
+              day: dayKey as any,
+              dateStr,
+              startSlot: typeof item.start_slot === "number" ? item.start_slot : 6,
+              span: item.span || 2,
+              remainingClasses: typeof item.aulas_restantes === "number" ? item.aulas_restantes : 3,
+              status: item.status || "normal",
+              note: item.note || undefined,
+              cancellationId: item.cancellation_id || undefined,
+              hasAbsenceRegistered,
+              temProva: Boolean(item.tem_prova),
+              provaInfo: item.prova_info || null,
+            }
+          })
+          setClassesSemana(mappedList)
+        }
         return
       }
 
@@ -259,6 +292,7 @@ export default function AgendaPage() {
         setCachedData(cacheKey, {
           ...data,
           tarefas_vincendas: mergedTarefas,
+          aulas_semana: data.aulas_semana || [],
         })
 
         const registeredAbsences = getStoredRegisteredAbsences()
@@ -278,6 +312,7 @@ export default function AgendaPage() {
               data_referencia: `${dayLabel}, ${d.date}`,
               aulas_hoje: dayClasses,
               tarefas_vincendas: mergedTarefas,
+              aulas_semana: rawItems,
             })
           })
 
