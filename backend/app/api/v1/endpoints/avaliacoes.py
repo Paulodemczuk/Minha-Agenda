@@ -96,7 +96,6 @@ async def listar_avaliacoes_disciplina(
 @router.get(
     "/disciplinas/resumo-mencao/bulk",
     response_model=list[ResumoMencaoResponse],
-    tags=["Avaliações"],
     summary="Obter resumo de Menção UnB em lote para múltiplas disciplinas",
 )
 async def obter_resumos_mencao_bulk(
@@ -145,7 +144,6 @@ async def obter_resumos_mencao_bulk(
 @router.get(
     "/disciplinas/{disciplina_id}/resumo-mencao",
     response_model=ResumoMencaoResponse,
-    tags=["Avaliações"],
     summary="Obter resumo de notas e cálculo de Menção UnB da disciplina",
 )
 async def obter_resumo_mencao(

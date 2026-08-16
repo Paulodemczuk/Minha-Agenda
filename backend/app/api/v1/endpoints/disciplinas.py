@@ -302,6 +302,27 @@ async def criar_disciplina(
 
 
 @router.get(
+    "/cancelamentos/bulk",
+    response_model=list[AulaCanceladaResponse],
+    status_code=status.HTTP_200_OK,
+)
+async def listar_aulas_canceladas_bulk(
+    semestre_id: uuid.UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Lista todas as aulas canceladas em lote filtradas por semestre."""
+    query = select(AulaCancelada)
+    if semestre_id is not None:
+        query = query.join(
+            Disciplina, AulaCancelada.disciplina_id == Disciplina.id
+        ).where(Disciplina.semestre_id == semestre_id)
+
+    query = query.order_by(AulaCancelada.data.asc())
+    res = await db.execute(query)
+    return res.scalars().all()
+
+
+@router.get(
     "/{disciplina_id}",
     response_model=DisciplinaResponse,
     status_code=status.HTTP_200_OK,

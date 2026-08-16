@@ -163,3 +163,47 @@ async def test_aulas_canceladas_e_resumo(client: AsyncClient):
         f"/api/v1/disciplinas/{disc_id}/cancelamentos/{canc_id}"
     )
     assert res_del_canc.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_cancelamentos_bulk(client: AsyncClient):
+    # Criar Semestre
+    sem_res = await client.post(
+        "/api/v1/semestres/",
+        json={
+            "nome": "2026.2-CancBulk",
+            "data_inicio": "2026-08-01",
+            "data_fim": "2026-12-15",
+        },
+    )
+    assert sem_res.status_code == 201
+    sem_id = sem_res.json()["id"]
+
+    # Criar Disciplina
+    disc_res = await client.post(
+        "/api/v1/disciplinas/",
+        json={"semestre_id": sem_id, "nome": "Física Experimental"},
+    )
+    assert disc_res.status_code == 201
+    disc_id = disc_res.json()["id"]
+
+    # Criar 2 cancelamentos
+    await client.post(
+        f"/api/v1/disciplinas/{disc_id}/cancelamentos",
+        json={"data": "2026-09-10", "motivo": "Semana Universitária"},
+    )
+    await client.post(
+        f"/api/v1/disciplinas/{disc_id}/cancelamentos",
+        json={"data": "2026-09-17", "motivo": "Congresso"},
+    )
+
+    # Buscar em lote por semestre_id
+    res_bulk = await client.get(
+        f"/api/v1/disciplinas/cancelamentos/bulk?semestre_id={sem_id}"
+    )
+    assert res_bulk.status_code == 200
+    canc_list = res_bulk.json()
+    assert len(canc_list) == 2
+    assert canc_list[0]["motivo"] == "Semana Universitária"
+    assert canc_list[1]["motivo"] == "Congresso"
+
