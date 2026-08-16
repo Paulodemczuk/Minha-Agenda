@@ -122,39 +122,17 @@ export default function HorariosPage() {
   const selectedDayClasses = classes.filter((c) => c.day === selectedDayKey)
   const selectedDayLabel = WEEK_DAYS.find((d) => d.key === selectedDayKey)?.label ?? "Segunda"
 
-  // 1. Carregar lista completa de semestres
-  useEffect(() => {
-    const fetchSemesters = async () => {
-      try {
-        const list = await fetchSemestersCached()
-        const semList: ApiSemester[] = list.map((s) => ({
-          id: s.id,
-          nome: s.name,
-          data_inicio: s.startDate,
-          data_fim: s.endDate,
-        }))
-        setAllSemesters(semList)
-      } catch (e) {
-        console.error("Erro ao carregar semestres:", e)
-      }
-    }
-    fetchSemesters()
-  }, [])
-
-  // 2. Recalcular dinamicamente qual semestre corresponde a semana exibida
+  // 1. Recalcular dinamicamente qual semestre e disciplinas correspondem a semana exibida
   const loadDataForWeek = async () => {
     try {
-      let semList = allSemesters
-      if (semList.length === 0) {
-        const list = await fetchSemestersCached()
-        semList = list.map((s) => ({
-          id: s.id,
-          nome: s.name,
-          data_inicio: s.startDate,
-          data_fim: s.endDate,
-        }))
-        setAllSemesters(semList)
-      }
+      const list = await fetchSemestersCached()
+      const semList: ApiSemester[] = list.map((s) => ({
+        id: s.id,
+        nome: s.name,
+        data_inicio: s.startDate,
+        data_fim: s.endDate,
+      }))
+      setAllSemesters(semList)
 
       const firstWeekDate = weekDates[0].fullDate
       const lastWeekDate = weekDates[6].fullDate
@@ -244,7 +222,7 @@ export default function HorariosPage() {
 
   useEffect(() => {
     loadDataForWeek()
-  }, [weekOffset, allSemesters])
+  }, [weekOffset])
 
   // 3. Registrar Falta: grava no banco e persiste trava por data no localStorage
   const handleRegisterAbsence = async (cls: ScheduleClass) => {
