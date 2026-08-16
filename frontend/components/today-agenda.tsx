@@ -145,11 +145,12 @@ export function TodayAgenda({
   // Filtrar apenas as tarefas correspondentes ao dia selecionado, amanhã ou atrasadas pendentes
   const tarefasDoDia = React.useMemo(() => {
     return tarefasVincendas.filter((t) => {
-      // Tarefas atrasadas não concluídas continuam visíveis em todos os dias até serem concluídas
-      if (t.esta_atrasada && !t.concluida) return true
-
       if (!t.data_limite) return false
       const taskDate = t.data_limite.split("T")[0]
+
+      // Tarefas pendentes cujo prazo já venceu em relação à data atualmente selecionada
+      const isPastDue = !t.concluida && (t.esta_atrasada || taskDate < targetDateIso)
+      if (isPastDue) return true
 
       // Tarefas que vencem na data selecionada ou no dia seguinte
       if (taskDate === targetDateIso || taskDate === tomorrowIso) return true
@@ -377,10 +378,11 @@ export function TodayAgenda({
                 const taskDate = tarefa.data_limite ? tarefa.data_limite.split("T")[0] : ""
                 const isDueOnTarget = taskDate === targetDateIso
                 const isDueTomorrow = taskDate === tomorrowIso
+                const isPastDue = !isDone && (tarefa.esta_atrasada || (taskDate !== "" && taskDate < targetDateIso))
 
                 const badgeStyle = isDone
                   ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                  : tarefa.esta_atrasada
+                  : isPastDue
                   ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
                   : isDueOnTarget
                   ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
@@ -414,7 +416,7 @@ export function TodayAgenda({
                       >
                         {isDone
                           ? "CONCLUÍDA"
-                          : tarefa.esta_atrasada
+                          : isPastDue
                           ? "ATRASADA"
                           : isDueOnTarget
                           ? "HOJE"
