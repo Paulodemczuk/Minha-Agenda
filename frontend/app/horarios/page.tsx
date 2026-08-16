@@ -202,41 +202,37 @@ export default function HorariosPage() {
 
         const parsedList: ScheduleClass[] = []
 
-        // Busca paralela de cancelamentos para evitar padrão N+1 serial
-        await Promise.all(
-          filteredDisc.map(async (d) => {
-            const items = parseApiDisciplineToSchedule(d, weekDates, {
-              data_inicio: currentSem!.data_inicio,
-              data_fim: currentSem!.data_fim,
-            })
-
-            try {
-              const resCanc = await fetch(`${getApiBase()}/disciplinas/${d.id}/cancelamentos`)
-              if (resCanc.ok) {
-                const cancList: ApiCancelamento[] = await resCanc.json()
-                const cancMap = new Map(cancList.map((c) => [c.data, c.id]))
-
-                items.forEach((item) => {
-                  if (item.dateStr && cancMap.has(item.dateStr)) {
-                    item.status = "cancelada"
-                    item.note = "Aula Cancelada"
-                    item.cancellationId = cancMap.get(item.dateStr)
-                  }
-                })
-              }
-            } catch (e) {
-              console.error(`Erro ao buscar cancelamentos da disciplina ${d.id}:`, e)
-            }
-
-            items.forEach((item) => {
-              if (item.dateStr && registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)) {
-                item.hasAbsenceRegistered = true
-              }
-            })
-
-            parsedList.push(...items)
-          })
+        const resCanc = await fetch(
+          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem!.id}`
+        ).catch(() => null)
+        const cancList: ApiCancelamento[] =
+          resCanc && resCanc.ok ? await resCanc.json() : []
+        const cancMap = new Map(
+          cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
         )
+
+        for (const d of filteredDisc) {
+          const items = parseApiDisciplineToSchedule(d, weekDates, {
+            data_inicio: currentSem!.data_inicio,
+            data_fim: currentSem!.data_fim,
+          })
+
+          items.forEach((item) => {
+            if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
+              item.status = "cancelada"
+              item.note = "Aula Cancelada"
+              item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
+            }
+            if (
+              item.dateStr &&
+              registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)
+            ) {
+              item.hasAbsenceRegistered = true
+            }
+          })
+
+          parsedList.push(...items)
+        }
 
         setClasses(parsedList)
         setCachedData(cacheKey, parsedList)

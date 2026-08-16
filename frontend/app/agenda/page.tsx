@@ -316,28 +316,16 @@ export default function AgendaPage() {
             })
           })
 
-          const uniqueDiscIds: string[] = Array.from(
-            new Set(rawItems.map((i: any) => i.disciplina_id).filter(Boolean))
-          )
-
-          const cancelMap = new Map<string, Map<string, string>>()
-          await Promise.all(
-            uniqueDiscIds.map(async (discId) => {
-              try {
-                const resCanc = await fetch(`${getApiBase()}/disciplinas/${discId}/cancelamentos`)
-                if (resCanc.ok) {
-                  const cancList = await resCanc.json()
-                  const dateMap = new Map<string, string>()
-                  cancList.forEach((c: any) => {
-                    if (c.data) dateMap.set(c.data, c.id)
-                  })
-                  cancelMap.set(discId, dateMap)
-                }
-              } catch (e) {
-                console.warn(`Não foi possível buscar cancelamentos da disciplina ${discId}:`, e)
-              }
-            })
-          )
+          const resCanc = await fetch(
+            `${getApiBase()}/disciplinas/cancelamentos/bulk`
+          ).catch(() => null)
+          const cancList = resCanc && resCanc.ok ? await resCanc.json() : []
+          const cancelMap = new Map<string, string>()
+          cancList.forEach((c: any) => {
+            if (c.disciplina_id && c.data) {
+              cancelMap.set(`${c.disciplina_id}-${c.data}`, c.id)
+            }
+          })
 
           const mappedList: SmartScheduleClass[] = rawItems.map(
             (item: any, idx: number) => {
@@ -349,11 +337,11 @@ export default function AgendaPage() {
               let note: string | undefined = undefined
               let cancellationId: string | undefined = undefined
 
-              const discCancels = cancelMap.get(discId)
-              if (discCancels && discCancels.has(dateStr)) {
+              const cancKey = `${discId}-${dateStr}`
+              if (cancelMap.has(cancKey)) {
                 status = "cancelada"
                 note = "Aula Cancelada"
-                cancellationId = discCancels.get(dateStr)
+                cancellationId = cancelMap.get(cancKey)
               }
 
               const hasAbsenceRegistered = registeredAbsences.has(`${discId}-${dateStr}`)
