@@ -221,7 +221,10 @@ export default function AgendaPage() {
 
       setIsSyncing(true)
 
-      const res = await fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`)
+      const [res, allTasksApi] = await Promise.all([
+        fetch(`${getApiBase()}/agenda/resumo?data_referencia=${targetRefDate}`),
+        fetchTarefasApi().catch(() => []),
+      ])
 
       if (res.ok) {
         const data = await res.json()
@@ -230,8 +233,7 @@ export default function AgendaPage() {
 
         // Carregar todas as tarefas para garantir que tarefas concluídas continuem visíveis no dia
         let mergedTarefas: AgendaTarefaItem[] = data.tarefas_vincendas || []
-        try {
-          const allTasksApi = await fetchTarefasApi()
+        if (Array.isArray(allTasksApi) && allTasksApi.length > 0) {
           const todayIsoStr = getTodayLocalDateString()
           const mappedTasks: AgendaTarefaItem[] = allTasksApi.map((t: any) => ({
             id: t.id,
@@ -251,8 +253,6 @@ export default function AgendaPage() {
             if (!taskMap.has(t.id)) taskMap.set(t.id, t)
           })
           mergedTarefas = Array.from(taskMap.values())
-        } catch {
-          // Fallback para tarefas do resumo se API falhar
         }
 
         setTarefasVincendas(mergedTarefas)
