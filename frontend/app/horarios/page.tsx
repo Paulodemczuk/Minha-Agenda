@@ -20,6 +20,7 @@ import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
 import { fetchSemestersCached } from "@/lib/semesters"
+import { toast } from "sonner"
 
 type MobileView = "day" | "week"
 
@@ -267,10 +268,14 @@ export default function HorariosPage() {
                 }
               : prev
           )
+          toast.success(`Falta registrada em ${cls.acronym || cls.name}`)
+        } else {
+          toast.error("Erro ao registrar falta.")
         }
       }
     } catch (err) {
       console.error("Erro ao registrar falta no banco:", err)
+      toast.error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -288,6 +293,7 @@ export default function HorariosPage() {
 
       if (!res.ok) {
         console.error("Falha ao registrar cancelamento de aula no servidor:", res.status)
+        toast.error("Erro ao registrar cancelamento de aula.")
         return
       }
 
@@ -340,8 +346,10 @@ export default function HorariosPage() {
             }
           : prev
       )
+      toast.success(`Aula de ${cls.acronym || cls.name} marcada como cancelada`)
     } catch (err) {
       console.error("Erro ao cancelar aula no banco:", err)
+      toast.error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -378,10 +386,14 @@ export default function HorariosPage() {
               ? { ...prev, status: "normal", note: undefined, cancellationId: undefined }
               : prev
           )
+          toast.info(`Cancelamento de aula de ${cls.acronym || cls.name} revertido`)
+        } else {
+          toast.error("Erro ao reverter cancelamento de aula.")
         }
       }
     } catch (err) {
       console.error("Erro ao desfazer cancelamento no banco:", err)
+      toast.error("Não foi possível conectar ao servidor.")
     }
   }
 

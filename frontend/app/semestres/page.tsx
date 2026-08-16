@@ -13,6 +13,7 @@ import { SemesterModal } from "@/components/semester-modal"
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
+import { toast } from "sonner"
 
 export default function SemestresPage() {
   const [semesters, setSemesters] = useState<Semester[]>([])
@@ -81,9 +82,12 @@ export default function SemestresPage() {
         "semestres_list",
         semesters.filter((s) => s.id !== semester.id),
       )
+      toast.success(`Semestre ${semester.name} excluído com sucesso!`)
     } catch (err: any) {
       console.error("Erro ao deletar semestre:", err)
-      setError(err.message || "Não foi possível excluir o semestre.")
+      const msg = err.message || "Não foi possível excluir o semestre."
+      setError(msg)
+      toast.error(msg)
     }
   }
 
@@ -112,6 +116,7 @@ export default function SemestresPage() {
         const errData = await res.json()
         const message = cleanErrorMessage(errData.detail)
         setError(message)
+        toast.error(message)
         return
       }
 
@@ -119,8 +124,11 @@ export default function SemestresPage() {
       clearCache("schedule")
       await fetchSemesters()
       closeModal()
+      toast.success(isEdit ? "Semestre atualizado com sucesso!" : "Semestre criado com sucesso!")
     } catch (err) {
-      setError("Não foi possível se conectar ao servidor da API.")
+      const msg = "Não foi possível se conectar ao servidor da API."
+      setError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }

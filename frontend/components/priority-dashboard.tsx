@@ -43,6 +43,7 @@ import {
   type TaskResponse,
 } from "@/lib/tasks-api"
 import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { toast } from "sonner"
 
 type ContextFilter = "TODOS" | TaskContext
 type StatusFilter = "TODAS" | "PENDENTE" | "CONCLUIDA"
@@ -248,9 +249,15 @@ export function PriorityDashboard() {
 
     try {
       await atualizarTarefaApi(id, { status: novoStatus })
+      if (novoStatus === "CONCLUIDA") {
+        toast.success("Tarefa concluída!")
+      } else {
+        toast.info("Tarefa reaberta")
+      }
       await carregarDados({ silent: true })
     } catch (err) {
       console.error("Erro ao alterar status da tarefa:", err)
+      toast.error("Erro ao atualizar status da tarefa.")
       await carregarDados()
     }
   }
@@ -263,9 +270,11 @@ export function PriorityDashboard() {
 
     try {
       await deletarTarefaApi(id)
+      toast.success("Tarefa excluída!")
       await carregarDados({ silent: true })
     } catch (err) {
       console.error("Erro ao excluir tarefa:", err)
+      toast.error("Erro ao excluir tarefa.")
       await carregarDados()
     }
   }
@@ -286,26 +295,34 @@ export function PriorityDashboard() {
   }
 
   async function saveTask(draft: TaskDraft) {
-    if (draft.id) {
-      await atualizarTarefaApi(draft.id, {
-        titulo: draft.title,
-        descricao: draft.description || undefined,
-        contexto: draft.context,
-        esforco: draft.effort,
-        data_limite: draft.deadline || null,
-        disciplina_id: draft.context === "ACADEMICO" ? draft.discipline_id || null : null,
-      })
-    } else {
-      await criarTarefaApi({
-        titulo: draft.title,
-        descricao: draft.description || undefined,
-        contexto: draft.context,
-        esforco: draft.effort,
-        data_limite: draft.deadline || undefined,
-        disciplina_id: draft.context === "ACADEMICO" ? draft.discipline_id || undefined : undefined,
-      })
+    try {
+      if (draft.id) {
+        await atualizarTarefaApi(draft.id, {
+          titulo: draft.title,
+          descricao: draft.description || undefined,
+          contexto: draft.context,
+          esforco: draft.effort,
+          data_limite: draft.deadline || null,
+          disciplina_id: draft.context === "ACADEMICO" ? draft.discipline_id || null : null,
+        })
+        toast.success("Tarefa atualizada com sucesso!")
+      } else {
+        await criarTarefaApi({
+          titulo: draft.title,
+          descricao: draft.description || undefined,
+          contexto: draft.context,
+          esforco: draft.effort,
+          data_limite: draft.deadline || undefined,
+          disciplina_id: draft.context === "ACADEMICO" ? draft.discipline_id || undefined : undefined,
+        })
+        toast.success("Tarefa criada com sucesso!")
+      }
+      await carregarDados({ silent: true })
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro ao salvar tarefa."
+      toast.error(msg)
+      throw err
     }
-    await carregarDados({ silent: true })
   }
 
   const editingDraft: TaskDraft | null = editing

@@ -29,6 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { toast } from "sonner"
 
 interface DisciplineEvaluationsModalProps {
   open: boolean
@@ -179,6 +180,7 @@ export function DisciplineEvaluationsModal({
           peso: pesoVal,
           nota_obtida: notaVal,
         })
+        toast.success("Avaliação atualizada com sucesso!")
       } else {
         await createAvaliacao(discipline.id, {
           nome: formNome.trim(),
@@ -186,12 +188,15 @@ export function DisciplineEvaluationsModal({
           peso: pesoVal,
           nota_obtida: notaVal,
         })
+        toast.success("Nova avaliação cadastrada com sucesso!")
       }
       setShowFormModal(false)
       await loadData()
       if (onEvaluationsChange) onEvaluationsChange()
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao salvar avaliação")
+      const msg = err.message || "Erro ao salvar avaliação"
+      setErrorMsg(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -205,11 +210,14 @@ export function DisciplineEvaluationsModal({
       await updateAvaliacao(editingEvalId, {
         nota_obtida: null,
       })
+      toast.info("Nota removida com sucesso!")
       setShowFormModal(false)
       await loadData()
       if (onEvaluationsChange) onEvaluationsChange()
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao remover nota")
+      const msg = err.message || "Erro ao remover nota"
+      setErrorMsg(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -225,10 +233,13 @@ export function DisciplineEvaluationsModal({
     try {
       await deleteAvaliacao(id)
       setConfirmDeleteId(null)
+      toast.success("Avaliação excluída com sucesso!")
       await loadData()
       if (onEvaluationsChange) onEvaluationsChange()
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao excluir avaliação")
+      const msg = err.message || "Erro ao excluir avaliação"
+      setErrorMsg(msg)
+      toast.error(msg)
     }
   }
 
