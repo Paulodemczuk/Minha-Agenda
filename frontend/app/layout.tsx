@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { AppNavigation } from '@/components/app-navigation'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="pt-BR" className="dark bg-background">
       <body className="antialiased">
         <AppNavigation>{children}</AppNavigation>
+        <Toaster />
         {process.env.NODE_ENV === 'production' && <Analytics />}
         <Script
           id="sw-register"
