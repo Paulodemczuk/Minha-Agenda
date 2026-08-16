@@ -142,17 +142,21 @@ export function TodayAgenda({
     return `${y}-${m}-${day}`
   }, [targetDateIso])
 
-  // Filtrar apenas as tarefas correspondentes ao dia selecionado, amanhã ou atrasadas (se for hoje)
+  // Filtrar apenas as tarefas correspondentes ao dia selecionado, amanhã ou atrasadas pendentes
   const tarefasDoDia = React.useMemo(() => {
     return tarefasVincendas.filter((t) => {
+      // Tarefas atrasadas não concluídas continuam visíveis em todos os dias até serem concluídas
+      if (t.esta_atrasada && !t.concluida) return true
+
       if (!t.data_limite) return false
       const taskDate = t.data_limite.split("T")[0]
-      if (taskDate === targetDateIso) return true
-      if (taskDate === tomorrowIso) return true
-      if (isSelectedToday && t.esta_atrasada && !t.concluida) return true
+
+      // Tarefas que vencem na data selecionada ou no dia seguinte
+      if (taskDate === targetDateIso || taskDate === tomorrowIso) return true
+
       return false
     })
-  }, [tarefasVincendas, targetDateIso, tomorrowIso, isSelectedToday])
+  }, [tarefasVincendas, targetDateIso, tomorrowIso])
 
   // Filtrar apenas tarefas pendentes do dia para o contador
   const tarefasPendentes = React.useMemo(() => {

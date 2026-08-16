@@ -710,7 +710,7 @@ export default function AgendaPage() {
         {activeTab === "hoje" ? (
           <TodayAgenda
             aulasHoje={aulasHoje}
-            tarefasVincendas={filteredTarefasHoje}
+            tarefasVincendas={tarefasVincendas}
             dataReferenciaFormatted={dataRefStr}
             selectedDateIso={selectedDate}
             isToday={selectedDate === getTodayLocalDateString()}
