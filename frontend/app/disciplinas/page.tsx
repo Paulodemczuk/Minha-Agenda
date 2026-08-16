@@ -43,7 +43,7 @@ export default function DisciplinasPage() {
       const cachedSem = getCachedData<Semester[]>("semestres_list")
       if (cachedSem) setSemesters(cachedSem)
 
-      const res = await fetch(`${API_BASE}/semestres`)
+      const res = await fetch(`${API_BASE}/semestres/`)
       if (!res.ok) return cachedSem || []
       const data = await res.json()
       const mapped: Semester[] = data.map((s: any) => ({

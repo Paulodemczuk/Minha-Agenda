@@ -33,7 +33,7 @@ export default function SemestresPage() {
         setLoading(true)
       }
 
-      const res = await fetch(`${getApiBase()}/semestres`)
+      const res = await fetch(`${getApiBase()}/semestres/`)
       if (!res.ok) throw new Error("Erro ao carregar semestres.")
       const data = await res.json()
 
