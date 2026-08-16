@@ -54,6 +54,22 @@ export async function fetchResumoMencao(
   return res.json()
 }
 
+export async function fetchResumosMencaoBulk(
+  semestreId?: string,
+): Promise<ResumoMencaoResponse[]> {
+  const apiBase = getApiBase()
+  const url = semestreId
+    ? `${apiBase}/disciplinas/resumo-mencao/bulk?semestre_id=${semestreId}`
+    : `${apiBase}/disciplinas/resumo-mencao/bulk`
+  const res = await fetch(url, {
+    cache: "no-store",
+  })
+  if (!res.ok) {
+    throw new Error("Falha ao buscar resumos de menção em lote")
+  }
+  return res.json()
+}
+
 export async function fetchAvaliacoesDisciplina(
   disciplinaId: string,
 ): Promise<EvaluationResponse[]> {

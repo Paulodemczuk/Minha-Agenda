@@ -46,6 +46,12 @@ def _montar_resposta_tarefa(tarefa: Tarefa) -> TarefaResponse:
     return res
 
 
+@router.post(
+    "",
+    response_model=TarefaResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
 @router.post("/", response_model=TarefaResponse, status_code=status.HTTP_201_CREATED)
 async def criar_tarefa(
     tarefa_in: TarefaCreate,
@@ -73,6 +79,12 @@ async def criar_tarefa(
     return _montar_resposta_tarefa(db_tarefa)
 
 
+@router.get(
+    "",
+    response_model=list[TarefaResponse],
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
 @router.get("/", response_model=list[TarefaResponse], status_code=status.HTTP_200_OK)
 async def listar_tarefas(
     contexto: ContextoEnum | None = None,

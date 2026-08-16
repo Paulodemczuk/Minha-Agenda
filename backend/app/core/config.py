@@ -33,6 +33,11 @@ class Settings(BaseSettings):
                 url = url.replace("postgres://", "postgresql+asyncpg://", 1)
             elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
                 url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+            # asyncpg exige ssl=require e nao suporta channel_binding
+            url = url.replace("sslmode=require", "ssl=require")
+            url = url.replace("&channel_binding=require", "")
+            url = url.replace("?channel_binding=require", "")
             return url
 
         return (

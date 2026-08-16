@@ -49,6 +49,12 @@ async def validar_sobreposicao_e_nome(
         )
 
 
+@router.post(
+    "",
+    response_model=SemestreResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
 @router.post("/", response_model=SemestreResponse, status_code=status.HTTP_201_CREATED)
 async def criar_semestre(
     semestre_in: SemestreCreate,
@@ -73,6 +79,12 @@ async def criar_semestre(
     return db_semestre
 
 
+@router.get(
+    "",
+    response_model=list[SemestreResponse],
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
 @router.get("/", response_model=list[SemestreResponse], status_code=status.HTTP_200_OK)
 async def listar_semestres(
     db: AsyncSession = Depends(get_db),

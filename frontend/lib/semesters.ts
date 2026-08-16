@@ -45,6 +45,9 @@ export function cleanErrorMessage(detail: any): string {
   return message
 }
 
+import { getApiBase } from "./api-config"
+import { getCachedData, setCachedData } from "./api-cache"
+
 export const STATUS_META: Record<
   SemesterStatus,
   { label: string; dot: string; className: string }
@@ -65,3 +68,42 @@ export const STATUS_META: Record<
     className: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
   },
 }
+
+let inFlightSemestersPromise: Promise<Semester[]> | null = null
+
+export async function fetchSemestersCached(forceRefresh = false): Promise<Semester[]> {
+  if (!forceRefresh) {
+    const cached = getCachedData<Semester[]>("semestres_list")
+    if (cached && cached.length > 0) return cached
+  }
+
+  if (inFlightSemestersPromise) return inFlightSemestersPromise
+
+  inFlightSemestersPromise = (async () => {
+    try {
+      const res = await fetch(`${getApiBase()}/semestres/`)
+      if (!res.ok) {
+        const cached = getCachedData<Semester[]>("semestres_list")
+        return cached || []
+      }
+      const data = await res.json()
+      const mapped: Semester[] = data.map((s: any) => ({
+        id: s.id,
+        name: s.nome,
+        startDate: s.data_inicio,
+        endDate: s.data_fim,
+      }))
+      setCachedData("semestres_list", mapped)
+      return mapped
+    } catch (err) {
+      console.error("Erro ao carregar semestres:", err)
+      const cached = getCachedData<Semester[]>("semestres_list")
+      return cached || []
+    } finally {
+      inFlightSemestersPromise = null
+    }
+  })()
+
+  return inFlightSemestersPromise
+}
+

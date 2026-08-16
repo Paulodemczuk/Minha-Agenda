@@ -261,7 +261,15 @@ async def encontrar_disciplina(
 
 
 @router.post(
-    "/", response_model=DisciplinaResponse, status_code=status.HTTP_201_CREATED
+    "",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
+    "/",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 async def criar_disciplina(
     disciplina_in: DisciplinaCreate,
@@ -302,6 +310,27 @@ async def criar_disciplina(
 
 
 @router.get(
+    "/cancelamentos/bulk",
+    response_model=list[AulaCanceladaResponse],
+    status_code=status.HTTP_200_OK,
+)
+async def listar_aulas_canceladas_bulk(
+    semestre_id: uuid.UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Lista todas as aulas canceladas em lote filtradas por semestre."""
+    query = select(AulaCancelada)
+    if semestre_id is not None:
+        query = query.join(
+            Disciplina, AulaCancelada.disciplina_id == Disciplina.id
+        ).where(Disciplina.semestre_id == semestre_id)
+
+    query = query.order_by(AulaCancelada.data.asc())
+    res = await db.execute(query)
+    return res.scalars().all()
+
+
+@router.get(
     "/{disciplina_id}",
     response_model=DisciplinaResponse,
     status_code=status.HTTP_200_OK,
@@ -314,6 +343,12 @@ async def obter_disciplina(
     return await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
 
 
+@router.get(
+    "",
+    response_model=list[DisciplinaResponse],
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
 @router.get(
     "/", response_model=list[DisciplinaResponse], status_code=status.HTTP_200_OK
 )

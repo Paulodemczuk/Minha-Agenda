@@ -19,6 +19,7 @@ import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChe
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
+import { fetchSemestersCached } from "@/lib/semesters"
 
 type MobileView = "day" | "week"
 
@@ -121,45 +122,17 @@ export default function HorariosPage() {
   const selectedDayClasses = classes.filter((c) => c.day === selectedDayKey)
   const selectedDayLabel = WEEK_DAYS.find((d) => d.key === selectedDayKey)?.label ?? "Segunda"
 
-  // 1. Carregar lista completa de semestres
-  useEffect(() => {
-    const fetchSemesters = async () => {
-      try {
-        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
-        if (cached) setAllSemesters(cached)
-
-        const resSem = await fetch(`${API_BASE}/semestres/`)
-        if (resSem.ok) {
-          const semList: ApiSemester[] = await resSem.json()
-          setAllSemesters(semList)
-          setCachedData("semestres_raw_list", semList)
-        }
-      } catch (e) {
-        console.error("Erro ao carregar semestres:", e)
-      }
-    }
-    fetchSemesters()
-  }, [])
-
-  // 2. Recalcular dinamicamente qual semestre corresponde a semana exibida
+  // 1. Recalcular dinamicamente qual semestre e disciplinas correspondem a semana exibida
   const loadDataForWeek = async () => {
     try {
-      let semList = allSemesters
-      if (semList.length === 0) {
-        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
-        if (cached) {
-          semList = cached
-          setAllSemesters(cached)
-        } else {
-          setLoading(true)
-          const resSem = await fetch(`${API_BASE}/semestres/`)
-          if (resSem.ok) {
-            semList = await resSem.json()
-            setAllSemesters(semList)
-            setCachedData("semestres_raw_list", semList)
-          }
-        }
-      }
+      const list = await fetchSemestersCached()
+      const semList: ApiSemester[] = list.map((s) => ({
+        id: s.id,
+        nome: s.name,
+        data_inicio: s.startDate,
+        data_fim: s.endDate,
+      }))
+      setAllSemesters(semList)
 
       const firstWeekDate = weekDates[0].fullDate
       const lastWeekDate = weekDates[6].fullDate
@@ -202,41 +175,37 @@ export default function HorariosPage() {
 
         const parsedList: ScheduleClass[] = []
 
-        // Busca paralela de cancelamentos para evitar padrão N+1 serial
-        await Promise.all(
-          filteredDisc.map(async (d) => {
-            const items = parseApiDisciplineToSchedule(d, weekDates, {
-              data_inicio: currentSem!.data_inicio,
-              data_fim: currentSem!.data_fim,
-            })
-
-            try {
-              const resCanc = await fetch(`${getApiBase()}/disciplinas/${d.id}/cancelamentos`)
-              if (resCanc.ok) {
-                const cancList: ApiCancelamento[] = await resCanc.json()
-                const cancMap = new Map(cancList.map((c) => [c.data, c.id]))
-
-                items.forEach((item) => {
-                  if (item.dateStr && cancMap.has(item.dateStr)) {
-                    item.status = "cancelada"
-                    item.note = "Aula Cancelada"
-                    item.cancellationId = cancMap.get(item.dateStr)
-                  }
-                })
-              }
-            } catch (e) {
-              console.error(`Erro ao buscar cancelamentos da disciplina ${d.id}:`, e)
-            }
-
-            items.forEach((item) => {
-              if (item.dateStr && registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)) {
-                item.hasAbsenceRegistered = true
-              }
-            })
-
-            parsedList.push(...items)
-          })
+        const resCanc = await fetch(
+          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem!.id}`
+        ).catch(() => null)
+        const cancList: ApiCancelamento[] =
+          resCanc && resCanc.ok ? await resCanc.json() : []
+        const cancMap = new Map(
+          cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
         )
+
+        for (const d of filteredDisc) {
+          const items = parseApiDisciplineToSchedule(d, weekDates, {
+            data_inicio: currentSem!.data_inicio,
+            data_fim: currentSem!.data_fim,
+          })
+
+          items.forEach((item) => {
+            if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
+              item.status = "cancelada"
+              item.note = "Aula Cancelada"
+              item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
+            }
+            if (
+              item.dateStr &&
+              registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)
+            ) {
+              item.hasAbsenceRegistered = true
+            }
+          })
+
+          parsedList.push(...items)
+        }
 
         setClasses(parsedList)
         setCachedData(cacheKey, parsedList)
@@ -253,7 +222,7 @@ export default function HorariosPage() {
 
   useEffect(() => {
     loadDataForWeek()
-  }, [weekOffset, allSemesters])
+  }, [weekOffset])
 
   // 3. Registrar Falta: grava no banco e persiste trava por data no localStorage
   const handleRegisterAbsence = async (cls: ScheduleClass) => {

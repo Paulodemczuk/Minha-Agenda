@@ -227,6 +227,10 @@ export default function DisciplineEvaluationsPage({
       const data = await fetchResumoMencao(disciplinaId)
       setResumoState(data)
       setCachedData(`resumo_mencao_${disciplinaId}`, data)
+      if (silent) {
+        clearCache("avaliacoes_items")
+        clearCache("agenda_resumo")
+      }
     } catch (err: any) {
       setErrorMsg(err.message || "Erro ao carregar resumo de avaliações")
     } finally {
@@ -427,7 +431,10 @@ export default function DisciplineEvaluationsPage({
           <span>Avaliações</span>
         </Link>
         <ChevronRight className="size-3" />
-        <span className="text-foreground font-bold truncate max-w-[150px] sm:max-w-none">
+        <span
+          className="text-foreground font-bold truncate max-w-[150px] sm:max-w-none"
+          suppressHydrationWarning
+        >
           {discipline?.nome || "Carregando..."}
         </span>
       </nav>
@@ -441,7 +448,10 @@ export default function DisciplineEvaluationsPage({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <Link href="/avaliacoes" className="group flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                <h1
+                  className="text-xl sm:text-2xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors"
+                  suppressHydrationWarning
+                >
                   {discipline?.nome || "Carregando..."}
                 </h1>
               </Link>

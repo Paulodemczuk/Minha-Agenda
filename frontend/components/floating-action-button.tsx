@@ -20,7 +20,7 @@ export function FloatingActionButton({ onTaskCreated }: { onTaskCreated?: () => 
         disciplina_id: draft.discipline_id || null,
       }
 
-      const res = await fetch(`${getApiBase()}/tarefas`, {
+      const res = await fetch(`${getApiBase()}/tarefas/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

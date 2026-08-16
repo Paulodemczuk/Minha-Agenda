@@ -12,10 +12,11 @@ import {
   User,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getSemesterStatus, type Semester } from "@/lib/semesters"
+import { fetchSemestersCached, getSemesterStatus, type Semester } from "@/lib/semesters"
 import type { Discipline } from "@/lib/disciplines"
 import {
   fetchResumoMencao,
+  fetchResumosMencaoBulk,
   type ResumoMencaoResponse,
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
@@ -192,6 +193,7 @@ export default function AvaliacoesPage() {
   const [semestersState, setSemestersState] = useState<Semester[] | null>(null)
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
   const [itemsState, setItemsState] = useState<DisciplineItemWithResumo[] | null>(null)
+  const [isLoading, setIsLoading] = useState<boolean>(true)
 
   const cachedSemStore = useCacheStore<Semester[]>("semestres_list", initialCachedSem)
   const semesters = semestersState !== null ? semestersState : (cachedSemStore || [])
@@ -201,29 +203,12 @@ export default function AvaliacoesPage() {
   const cachedItemsStore = useCacheStore<DisciplineItemWithResumo[]>(cacheKey, [])
   const items = itemsState !== null ? itemsState : (cachedItemsStore || [])
 
-  const loading = items.length === 0
+  const loading = isLoading && itemsState === null && items.length === 0
 
   async function loadSemesters() {
-    try {
-      const cached = getCachedData<Semester[]>("semestres_list")
-      if (cached && cached.length > 0) setSemestersState(cached)
-
-      const res = await fetch(`${API_BASE}/semestres`)
-      if (!res.ok) return cached || []
-      const data = await res.json()
-      const mapped: Semester[] = data.map((s: any) => ({
-        id: s.id,
-        name: s.nome,
-        startDate: s.data_inicio,
-        endDate: s.data_fim,
-      }))
-      setSemestersState(mapped)
-      setCachedData("semestres_list", mapped)
-      return mapped
-    } catch (err) {
-      console.error("Erro ao carregar semestres:", err)
-      return []
-    }
+    const list = await fetchSemestersCached()
+    setSemestersState(list)
+    return list
   }
 
   async function loadDisciplinesAndResumos(semId?: string, currentSemesters?: Semester[]) {
@@ -238,13 +223,18 @@ export default function AvaliacoesPage() {
       const url = semId
         ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
         : `${API_BASE}/disciplinas/`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error("Erro ao carregar disciplinas")
-      const data = await res.json()
+
+      const [resDisc, bulkResumos] = await Promise.all([
+        fetch(url).then((r) => (r.ok ? r.json() : [])),
+        fetchResumosMencaoBulk(semId).catch(() => []),
+      ])
 
       const sMap = new Map((currentSemesters || semesters).map((s) => [s.id, s.name]))
+      const resumosMap = new Map(
+        bulkResumos.map((r: ResumoMencaoResponse) => [r.disciplina_id, r])
+      )
 
-      const mappedDisciplines: Discipline[] = data.map((d: any) => ({
+      const mappedDisciplines: Discipline[] = resDisc.map((d: any) => ({
         id: d.id,
         semestreId: d.semestre_id,
         semestreName: sMap.get(d.semestre_id) || "",
@@ -260,24 +250,25 @@ export default function AvaliacoesPage() {
         absences: d.faltas_atuais_horas || 0,
       }))
 
-      const resumosPromises = mappedDisciplines.map((d) =>
-        fetchResumoMencao(d.id).catch(() => null),
-      )
-      const resumos = await Promise.all(resumosPromises)
-
-      const combined: DisciplineItemWithResumo[] = mappedDisciplines.map(
-        (d, idx) => ({
-          discipline: d,
-          resumo: resumos[idx],
-        }),
-      )
+      const combined: DisciplineItemWithResumo[] = mappedDisciplines.map((d) => ({
+        discipline: d,
+        resumo: resumosMap.get(d.id) || null,
+      }))
 
       setItemsState(combined)
       setCachedData(key, combined)
+      setIsLoading(false)
     } catch (err) {
       console.error("Erro ao carregar disciplinas e resumos:", err)
+      setIsLoading(false)
     }
   }
+
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     async function init() {
@@ -313,8 +304,10 @@ export default function AvaliacoesPage() {
                 Semestres
               </Link>
               <ChevronRight className="size-3" />
-              <span className="truncate font-medium text-foreground">
-                {selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")}
+              <span className="truncate font-medium text-foreground" suppressHydrationWarning>
+                {mounted
+                  ? selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")
+                  : "Semestre Atual"}
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -322,14 +315,14 @@ export default function AvaliacoesPage() {
                 Notas & Avaliações
               </h1>
               <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                {items.length}
+                {mounted ? items.length : 0}
               </span>
             </div>
           </div>
         </div>
 
         {/* Filtro de Semestres */}
-        {semesters.length > 0 && (
+        {mounted && semesters.length > 0 && (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
               value={selectedSemesterId}

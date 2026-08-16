@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { BookOpen, Calendar, ChevronRight, Plus, Search } from "lucide-react"
-import { cleanErrorMessage, type Semester } from "@/lib/semesters"
+import { cleanErrorMessage, fetchSemestersCached, type Semester } from "@/lib/semesters"
 import {
   type Discipline,
   type DisciplineFormValues,
@@ -23,42 +23,37 @@ function getActiveSemesterId(sems: Semester[]): string {
 }
 
 export default function DisciplinasPage() {
-  const initialCachedSemesters = getCachedData<Semester[]>("semestres_list") || []
-  const initialSemId = getActiveSemesterId(initialCachedSemesters)
-  const initialCachedDisciplines = getCachedData<Discipline[]>(`disciplines_${initialSemId || "all"}`) || []
-
-  const [semesters, setSemesters] = useState<Semester[]>(initialCachedSemesters)
-  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
-  const [disciplines, setDisciplines] = useState<Discipline[]>(initialCachedDisciplines)
-  const [loading, setLoading] = useState(initialCachedDisciplines.length === 0)
+  const [semesters, setSemesters] = useState<Semester[]>([])
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>("")
+  const [disciplines, setDisciplines] = useState<Discipline[]>([])
+  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Discipline | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+    const cachedSem = getCachedData<Semester[]>("semestres_list") || []
+    if (cachedSem.length > 0) {
+      setSemesters(cachedSem)
+      const activeSemId = getActiveSemesterId(cachedSem)
+      setSelectedSemesterId(activeSemId)
+      const cachedDisc = getCachedData<Discipline[]>(`disciplines_${activeSemId || "all"}`) || []
+      if (cachedDisc.length > 0) {
+        setDisciplines(cachedDisc)
+        setLoading(false)
+      }
+    }
+  }, [])
 
   // 1. Carregar lista de semestres
   const fetchSemesters = async () => {
-    try {
-      const cachedSem = getCachedData<Semester[]>("semestres_list")
-      if (cachedSem) setSemesters(cachedSem)
-
-      const res = await fetch(`${API_BASE}/semestres`)
-      if (!res.ok) return cachedSem || []
-      const data = await res.json()
-      const mapped: Semester[] = data.map((s: any) => ({
-        id: s.id,
-        name: s.nome,
-        startDate: s.data_inicio,
-        endDate: s.data_fim,
-      }))
-      setSemesters(mapped)
-      setCachedData("semestres_list", mapped)
-      return mapped
-    } catch (err) {
-      console.error("Erro ao carregar semestres:", err)
-      return []
-    }
+    const list = await fetchSemestersCached()
+    setSemesters(list)
+    return list
   }
 
   // 2. Carregar disciplinas (do semestre selecionado ou de todos os semestres se selectedSemesterId === "")
@@ -286,16 +281,19 @@ export default function DisciplinasPage() {
                   Semestres
                 </Link>
                 <ChevronRight className="size-3" />
-                <span className="truncate font-medium text-foreground">
-                  {selectedSemester?.name || "Todos os Semestres"}
+                <span className="truncate font-medium text-foreground" suppressHydrationWarning>
+                  {mounted ? (selectedSemester?.name || "Todos os Semestres") : "Todos os Semestres"}
                 </span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Disciplinas
                 </h1>
-                <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                  {disciplines.length}
+                <span
+                  className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
+                  suppressHydrationWarning
+                >
+                  {mounted ? disciplines.length : 0}
                 </span>
 
                 {/* Resumo de Faltas Acumuladas */}
@@ -306,7 +304,10 @@ export default function DisciplinasPage() {
                   }, 0)
 
                   return (
-                    <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                    <span
+                      className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300"
+                      suppressHydrationWarning
+                    >
                       {totalAbsentClasses === 0
                         ? "Nenhuma falta"
                         : `${totalAbsentClasses} ${totalAbsentClasses === 1 ? "falta" : "faltas"}`}
@@ -320,9 +321,10 @@ export default function DisciplinasPage() {
           {/* Controles de Filtro e Busca Responsivos */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
-              value={selectedSemesterId}
+              value={mounted ? selectedSemesterId : ""}
               onChange={(e) => setSelectedSemesterId(e.target.value)}
               className="w-full rounded-lg border border-border bg-card/60 px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-zinc-500 sm:w-auto"
+              suppressHydrationWarning
             >
               <option value="">Todos os Semestres</option>
               {semesters.map((s) => (
