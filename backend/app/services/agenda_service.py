@@ -119,7 +119,30 @@ def parse_horarios_disciplina(disc: Disciplina) -> list[dict]:
                     "span": span,
                 })
 
-    return items
+    if not items:
+        return items
+
+    # Mesclar blocos de aula contíguos no mesmo dia para a mesma disciplina (ex: T6 + N1)
+    by_day: dict[str, list[dict]] = {}
+    for item in items:
+        d_key = item["dia_semana"]
+        if d_key not in by_day:
+            by_day[d_key] = []
+        by_day[d_key].append(item)
+
+    merged_items: list[dict] = []
+    for d_key, day_items in by_day.items():
+        day_items.sort(key=lambda x: x["start_slot"])
+        current = dict(day_items[0])
+        for next_item in day_items[1:]:
+            if current["start_slot"] + current["span"] == next_item["start_slot"]:
+                current["span"] += next_item["span"]
+            else:
+                merged_items.append(current)
+                current = dict(next_item)
+        merged_items.append(current)
+
+    return merged_items
 
 
 async def get_agenda_resumo(
