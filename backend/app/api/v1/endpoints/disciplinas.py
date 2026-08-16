@@ -261,7 +261,15 @@ async def encontrar_disciplina(
 
 
 @router.post(
-    "/", response_model=DisciplinaResponse, status_code=status.HTTP_201_CREATED
+    "",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
+@router.post(
+    "/",
+    response_model=DisciplinaResponse,
+    status_code=status.HTTP_201_CREATED,
 )
 async def criar_disciplina(
     disciplina_in: DisciplinaCreate,
@@ -335,6 +343,12 @@ async def obter_disciplina(
     return await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
 
 
+@router.get(
+    "",
+    response_model=list[DisciplinaResponse],
+    status_code=status.HTTP_200_OK,
+    include_in_schema=False,
+)
 @router.get(
     "/", response_model=list[DisciplinaResponse], status_code=status.HTTP_200_OK
 )
