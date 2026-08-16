@@ -281,6 +281,12 @@ export default function AvaliacoesPage() {
     }
   }
 
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   useEffect(() => {
     async function init() {
       const semList = await loadSemesters()
@@ -315,8 +321,10 @@ export default function AvaliacoesPage() {
                 Semestres
               </Link>
               <ChevronRight className="size-3" />
-              <span className="truncate font-medium text-foreground">
-                {selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")}
+              <span className="truncate font-medium text-foreground" suppressHydrationWarning>
+                {mounted
+                  ? selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")
+                  : "Semestre Atual"}
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -324,14 +332,14 @@ export default function AvaliacoesPage() {
                 Notas & Avaliações
               </h1>
               <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                {items.length}
+                {mounted ? items.length : 0}
               </span>
             </div>
           </div>
         </div>
 
         {/* Filtro de Semestres */}
-        {semesters.length > 0 && (
+        {mounted && semesters.length > 0 && (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
               value={selectedSemesterId}
