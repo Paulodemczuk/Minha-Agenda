@@ -16,6 +16,7 @@ import { getSemesterStatus, type Semester } from "@/lib/semesters"
 import type { Discipline } from "@/lib/disciplines"
 import {
   fetchResumoMencao,
+  fetchResumosMencaoBulk,
   type ResumoMencaoResponse,
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
@@ -192,6 +193,7 @@ export default function AvaliacoesPage() {
   const [semestersState, setSemestersState] = useState<Semester[] | null>(null)
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
   const [itemsState, setItemsState] = useState<DisciplineItemWithResumo[] | null>(null)
+  const [isLoading, setIsLoading] = useState<boolean>(true)
 
   const cachedSemStore = useCacheStore<Semester[]>("semestres_list", initialCachedSem)
   const semesters = semestersState !== null ? semestersState : (cachedSemStore || [])
@@ -201,14 +203,14 @@ export default function AvaliacoesPage() {
   const cachedItemsStore = useCacheStore<DisciplineItemWithResumo[]>(cacheKey, [])
   const items = itemsState !== null ? itemsState : (cachedItemsStore || [])
 
-  const loading = items.length === 0
+  const loading = isLoading && itemsState === null && items.length === 0
 
   async function loadSemesters() {
     try {
       const cached = getCachedData<Semester[]>("semestres_list")
       if (cached && cached.length > 0) setSemestersState(cached)
 
-      const res = await fetch(`${API_BASE}/semestres`)
+      const res = await fetch(`${API_BASE}/semestres/`)
       if (!res.ok) return cached || []
       const data = await res.json()
       const mapped: Semester[] = data.map((s: any) => ({
@@ -238,13 +240,18 @@ export default function AvaliacoesPage() {
       const url = semId
         ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
         : `${API_BASE}/disciplinas/`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error("Erro ao carregar disciplinas")
-      const data = await res.json()
+
+      const [resDisc, bulkResumos] = await Promise.all([
+        fetch(url).then((r) => (r.ok ? r.json() : [])),
+        fetchResumosMencaoBulk(semId).catch(() => []),
+      ])
 
       const sMap = new Map((currentSemesters || semesters).map((s) => [s.id, s.name]))
+      const resumosMap = new Map(
+        bulkResumos.map((r: ResumoMencaoResponse) => [r.disciplina_id, r])
+      )
 
-      const mappedDisciplines: Discipline[] = data.map((d: any) => ({
+      const mappedDisciplines: Discipline[] = resDisc.map((d: any) => ({
         id: d.id,
         semestreId: d.semestre_id,
         semestreName: sMap.get(d.semestre_id) || "",
@@ -260,22 +267,17 @@ export default function AvaliacoesPage() {
         absences: d.faltas_atuais_horas || 0,
       }))
 
-      const resumosPromises = mappedDisciplines.map((d) =>
-        fetchResumoMencao(d.id).catch(() => null),
-      )
-      const resumos = await Promise.all(resumosPromises)
-
-      const combined: DisciplineItemWithResumo[] = mappedDisciplines.map(
-        (d, idx) => ({
-          discipline: d,
-          resumo: resumos[idx],
-        }),
-      )
+      const combined: DisciplineItemWithResumo[] = mappedDisciplines.map((d) => ({
+        discipline: d,
+        resumo: resumosMap.get(d.id) || null,
+      }))
 
       setItemsState(combined)
       setCachedData(key, combined)
+      setIsLoading(false)
     } catch (err) {
       console.error("Erro ao carregar disciplinas e resumos:", err)
+      setIsLoading(false)
     }
   }
 
