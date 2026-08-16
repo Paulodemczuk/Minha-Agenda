@@ -94,6 +94,54 @@ async def listar_avaliacoes_disciplina(
 
 
 @router.get(
+    "/disciplinas/resumo-mencao/bulk",
+    response_model=list[ResumoMencaoResponse],
+    summary="Obter resumo de Menção UnB em lote para múltiplas disciplinas",
+)
+async def obter_resumos_mencao_bulk(
+    semestre_id: uuid.UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Calcula a média ponderada e a Menção oficial UnB de todas as disciplinas
+
+    (ou filtradas por semestre) em lote com agrupamento otimizado no banco.
+    """
+    query_disciplinas = select(Disciplina)
+    if semestre_id is not None:
+        query_disciplinas = query_disciplinas.where(
+            Disciplina.semestre_id == semestre_id
+        )
+
+    res_disciplinas = await db.execute(query_disciplinas)
+    disciplinas = res_disciplinas.scalars().all()
+    if not disciplinas:
+        return []
+
+    disciplina_ids = [d.id for d in disciplinas]
+
+    avaliacoes_result = await db.execute(
+        select(Avaliacao)
+        .where(Avaliacao.disciplina_id.in_(disciplina_ids))
+        .order_by(
+            Avaliacao.data_avaliacao.asc().nulls_last(),
+            Avaliacao.created_at.asc(),
+        )
+    )
+    todas_avaliacoes = avaliacoes_result.scalars().all()
+
+    avaliacoes_por_disciplina: dict[uuid.UUID, list[Avaliacao]] = {
+        d.id: [] for d in disciplinas
+    }
+    for av in todas_avaliacoes:
+        avaliacoes_por_disciplina[av.disciplina_id].append(av)
+
+    return [
+        calcular_resumo_mencao(d.id, avaliacoes_por_disciplina[d.id])
+        for d in disciplinas
+    ]
+
+
+@router.get(
     "/disciplinas/{disciplina_id}/resumo-mencao",
     response_model=ResumoMencaoResponse,
     summary="Obter resumo de notas e cálculo de Menção UnB da disciplina",

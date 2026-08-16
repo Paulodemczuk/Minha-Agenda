@@ -131,3 +131,53 @@ async def test_avaliacao_disciplina_nao_encontrada(client: AsyncClient):
     fake_id = uuid.uuid4()
     res = await client.get(f"/api/v1/disciplinas/{fake_id}/avaliacoes")
     assert res.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_obter_resumos_mencao_bulk(client: AsyncClient):
+    # Criar Semestre
+    sem_res = await client.post(
+        "/api/v1/semestres/",
+        json={
+            "nome": "2026.1-Bulk",
+            "data_inicio": "2026-03-01",
+            "data_fim": "2026-07-15",
+        },
+    )
+    assert sem_res.status_code == 201
+    sem_id = sem_res.json()["id"]
+
+    # Criar 2 Disciplinas
+    d1 = await client.post(
+        "/api/v1/disciplinas/",
+        json={"semestre_id": sem_id, "nome": "Cálculo 1", "sigla": "CALC1"},
+    )
+    d2 = await client.post(
+        "/api/v1/disciplinas/",
+        json={"semestre_id": sem_id, "nome": "Álgebra Linear", "sigla": "ALIN"},
+    )
+    d1_id = d1.json()["id"]
+    d2_id = d2.json()["id"]
+
+    # Adicionar Avaliação com nota na D1 (Nota 10, peso 2) -> SS
+    await client.post(
+        f"/api/v1/disciplinas/{d1_id}/avaliacoes",
+        json={"nome": "Prova 1", "peso": 2.0, "nota_obtida": 10.0},
+    )
+
+    # Chamar rota em lote por semestre
+    bulk_res = await client.get(
+        f"/api/v1/disciplinas/resumo-mencao/bulk?semestre_id={sem_id}"
+    )
+    assert bulk_res.status_code == 200
+    resumos = bulk_res.json()
+    assert len(resumos) == 2
+
+    resumo_d1 = next(r for r in resumos if r["disciplina_id"] == d1_id)
+    assert resumo_d1["mencao_atual"] == "SS"
+    assert resumo_d1["media_ponderada"] == 10.0
+
+    resumo_d2 = next(r for r in resumos if r["disciplina_id"] == d2_id)
+    assert resumo_d2["mencao_atual"] is None
+    assert resumo_d2["total_peso_cadastrado"] == 0.0
+
