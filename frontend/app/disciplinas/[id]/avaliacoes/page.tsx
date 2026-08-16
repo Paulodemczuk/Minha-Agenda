@@ -33,7 +33,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ToastNotification, type ToastMessage } from "@/components/ui/toast-notification"
+import { toast } from "sonner"
 
 import { API_BASE } from "@/lib/api-config"
 import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
@@ -179,7 +179,6 @@ export default function DisciplineEvaluationsPage({
   const loadingDiscipline = !discipline && loadingDisciplineState
   const loading = !resumo && loadingState
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [toast, setToast] = useState<ToastMessage | null>(null)
 
   // Simulador State
   const [targetMention, setTargetMention] = useState<TargetMentionKey>("MS")
@@ -299,7 +298,7 @@ export default function DisciplineEvaluationsPage({
           peso: pesoVal,
           nota_obtida: notaVal,
         })
-        setToast({ type: "success", message: "Avaliação atualizada com sucesso!" })
+        toast.success("Avaliação atualizada com sucesso!")
       } else {
         await createAvaliacao(disciplinaId, {
           nome: formNome.trim(),
@@ -307,12 +306,14 @@ export default function DisciplineEvaluationsPage({
           peso: pesoVal,
           nota_obtida: notaVal,
         })
-        setToast({ type: "success", message: "Nova avaliação cadastrada com sucesso!" })
+        toast.success("Nova avaliação cadastrada com sucesso!")
       }
       setShowFormModal(false)
       await loadResumo(true)
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao salvar avaliação")
+      const msg = err.message || "Erro ao salvar avaliação"
+      setErrorMsg(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -326,11 +327,13 @@ export default function DisciplineEvaluationsPage({
       await updateAvaliacao(editingEvalId, {
         nota_obtida: null,
       })
-      setToast({ type: "success", message: "Nota removida com sucesso!" })
+      toast.info("Nota removida com sucesso!")
       setShowFormModal(false)
       await loadResumo(true)
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao remover nota")
+      const msg = err.message || "Erro ao remover nota"
+      setErrorMsg(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
@@ -346,10 +349,12 @@ export default function DisciplineEvaluationsPage({
     try {
       await deleteAvaliacao(id)
       setConfirmDeleteId(null)
-      setToast({ type: "success", message: "Avaliação excluída com sucesso!" })
+      toast.success("Avaliação excluída com sucesso!")
       await loadResumo(true)
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao excluir avaliação")
+      const msg = err.message || "Erro ao excluir avaliação"
+      setErrorMsg(msg)
+      toast.error(msg)
     }
   }
 
@@ -385,11 +390,13 @@ export default function DisciplineEvaluationsPage({
     setQuickSubmitting(true)
     try {
       await updateAvaliacao(evId, { nota_obtida: parsed })
-      setToast({ type: "success", message: `Nota ${parsed.toFixed(1)} lançada com sucesso!` })
+      toast.success(`Nota ${parsed.toFixed(1)} lançada com sucesso!`)
       cancelQuickEdit()
       await loadResumo(true)
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao lançar nota rápida")
+      const msg = err.message || "Erro ao lançar nota rápida"
+      setErrorMsg(msg)
+      toast.error(msg)
     } finally {
       setQuickSubmitting(false)
     }
@@ -411,7 +418,6 @@ export default function DisciplineEvaluationsPage({
 
   return (
     <main className="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8 space-y-6 overflow-x-hidden">
-      <ToastNotification toast={toast} onClose={() => setToast(null)} />
 
       {/* Breadcrumbs */}
       <nav className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

@@ -14,6 +14,7 @@ import { DisciplineModal } from "@/components/discipline-modal"
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
+import { toast } from "sonner"
 
 function getActiveSemesterId(sems: Semester[]): string {
   if (!sems || sems.length === 0) return ""
@@ -177,13 +178,18 @@ export default function DisciplinasPage() {
         setDisciplines((prev) =>
           prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
         )
+        toast.success(`Falta registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
+      } else {
+        toast.error("Erro ao registrar falta.")
       }
     } catch (err) {
       console.error("Erro ao registrar falta:", err)
+      toast.error("Não foi possível conectar ao servidor.")
     }
   }
 
   const handleDelete = async (id: string) => {
+    const disc = disciplines.find((d) => d.id === id)
     try {
       const res = await fetch(`${getApiBase()}/disciplinas/${id}`, {
         method: "DELETE",
@@ -194,9 +200,13 @@ export default function DisciplinasPage() {
         clearCache("disciplinas_map")
         clearCache("schedule")
         setDisciplines((prev) => prev.filter((d) => d.id !== id))
+        toast.success(`Disciplina ${disc?.name || ""} excluída com sucesso!`)
+      } else {
+        toast.error("Erro ao excluir disciplina.")
       }
     } catch (err) {
       console.error("Erro ao deletar disciplina:", err)
+      toast.error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -205,6 +215,7 @@ export default function DisciplinasPage() {
 
     if (!targetSemesterId) {
       setError("Por favor, crie ou selecione um semestre primeiro.")
+      toast.error("Selecione um semestre antes de salvar a disciplina.")
       return
     }
 
@@ -241,6 +252,7 @@ export default function DisciplinasPage() {
         const errData = await res.json()
         const message = cleanErrorMessage(errData.detail)
         setError(message)
+        toast.error(message)
         return
       }
 
@@ -250,8 +262,11 @@ export default function DisciplinasPage() {
       clearCache("schedule")
       await fetchDisciplines(selectedSemesterId)
       closeModal()
+      toast.success(isEdit ? "Disciplina atualizada com sucesso!" : "Disciplina cadastrada com sucesso!")
     } catch (err) {
-      setError("Não foi possível se conectar ao servidor da API.")
+      const msg = "Não foi possível se conectar ao servidor da API."
+      setError(msg)
+      toast.error(msg)
     } finally {
       setSubmitting(false)
     }
