@@ -225,7 +225,6 @@ export default function AgendaPage() {
 
       if (res.ok) {
         const data = await res.json()
-        setCachedData(cacheKey, data)
         setDataRefStr(data.data_referencia || "")
         setAulasHoje(data.aulas_hoje || [])
 
@@ -257,6 +256,10 @@ export default function AgendaPage() {
         }
 
         setTarefasVincendas(mergedTarefas)
+        setCachedData(cacheKey, {
+          ...data,
+          tarefas_vincendas: mergedTarefas,
+        })
 
         const registeredAbsences = getStoredRegisteredAbsences()
 

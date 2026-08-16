@@ -128,10 +128,36 @@ export function TodayAgenda({
 
   const friendlyDate = formatFriendlyDate(dataReferenciaFormatted, selectedDateIso)
 
-  // Filtrar apenas tarefas pendentes para a bandeja do Hoje & Amanhã
+  const targetDateIso = selectedDateIso || getTodayLocalDateString()
+  const isSelectedToday = targetDateIso === getTodayLocalDateString()
+
+  const tomorrowIso = React.useMemo(() => {
+    const parts = targetDateIso.split("-")
+    if (parts.length !== 3) return ""
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+    d.setDate(d.getDate() + 1)
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, "0")
+    const day = String(d.getDate()).padStart(2, "0")
+    return `${y}-${m}-${day}`
+  }, [targetDateIso])
+
+  // Filtrar apenas as tarefas correspondentes ao dia selecionado, amanhã ou atrasadas (se for hoje)
+  const tarefasDoDia = React.useMemo(() => {
+    return tarefasVincendas.filter((t) => {
+      if (!t.data_limite) return false
+      const taskDate = t.data_limite.split("T")[0]
+      if (taskDate === targetDateIso) return true
+      if (taskDate === tomorrowIso) return true
+      if (isSelectedToday && t.esta_atrasada && !t.concluida) return true
+      return false
+    })
+  }, [tarefasVincendas, targetDateIso, tomorrowIso, isSelectedToday])
+
+  // Filtrar apenas tarefas pendentes do dia para o contador
   const tarefasPendentes = React.useMemo(() => {
-    return tarefasVincendas.filter((t) => !t.concluida)
-  }, [tarefasVincendas])
+    return tarefasDoDia.filter((t) => !t.concluida)
+  }, [tarefasDoDia])
 
   const countAtrasadas = tarefasPendentes.filter((t) => t.esta_atrasada).length
 
@@ -327,15 +353,15 @@ export function TodayAgenda({
         {/* Conteúdo Expansível da Bandeja com Cards parecidos aos das matérias */}
         {isTasksOpen && (
           <div className="flex flex-col gap-2.5 pt-1">
-            {tarefasVincendas.length === 0 ? (
+            {tarefasDoDia.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-border">
                 <CheckCircle2 className="size-7 text-emerald-500/60 mb-2" />
                 <p className="text-sm font-medium text-muted-foreground">
-                  Nenhuma tarefa urgente ou atrasada no momento!
+                  Nenhuma tarefa agendada para este dia!
                 </p>
               </div>
             ) : (
-              tarefasVincendas.map((tarefa) => {
+              tarefasDoDia.map((tarefa) => {
                 const contextColors: Record<string, string> = {
                   ACADEMICO: "#059669",
                   PROFISSIONAL: "#6366F1",
@@ -344,11 +370,15 @@ export function TodayAgenda({
                 const accentColor = contextColors[tarefa.contexto] || "#6366F1"
                 const isDone = tarefa.concluida
 
+                const taskDate = tarefa.data_limite ? tarefa.data_limite.split("T")[0] : ""
+                const isDueOnTarget = taskDate === targetDateIso
+                const isDueTomorrow = taskDate === tomorrowIso
+
                 const badgeStyle = isDone
                   ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                   : tarefa.esta_atrasada
                   ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-                  : tarefa.vence_hoje
+                  : isDueOnTarget
                   ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
                   : "bg-sky-500/15 text-sky-400 border-sky-500/30"
 
@@ -382,9 +412,11 @@ export function TodayAgenda({
                           ? "CONCLUÍDA"
                           : tarefa.esta_atrasada
                           ? "ATRASADA"
-                          : tarefa.vence_hoje
-                          ? "VENCE HOJE"
-                          : "AMANHÃ"}
+                          : isDueOnTarget
+                          ? "HOJE"
+                          : isDueTomorrow
+                          ? "AMANHÃ"
+                          : "VINCENDA"}
                       </span>
                       <span className={`text-sm font-semibold text-foreground truncate ${isDone ? "line-through text-muted-foreground" : ""}`}>
                         {tarefa.titulo}
