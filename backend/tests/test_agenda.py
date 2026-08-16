@@ -25,8 +25,9 @@ async def test_obter_resumo_agenda(client: AsyncClient):
 
 
     # 2. Criar Disciplina com Horário
-    # Determinar dia_semana UnB de hoje (2=Seg, 3=Ter, etc.)
-    dia_unb_str = str((data_hoje.weekday() % 6) + 2)
+    # Determinar dia_semana UnB de hoje (1=Dom, 2=Seg, 3=Ter, etc.)
+    w = data_hoje.weekday()
+    dia_unb_str = "1" if w == 6 else str(w + 2)
 
     disc_payload = {
         "semestre_id": semestre_id,

@@ -22,7 +22,7 @@ export const TIME_SLOTS: string[] = [
   "14:50", // T3 (14:50 - 15:50)
   "16:00", // T4 (16:00 - 16:50)
   "16:50", // T5 (16:50 - 17:50)
-  "18:00", // T6 (18:00 - 18:50)
+  "18:00", // T6 (18:00 - 19:00)
   "19:00", // N1 (19:00 - 19:50)
   "19:50", // N2 (19:50 - 20:50)
   "20:50", // N3 (20:50 - 21:50)
@@ -40,7 +40,7 @@ export const UNB_SLOT_END_TIMES: Record<string, string> = {
   T3: "15:50",
   T4: "16:50",
   T5: "17:50",
-  T6: "18:50",
+  T6: "19:00",
   N1: "19:50",
   N2: "20:50",
   N3: "21:50",
@@ -316,6 +316,32 @@ export function parseApiDisciplineToSchedule(
     }
   }
 
-  return result
+  if (result.length <= 1) return result
+
+  // Mesclar blocos de aula contíguos para a mesma disciplina no mesmo dia (ex: T6 de 18-19h + N1 de 19-19:50h)
+  const byDay: Record<string, ScheduleClass[]> = {}
+  for (const cls of result) {
+    const key = `${cls.disciplineId}-${cls.day}-${cls.dateStr || "nodate"}`
+    if (!byDay[key]) byDay[key] = []
+    byDay[key].push(cls)
+  }
+
+  const mergedResult: ScheduleClass[] = []
+  for (const group of Object.values(byDay)) {
+    group.sort((a, b) => a.startSlot - b.startSlot)
+    let current = { ...group[0] }
+    for (let i = 1; i < group.length; i++) {
+      const nextCls = group[i]
+      if (current.startSlot + current.span === nextCls.startSlot) {
+        current.span += nextCls.span
+      } else {
+        mergedResult.push(current)
+        current = { ...nextCls }
+      }
+    }
+    mergedResult.push(current)
+  }
+
+  return mergedResult
 }
 
