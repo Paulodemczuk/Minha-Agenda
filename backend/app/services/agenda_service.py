@@ -20,6 +20,7 @@ from app.services.mencao_service import calcular_nota_necessaria
 from app.services.priorizacao import calcular_score_urgencia
 
 UNB_DAY_CODE_MAP: dict[str, str] = {
+    "1": "DOM",
     "2": "SEG",
     "3": "TER",
     "4": "QUA",
