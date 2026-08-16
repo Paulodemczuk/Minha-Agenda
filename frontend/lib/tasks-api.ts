@@ -1,4 +1,5 @@
 import { getApiBase } from "./api-config"
+import { fetchSemestersCached } from "./semesters"
 
 export type TaskContext = "PESSOAL" | "ACADEMICO" | "PROFISSIONAL"
 export type TaskStatus = "PENDENTE" | "CONCLUIDA" | "TO_DO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE"
@@ -135,15 +136,13 @@ export async function fetchDisciplinasMapApi(): Promise<Record<string, Disciplin
 
 export async function fetchDisciplinasDoSemestreAtivoApi(): Promise<DisciplinaItem[]> {
   const apiBase = getApiBase()
-  const resSem = await fetch(`${apiBase}/semestres/`)
-  if (!resSem.ok) return []
-  const semestres: SemestreItem[] = await resSem.json()
+  const semestres = await fetchSemestersCached()
 
   const hojeStr = new Date().toISOString().slice(0, 10)
-  let semestreAtivo = semestres.find((s) => s.data_inicio <= hojeStr && s.data_fim >= hojeStr)
+  let semestreAtivo = semestres.find((s) => s.startDate <= hojeStr && s.endDate >= hojeStr)
   
   if (!semestreAtivo && semestres.length > 0) {
-    semestreAtivo = semestres.sort((a, b) => b.data_inicio.localeCompare(a.data_inicio))[0]
+    semestreAtivo = [...semestres].sort((a, b) => b.startDate.localeCompare(a.startDate))[0]
   }
 
   if (!semestreAtivo) return []

@@ -19,6 +19,7 @@ import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChe
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
+import { fetchSemestersCached } from "@/lib/semesters"
 
 type MobileView = "day" | "week"
 
@@ -125,15 +126,14 @@ export default function HorariosPage() {
   useEffect(() => {
     const fetchSemesters = async () => {
       try {
-        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
-        if (cached) setAllSemesters(cached)
-
-        const resSem = await fetch(`${API_BASE}/semestres/`)
-        if (resSem.ok) {
-          const semList: ApiSemester[] = await resSem.json()
-          setAllSemesters(semList)
-          setCachedData("semestres_raw_list", semList)
-        }
+        const list = await fetchSemestersCached()
+        const semList: ApiSemester[] = list.map((s) => ({
+          id: s.id,
+          nome: s.name,
+          data_inicio: s.startDate,
+          data_fim: s.endDate,
+        }))
+        setAllSemesters(semList)
       } catch (e) {
         console.error("Erro ao carregar semestres:", e)
       }
@@ -146,19 +146,14 @@ export default function HorariosPage() {
     try {
       let semList = allSemesters
       if (semList.length === 0) {
-        const cached = getCachedData<ApiSemester[]>("semestres_raw_list")
-        if (cached) {
-          semList = cached
-          setAllSemesters(cached)
-        } else {
-          setLoading(true)
-          const resSem = await fetch(`${API_BASE}/semestres/`)
-          if (resSem.ok) {
-            semList = await resSem.json()
-            setAllSemesters(semList)
-            setCachedData("semestres_raw_list", semList)
-          }
-        }
+        const list = await fetchSemestersCached()
+        semList = list.map((s) => ({
+          id: s.id,
+          nome: s.name,
+          data_inicio: s.startDate,
+          data_fim: s.endDate,
+        }))
+        setAllSemesters(semList)
       }
 
       const firstWeekDate = weekDates[0].fullDate

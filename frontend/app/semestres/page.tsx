@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { CalendarDays, Plus, Search } from "lucide-react"
 import {
   cleanErrorMessage,
+  fetchSemestersCached,
   type Semester,
   type SemesterFormValues,
 } from "@/lib/semesters"
@@ -14,41 +15,30 @@ import { API_BASE, getApiBase } from "@/lib/api-config"
 import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 
 export default function SemestresPage() {
-  const initialCached = getCachedData<Semester[]>("semestres_list") || []
-  const [semesters, setSemesters] = useState<Semester[]>(initialCached)
-  const [loading, setLoading] = useState(initialCached.length === 0)
+  const [semesters, setSemesters] = useState<Semester[]>([])
+  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Semester | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
+  const [mounted, setMounted] = useState(false)
 
-  const fetchSemesters = async () => {
+  useEffect(() => {
+    setMounted(true)
+    const cached = getCachedData<Semester[]>("semestres_list")
+    if (cached && cached.length > 0) {
+      setSemesters(cached)
+      setLoading(false)
+    }
+  }, [])
+
+  const fetchSemesters = async (forceRefresh = false) => {
     try {
-      const cached = getCachedData<Semester[]>("semestres_list")
-      if (cached && cached.length > 0) {
-        setSemesters(cached)
-        setLoading(false)
-      } else {
-        setLoading(true)
-      }
-
-      const res = await fetch(`${getApiBase()}/semestres/`)
-      if (!res.ok) throw new Error("Erro ao carregar semestres.")
-      const data = await res.json()
-
-      const mapped: Semester[] = data.map(
-        (s: { id: string; nome: string; data_inicio: string; data_fim: string }) => ({
-          id: s.id,
-          name: s.nome,
-          startDate: s.data_inicio,
-          endDate: s.data_fim,
-        }),
-      )
+      const mapped = await fetchSemestersCached(forceRefresh)
       setSemesters(mapped)
-      setCachedData("semestres_list", mapped)
     } catch (err) {
-      console.error("Erro ao buscar semestres:", err)
+      console.error("Erro ao carregar semestres:", err)
     } finally {
       setLoading(false)
     }
@@ -154,8 +144,11 @@ export default function SemestresPage() {
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
                   Semestres Letivos
                 </h1>
-                <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground transition-all">
-                  {semesters.length}
+                <span
+                  className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground transition-all"
+                  suppressHydrationWarning
+                >
+                  {mounted ? semesters.length : 0}
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground text-pretty">

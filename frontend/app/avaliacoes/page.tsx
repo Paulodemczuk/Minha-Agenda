@@ -12,7 +12,7 @@ import {
   User,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getSemesterStatus, type Semester } from "@/lib/semesters"
+import { fetchSemestersCached, getSemesterStatus, type Semester } from "@/lib/semesters"
 import type { Discipline } from "@/lib/disciplines"
 import {
   fetchResumoMencao,
@@ -206,26 +206,9 @@ export default function AvaliacoesPage() {
   const loading = isLoading && itemsState === null && items.length === 0
 
   async function loadSemesters() {
-    try {
-      const cached = getCachedData<Semester[]>("semestres_list")
-      if (cached && cached.length > 0) setSemestersState(cached)
-
-      const res = await fetch(`${API_BASE}/semestres/`)
-      if (!res.ok) return cached || []
-      const data = await res.json()
-      const mapped: Semester[] = data.map((s: any) => ({
-        id: s.id,
-        name: s.nome,
-        startDate: s.data_inicio,
-        endDate: s.data_fim,
-      }))
-      setSemestersState(mapped)
-      setCachedData("semestres_list", mapped)
-      return mapped
-    } catch (err) {
-      console.error("Erro ao carregar semestres:", err)
-      return []
-    }
+    const list = await fetchSemestersCached()
+    setSemestersState(list)
+    return list
   }
 
   async function loadDisciplinesAndResumos(semId?: string, currentSemesters?: Semester[]) {

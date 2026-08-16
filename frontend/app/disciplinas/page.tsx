@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { BookOpen, Calendar, ChevronRight, Plus, Search } from "lucide-react"
-import { cleanErrorMessage, type Semester } from "@/lib/semesters"
+import { cleanErrorMessage, fetchSemestersCached, type Semester } from "@/lib/semesters"
 import {
   type Discipline,
   type DisciplineFormValues,
@@ -23,14 +23,10 @@ function getActiveSemesterId(sems: Semester[]): string {
 }
 
 export default function DisciplinasPage() {
-  const initialCachedSemesters = getCachedData<Semester[]>("semestres_list") || []
-  const initialSemId = getActiveSemesterId(initialCachedSemesters)
-  const initialCachedDisciplines = getCachedData<Discipline[]>(`disciplines_${initialSemId || "all"}`) || []
-
-  const [semesters, setSemesters] = useState<Semester[]>(initialCachedSemesters)
-  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
-  const [disciplines, setDisciplines] = useState<Discipline[]>(initialCachedDisciplines)
-  const [loading, setLoading] = useState(initialCachedDisciplines.length === 0)
+  const [semesters, setSemesters] = useState<Semester[]>([])
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>("")
+  const [disciplines, setDisciplines] = useState<Discipline[]>([])
+  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Discipline | null>(null)
@@ -40,30 +36,24 @@ export default function DisciplinasPage() {
 
   useEffect(() => {
     setMounted(true)
+    const cachedSem = getCachedData<Semester[]>("semestres_list") || []
+    if (cachedSem.length > 0) {
+      setSemesters(cachedSem)
+      const activeSemId = getActiveSemesterId(cachedSem)
+      setSelectedSemesterId(activeSemId)
+      const cachedDisc = getCachedData<Discipline[]>(`disciplines_${activeSemId || "all"}`) || []
+      if (cachedDisc.length > 0) {
+        setDisciplines(cachedDisc)
+        setLoading(false)
+      }
+    }
   }, [])
 
   // 1. Carregar lista de semestres
   const fetchSemesters = async () => {
-    try {
-      const cachedSem = getCachedData<Semester[]>("semestres_list")
-      if (cachedSem) setSemesters(cachedSem)
-
-      const res = await fetch(`${API_BASE}/semestres/`)
-      if (!res.ok) return cachedSem || []
-      const data = await res.json()
-      const mapped: Semester[] = data.map((s: any) => ({
-        id: s.id,
-        name: s.nome,
-        startDate: s.data_inicio,
-        endDate: s.data_fim,
-      }))
-      setSemesters(mapped)
-      setCachedData("semestres_list", mapped)
-      return mapped
-    } catch (err) {
-      console.error("Erro ao carregar semestres:", err)
-      return []
-    }
+    const list = await fetchSemestersCached()
+    setSemesters(list)
+    return list
   }
 
   // 2. Carregar disciplinas (do semestre selecionado ou de todos os semestres se selectedSemesterId === "")
