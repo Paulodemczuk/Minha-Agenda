@@ -175,6 +175,7 @@ export default function DisciplinasPage() {
         clearCache("disciplines")
         clearCache("disciplinas_map")
         clearCache("schedule")
+        clearCache("agenda_resumo")
         setDisciplines((prev) =>
           prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
         )
@@ -199,6 +200,7 @@ export default function DisciplinasPage() {
         clearCache("disciplines")
         clearCache("disciplinas_map")
         clearCache("schedule")
+        clearCache("agenda_resumo")
         setDisciplines((prev) => prev.filter((d) => d.id !== id))
         toast.success(`Disciplina ${disc?.name || ""} excluída com sucesso!`)
       } else {
@@ -260,6 +262,7 @@ export default function DisciplinasPage() {
       clearCache("disciplines")
       clearCache("disciplinas_map")
       clearCache("schedule")
+      clearCache("agenda_resumo")
       await fetchDisciplines(selectedSemesterId)
       closeModal()
       toast.success(isEdit ? "Disciplina atualizada com sucesso!" : "Disciplina cadastrada com sucesso!")
