@@ -1,6 +1,6 @@
 # Minha Agenda — melhorias visuais
 
-Recorte do mapa de melhorias de 06/09/2026. Escopo: apresentação, organização das telas, ergonomia e microinterações. Este é um plano de trabalho; as melhorias abaixo ainda não foram implementadas nem validadas em aparelhos nesta rodada.
+Recorte do mapa de melhorias de 06/09/2026. Escopo: apresentação, organização das telas, ergonomia e microinterações. O plano original é acompanhado pelo registro de implementação e pelas validações no navegador ao final deste documento. A validação em aparelhos físicos permanece pendente.
 
 ## 1. Base visual compartilhada
 

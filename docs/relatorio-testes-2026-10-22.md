@@ -60,3 +60,9 @@ Foram salvas capturas da tela de tarefas em claro/escuro e do formulário com er
 - Incluir os arquivos novos de componentes/testes/configuração e ambos os lockfiles no envio. O cache `tsconfig.tsbuildinfo` foi retirado do versionamento e mantido localmente; novos caches desse tipo são ignorados.
 
 Conclusão: código apto para envio e teste em preview, condicionado à configuração externa da hospedagem/API. Após a revisão, o usuário solicitou commits locais por assunto e a branch foi renomeada para `feature/qol-responsividade`. Nenhum push ou deploy foi realizado.
+
+## Complemento antes do merge do PR #12
+
+- Após corrigir a invalidação do resumo da Agenda nas alterações de disciplinas e exibir os selos de contexto/disciplina diretamente na lista, a suíte passou a ter **16 arquivos e 66 testes aprovados**. As contagens de 58 acima registram as rodadas anteriores.
+- Os testes de tema já passavam no Vitest, mas o descritor original de `matchMedia` era não configurável e não gravável no JSDOM sem a instrumentação do runner. O setup agora declara ambas as opções explicitamente; a substituição foi confirmada no JSDOM e os 66 testes passaram novamente.
+- A introdução do mapa visual foi atualizada para refletir a implementação e as validações já registradas. A validação em aparelhos físicos continua pendente.
