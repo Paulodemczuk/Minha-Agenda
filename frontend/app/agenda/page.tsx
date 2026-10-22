@@ -9,9 +9,10 @@ import { MobileWeekAccordion } from "@/components/mobile-week-accordion"
 import type { SmartScheduleClass } from "@/components/smart-class-cell"
 import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { TaskBottomSheet } from "@/components/task-bottom-sheet"
+import { TaskDialog, type TaskDraft } from "@/components/task-dialog"
 import { type ScheduleClass, getWeekDatesForOffset, WEEK_DAYS } from "@/lib/schedule"
-import { API_BASE, getApiBase } from "@/lib/api-config"
-import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { getApiBase } from "@/lib/api-config"
+import { clearCache, getCachedData, isCacheFresh, setCachedData, useCacheInvalidation, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString, type Task, type TaskContext } from "@/lib/tasks"
 import { atualizarTarefaApi, deletarTarefaApi, fetchTarefasApi } from "@/lib/tasks-api"
 
@@ -66,6 +67,10 @@ export default function AgendaPage() {
   const [dataRefState, setDataRefState] = React.useState<string | null>(null)
   const [classesSemana, setClassesSemana] = React.useState<SmartScheduleClass[]>([])
   const [isSyncing, setIsSyncing] = React.useState(false)
+  const [agendaError, setAgendaError] = React.useState<string | null>(null)
+  const requestVersion = React.useRef(0)
+  const activeDate = React.useRef(selectedDate)
+  const [editingTask, setEditingTask] = React.useState<Task | null>(null)
 
   const aulasHoje = aulasHojeState !== null ? aulasHojeState : (cachedAgendaStore?.aulas_hoje || [])
   const tarefasVincendas = tarefasState !== null ? tarefasState : (cachedAgendaStore?.tarefas_vincendas || [])
@@ -75,17 +80,6 @@ export default function AgendaPage() {
     setAulasHojeState((prev) => {
       const current = prev !== null ? prev : (cachedAgendaStore?.aulas_hoje || [])
       const nextVal = typeof val === "function" ? val(current) : val
-      if (
-        current.length === nextVal.length &&
-        current.every(
-          (c: AgendaAulaItem, idx: number) =>
-            c.disciplina_id === nextVal[idx]?.disciplina_id &&
-            c.start_slot === nextVal[idx]?.start_slot &&
-            c.status === nextVal[idx]?.status
-        )
-      ) {
-        return current
-      }
       return nextVal
     })
   }
@@ -94,17 +88,6 @@ export default function AgendaPage() {
     setTarefasState((prev) => {
       const current = prev !== null ? prev : (cachedAgendaStore?.tarefas_vincendas || [])
       const nextVal = typeof val === "function" ? val(current) : val
-      if (
-        current.length === nextVal.length &&
-        current.every(
-          (t: AgendaTarefaItem, idx: number) =>
-            t.id === nextVal[idx]?.id &&
-            t.concluida === nextVal[idx]?.concluida &&
-            Math.abs(t.score_urgencia - (nextVal[idx]?.score_urgencia ?? 0)) < 0.01
-        )
-      ) {
-        return current
-      }
       return nextVal
     })
   }
@@ -122,6 +105,11 @@ export default function AgendaPage() {
   const [taskSheetOpen, setTaskSheetOpen] = React.useState(false)
 
   const handleSelectTask = async (tarefaItem: AgendaTarefaItem) => {
+    if (tarefaItem.task) {
+      setSelectedTask({ ...tarefaItem.task, status: tarefaItem.concluida ? "CONCLUIDA" : "PENDENTE" })
+      setTaskSheetOpen(true)
+      return
+    }
     try {
       const rawTarefas = await fetchTarefasApi()
       const matched = rawTarefas.find((t: any) => t.id === tarefaItem.id)
@@ -157,49 +145,69 @@ export default function AgendaPage() {
   }
 
   const handleToggleTask = async (id: string) => {
-    if (!selectedTask) return
-    const newStatus = selectedTask.status === "CONCLUIDA" ? "PENDENTE" : "CONCLUIDA"
-    await atualizarTarefaApi(id, { status: newStatus as any })
-    fetchAgenda(true)
+    const item = tarefasVincendas.find((t: AgendaTarefaItem) => t.id === id)
+    if (!item) throw new Error("Tarefa não encontrada. Atualize a agenda.")
+    const dateAtStart = selectedDate
+    const newStatus = item.concluida ? "PENDENTE" : "CONCLUIDA"
+    setTarefasVincendas((prev) => prev.map(t => t.id === id ? { ...t, concluida: !item.concluida } : t))
+    try {
+      await atualizarTarefaApi(id, { status: newStatus })
+      clearCache("agenda_resumo")
+      clearCache("dashboard_tasks")
+    } catch (error) {
+      if (activeDate.current === dateAtStart) setTarefasVincendas(prev => prev.map(t => t.id === id ? item : t))
+      throw error
+    }
   }
 
   const handleDeleteTask = async (id: string) => {
     await deletarTarefaApi(id)
-    fetchAgenda(true)
+    clearCache("agenda_resumo")
+    clearCache("dashboard_tasks")
   }
 
-  const handleNavigateDay = (delta: number) => {
-    setSelectedDate((prev) => {
-      const parts = prev.split("-")
-      if (parts.length !== 3) return getTodayLocalDateString()
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-      d.setDate(d.getDate() + delta)
-      const year = d.getFullYear()
-      const month = String(d.getMonth() + 1).padStart(2, "0")
-      const day = String(d.getDate()).padStart(2, "0")
-      const nextDate = `${year}-${month}-${day}`
-
-      // Reseta os estados de sobreposição local para permitir que useCacheStore leia o cache da nova data no Frame 0
-      setAulasHojeState(null)
-      setDataRefState(null)
-
-      return nextDate
+  const handleSaveTask = async (draft: TaskDraft) => {
+    if (!draft.id) throw new Error("Tarefa não encontrada.")
+    await atualizarTarefaApi(draft.id, {
+      titulo: draft.title, descricao: draft.description, contexto: draft.context,
+      esforco: draft.effort, data_limite: draft.deadline || null,
+      disciplina_id: draft.discipline_id || null,
     })
+    clearCache("agenda_resumo")
+    clearCache("dashboard_tasks")
   }
 
-  const handleResetToday = () => {
+  const handleSelectDate = (date: string) => {
+    if (date === selectedDate) return
+    requestVersion.current += 1
+    activeDate.current = date
     setAulasHojeState(null)
+    setTarefasState(null)
     setDataRefState(null)
-    setSelectedDate(getTodayLocalDateString())
+    setAgendaError(null)
+    setSelectedDate(date)
   }
+
+  const handleResetToday = () => handleSelectDate(getTodayLocalDateString())
 
   // Controle de Navegação de Semanas na Agenda
   const [weekOffset, setWeekOffset] = React.useState(0)
-  const weekInfo = React.useMemo(() => getWeekDatesForOffset(weekOffset), [weekOffset])
+  const weekInfo = React.useMemo(() => {
+    if (activeTab === "semana") return getWeekDatesForOffset(weekOffset)
+    const target = new Date(`${selectedDate}T12:00:00`)
+    const today = new Date()
+    target.setDate(target.getDate() - target.getDay())
+    today.setDate(today.getDate() - today.getDay())
+    target.setHours(12, 0, 0, 0)
+    today.setHours(12, 0, 0, 0)
+    return getWeekDatesForOffset(Math.round((target.getTime() - today.getTime()) / 604800000))
+  }, [activeTab, selectedDate, weekOffset])
   const weekDates = weekInfo.dates
   const rangeLabel = weekInfo.rangeLabel
 
   const fetchAgenda = React.useCallback(async (forceRefresh = false) => {
+    const version = ++requestVersion.current
+    setAgendaError(null)
     try {
       const targetRefDate =
         activeTab === "hoje"
@@ -249,7 +257,7 @@ export default function AgendaPage() {
           })
           setClassesSemana(mappedList)
         }
-        return
+        if (isCacheFresh(cacheKey)) return
       }
 
       setIsSyncing(true)
@@ -259,10 +267,12 @@ export default function AgendaPage() {
         fetchTarefasApi().catch(() => []),
       ])
 
+      if (version !== requestVersion.current) return
+      if (!res.ok) throw new Error("Não foi possível carregar a agenda.")
       if (res.ok) {
         const data = await res.json()
+        if (version !== requestVersion.current) return
         setDataRefStr(data.data_referencia || "")
-        setAulasHoje(data.aulas_hoje || [])
 
         // Carregar todas as tarefas para garantir que tarefas concluídas continuem visíveis no dia
         let mergedTarefas: AgendaTarefaItem[] = data.tarefas_vincendas || []
@@ -278,6 +288,9 @@ export default function AgendaPage() {
             vence_hoje: t.data_limite ? t.data_limite.split("T")[0] === todayIsoStr : false,
             vence_amanha: false,
             concluida: t.status === "CONCLUIDA",
+            task: { id: t.id, title: t.titulo, description: t.descricao, context: t.contexto,
+              effort: t.esforco, deadline: t.data_limite, score: t.score_urgencia ?? 0,
+              status: t.status === "CONCLUIDA" ? "CONCLUIDA" : "PENDENTE", discipline: t.disciplina_id },
           }))
 
           const taskMap = new Map<string, AgendaTarefaItem>()
@@ -289,11 +302,6 @@ export default function AgendaPage() {
         }
 
         setTarefasVincendas(mergedTarefas)
-        setCachedData(cacheKey, {
-          ...data,
-          tarefas_vincendas: mergedTarefas,
-          aulas_semana: data.aulas_semana || [],
-        })
 
         const registeredAbsences = getStoredRegisteredAbsences()
 
@@ -302,29 +310,47 @@ export default function AgendaPage() {
           dayDateMap[d.key] = d.fullDate
         })
 
-        if (data.aulas_semana) {
-          const rawItems = data.aulas_semana
-
-          weekDates.forEach((d) => {
-            const dayClasses = rawItems.filter((i: any) => (i.dia_semana || "SEG") === d.key)
-            const dayLabel = WEEK_DAYS.find((w) => w.key === d.key)?.label || ""
-            setCachedData(`agenda_resumo_${d.fullDate}`, {
-              data_referencia: `${dayLabel}, ${d.date}`,
-              aulas_hoje: dayClasses,
-              tarefas_vincendas: mergedTarefas,
-              aulas_semana: rawItems,
-            })
-          })
-
+        if (Array.isArray(data.aulas_semana)) {
           const resCanc = await fetch(
             `${getApiBase()}/disciplinas/cancelamentos/bulk`
           ).catch(() => null)
-          const cancList = resCanc && resCanc.ok ? await resCanc.json() : []
+          if (!resCanc?.ok) throw new Error("Não foi possível atualizar os cancelamentos das aulas. Tente novamente.")
+          const cancList = await resCanc.json()
+          if (version !== requestVersion.current) return
           const cancelMap = new Map<string, string>()
           cancList.forEach((c: any) => {
             if (c.disciplina_id && c.data) {
               cancelMap.set(`${c.disciplina_id}-${c.data}`, c.id)
             }
+          })
+
+          const withCancellation = (item: AgendaAulaItem, date: string) => {
+            const cancellationId = cancelMap.get(`${item.disciplina_id}-${date}`)
+            return {
+              ...item,
+              status: cancellationId ? "cancelada" : "normal",
+              note: cancellationId ? "Aula Cancelada" : undefined,
+              cancellation_id: cancellationId,
+            }
+          }
+          const rawItems = data.aulas_semana.map((item: AgendaAulaItem) =>
+            withCancellation(item, dayDateMap[item.dia_semana || "SEG"] || targetRefDate))
+          const dailyClasses = (data.aulas_hoje || []).map((item: AgendaAulaItem) => withCancellation(item, targetRefDate))
+          setAulasHoje(dailyClasses)
+          weekDates.forEach((d) => {
+            const dayLabel = WEEK_DAYS.find((w) => w.key === d.key)?.label || ""
+            setCachedData(`agenda_resumo_${d.fullDate}`, {
+              data_referencia: `${dayLabel}, ${d.date}`,
+              aulas_hoje: rawItems.filter((item: AgendaAulaItem) => (item.dia_semana || "SEG") === d.key),
+              tarefas_vincendas: mergedTarefas,
+              aulas_semana: rawItems,
+            })
+          })
+          setCachedData(cacheKey, {
+            ...data,
+            aulas_hoje: dailyClasses,
+            tarefas_vincendas: mergedTarefas,
+            aulas_semana: rawItems,
           })
 
           const mappedList: SmartScheduleClass[] = rawItems.map(
@@ -385,32 +411,26 @@ export default function AgendaPage() {
             }
           )
 
-          setClassesSemana((prev) => {
-            if (
-              prev.length === mappedList.length &&
-              prev.every(
-                (c, idx) =>
-                  c.id === mappedList[idx]?.id &&
-                  c.status === mappedList[idx]?.status &&
-                  c.hasAbsenceRegistered === mappedList[idx]?.hasAbsenceRegistered
-              )
-            ) {
-              return prev
-            }
-            return mappedList
-          })
+          setClassesSemana(mappedList)
+        } else {
+          setAulasHoje(data.aulas_hoje || [])
+          setCachedData(cacheKey, { ...data, tarefas_vincendas: mergedTarefas, aulas_semana: [] })
         }
       }
     } catch (err) {
-      console.warn("Aviso ao carregar dados da agenda:", err)
+      if (version === requestVersion.current) setAgendaError(err instanceof Error ? err.message : "Não foi possível carregar a agenda.")
     } finally {
-      setIsSyncing(false)
+      if (version === requestVersion.current) setIsSyncing(false)
     }
   }, [weekDates, weekOffset, selectedDate, activeTab])
 
   React.useEffect(() => {
     fetchAgenda()
+    return () => { requestVersion.current += 1 }
   }, [fetchAgenda])
+
+  const revalidateAgenda = React.useCallback(() => { void fetchAgenda(true) }, [fetchAgenda])
+  useCacheInvalidation(cacheKey, revalidateAgenda)
 
   const handleRegisterAbsence = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
@@ -418,6 +438,7 @@ export default function AgendaPage() {
 
     try {
       const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
+      if (!resDisc.ok) throw new Error("Não foi possível consultar as faltas. Tente novamente.")
       if (resDisc.ok) {
         const discData = await resDisc.json()
         const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
@@ -461,10 +482,15 @@ export default function AgendaPage() {
                 }
               : prev
           )
+          clearCache("agenda_resumo")
+          clearCache("schedule_classes")
+          clearCache("disciplinas")
+        } else {
+          throw new Error("Erro ao registrar falta. Tente novamente.")
         }
       }
     } catch (err) {
-      console.error("Erro ao registrar falta no banco:", err)
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -479,25 +505,29 @@ export default function AgendaPage() {
         body: JSON.stringify({ data: dateToCancel, motivo: "Aula Cancelada" }),
       })
 
-      if (!res.ok) return
+      if (!res.ok) throw new Error("Erro ao registrar cancelamento de aula. Tente novamente.")
 
       const cancellationId = (await res.json()).id
       let refundedAbsence = false
-
+      let refundFailed = false
       if (cls.hasAbsenceRegistered) {
-        const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
-        if (resDisc.ok) {
+        try {
+          const resDisc = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`)
+          if (!resDisc.ok) throw new Error("Falha ao consultar faltas")
           const discData = await resDisc.json()
           const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
           const newAbsences = Math.max(0, discData.faltas_atuais_horas - hPerClass)
-          await fetch(`${getApiBase()}/disciplinas/${disciplineId}`, {
+          const resRefund = await fetch(`${getApiBase()}/disciplinas/${disciplineId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
           })
+          if (!resRefund.ok) throw new Error("Falha ao devolver falta")
           refundedAbsence = true
+          removeRegisteredAbsence(disciplineId, dateToCancel)
+        } catch {
+          refundFailed = true
         }
-        removeRegisteredAbsence(disciplineId, dateToCancel)
       }
 
       setClassesSemana((prev) =>
@@ -508,7 +538,7 @@ export default function AgendaPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: false,
+              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
               remainingClasses: refundedAbsence ? c.remainingClasses + 1 : c.remainingClasses,
             }
           }
@@ -538,21 +568,32 @@ export default function AgendaPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: false,
+              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
               remainingClasses: refundedAbsence ? prev.remainingClasses + 1 : prev.remainingClasses,
             }
           : prev
       )
+      clearCache("agenda_resumo")
+      clearCache("schedule_classes")
+      clearCache("disciplinas")
+      if (refundFailed) throw new Error("Aula cancelada, mas não foi possível devolver a falta. Confira as faltas na disciplina antes de ajustar manualmente.")
     } catch (err) {
-      console.error("Erro ao cancelar aula no banco:", err)
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
   const handleUncancelClass = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
-    const cancellationId = cls.cancellationId
+    let cancellationId = cls.cancellationId
 
     try {
+      if (!cancellationId) {
+        const resList = await fetch(`${getApiBase()}/disciplinas/${disciplineId}/cancelamentos`)
+        if (!resList.ok) throw new Error("Não foi possível consultar o cancelamento. Tente novamente.")
+        const list: { id: string; data: string }[] = await resList.json()
+        cancellationId = list.find((c) => c.data === cls.dateStr)?.id
+      }
+      if (!cancellationId) throw new Error("Cancelamento não encontrado. Atualize a agenda e tente novamente.")
       if (cancellationId) {
         const res = await fetch(
           `${getApiBase()}/disciplinas/${disciplineId}/cancelamentos/${cancellationId}`,
@@ -583,10 +624,15 @@ export default function AgendaPage() {
               ? { ...prev, status: "normal", note: undefined, cancellationId: undefined }
               : prev
           )
+          clearCache("agenda_resumo")
+          clearCache("schedule_classes")
+          clearCache("disciplinas")
+        } else {
+          throw new Error("Erro ao reverter cancelamento de aula. Tente novamente.")
         }
       }
     } catch (err) {
-      console.error("Erro ao desfazer cancelamento no banco:", err)
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -595,31 +641,13 @@ export default function AgendaPage() {
     router.push(`/disciplinas/${disciplineId}/avaliacoes`)
   }
 
-  const filteredTarefasHoje = React.useMemo(() => {
-    return tarefasVincendas.filter(
-      (t: AgendaTarefaItem) => (t.vence_hoje || t.vence_amanha) || (!t.concluida && t.esta_atrasada)
-    )
-  }, [tarefasVincendas])
-
   return (
     <main className="min-h-dvh w-full overflow-x-hidden bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-6">
         {/* Cabeçalho Responsivo Padronizado com Navegador de Semanas */}
-        <header className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
-              <Calendar className="size-5 text-foreground" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                  Agenda
-                </h1>
-              </div>
-              <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
-                Visão unificada das aulas de hoje, provas agendadas e tarefas a vencer.
-              </p>
-            </div>
+        <header className={activeTab === "semana" ? "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" : "flex items-center justify-between gap-3"}>
+          <div>
+            <h1 className="text-[28px] font-semibold capitalize tracking-[-0.035em] leading-tight sm:text-3xl">{activeTab === "semana" ? "Agenda da semana" : selectedDate === getTodayLocalDateString() ? "Hoje" : new Date(`${selectedDate}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long" })}</h1>
           </div>
 
           {/* Controles de Navegação de Semanas & Alternador de Tabs */}
@@ -697,38 +725,43 @@ export default function AgendaPage() {
 
 
             {/* Alternador de Tabs (Pílula 50-50 estilizada com indigo) */}
-            <div className="grid grid-cols-2 w-full max-w-xs sm:max-w-sm mx-auto p-1 rounded-xl bg-card/90 border border-border shadow-inner">
+            <div className="grid grid-cols-2 w-32 shrink-0 p-1 rounded-2xl bg-muted/50">
               <button
                 type="button"
+                aria-pressed={activeTab === "hoje"}
                 onClick={() => {
+                  if (activeTab === "hoje") return
+                  requestVersion.current += 1
                   setActiveTab("hoje")
                   setWeekOffset(0)
                 }}
-                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1.5 min-h-11 py-2 rounded-xl text-xs font-semibold shell-touch active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out ${
                   activeTab === "hoje"
-                    ? "bg-indigo-600 text-white shadow-md"
+                    ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Clock className="size-3.5" />
-                Hoje & Amanhã
+                Dia
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab("semana")}
-                className={`flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
+                aria-pressed={activeTab === "semana"}
+                onClick={() => { if (activeTab === "semana") return; requestVersion.current += 1; setActiveTab("semana") }}
+                className={`flex items-center justify-center gap-1.5 min-h-11 py-2 rounded-xl text-xs font-semibold shell-touch active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out ${
                   activeTab === "semana"
-                    ? "bg-indigo-600 text-white shadow-md"
+                    ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Calendar className="size-3.5" />
-                Visão Semana
+                Semana
               </button>
             </div>
           </div>
         </header>
 
+        {agendaError && <div role="alert" className="rounded-2xl border border-destructive/30 p-4 text-sm">
+          <p>{agendaError}</p><button type="button" className="mt-2 min-h-11 rounded-xl bg-muted px-4 font-medium" onClick={() => fetchAgenda(true)}>Tentar novamente</button>
+        </div>}
         {/* Conteúdo das Tabs */}
         {activeTab === "hoje" ? (
           <TodayAgenda
@@ -737,14 +770,27 @@ export default function AgendaPage() {
             dataReferenciaFormatted={dataRefStr}
             selectedDateIso={selectedDate}
             isToday={selectedDate === getTodayLocalDateString()}
-            loading={isSyncing && aulasHoje.length === 0}
-            isInitialLoading={cachedAgendaStore === null && aulasHojeState === null}
-            onNavigateDay={handleNavigateDay}
+            loading={isSyncing}
+            unavailable={Boolean(agendaError && cachedAgendaStore === null && aulasHojeState === null)}
+            isInitialLoading={!agendaError && cachedAgendaStore === null && aulasHojeState === null}
+            onSelectDate={handleSelectDate}
             onResetToday={handleResetToday}
             onSelectAula={(aula) => {
-              const matched = classesSemana.find((c) => c.disciplineId === aula.disciplina_id)
-              if (matched) setSelectedClass(matched)
+              setSelectedClass({
+                id: `${aula.disciplina_id}-${selectedDate}-${aula.start_slot}`,
+                disciplineId: aula.disciplina_id, name: aula.disciplina_nome,
+                acronym: aula.sigla || aula.disciplina_nome.slice(0, 4),
+                room: aula.sala || "Local não informado", color: aula.cor || "#71717a",
+                day: aula.dia_semana as ScheduleClass["day"], dateStr: selectedDate,
+                startSlot: aula.start_slot, span: aula.span, remainingClasses: aula.aulas_restantes,
+                status: aula.status === "cancelada" ? "cancelada" : "normal",
+                note: aula.note, cancellationId: aula.cancellation_id,
+                hasAbsenceRegistered: getStoredRegisteredAbsences().has(`${aula.disciplina_id}-${selectedDate}`),
+              })
             }}
+            onToggleTask={handleToggleTask}
+            onEditTask={setEditingTask}
+            onDeleteTask={handleDeleteTask}
             onSelectTask={handleSelectTask}
           />
         ) : (
@@ -780,12 +826,15 @@ export default function AgendaPage() {
         onViewDetails={handleViewDetails}
       />
 
+      <TaskDialog open={editingTask !== null} onOpenChange={(open) => { if (!open) setEditingTask(null) }}
+        editingDraft={editingTask ? { id: editingTask.id, title: editingTask.title, description: editingTask.description || "", context: editingTask.context, effort: editingTask.effort, deadline: editingTask.deadline || "", discipline_id: editingTask.discipline } : null}
+        onSave={handleSaveTask} />
       <TaskBottomSheet
         task={selectedTask}
         open={taskSheetOpen}
         onClose={() => setTaskSheetOpen(false)}
         onToggle={handleToggleTask}
-        onEdit={() => router.push("/tarefas")}
+        onEdit={setEditingTask}
         onDelete={handleDeleteTask}
       />
     </main>

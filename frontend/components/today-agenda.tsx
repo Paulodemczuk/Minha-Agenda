@@ -1,20 +1,12 @@
 "use client"
 
 import * as React from "react"
-import {
-  AlertTriangle,
-  BookOpen,
-  CalendarDays,
-  CheckCircle2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { SmartClassCell, type SmartScheduleClass } from "@/components/smart-class-cell"
+import { CalendarDays, CheckCircle2, MapPin } from "lucide-react"
+import { TaskCard } from "@/components/task-card"
+import { DaySelector } from "@/components/day-selector"
 import { TIME_SLOTS, getNowSlotPosition } from "@/lib/schedule"
-import { getTodayLocalDateString } from "@/lib/tasks"
+import { getTodayLocalDateString, type Task } from "@/lib/tasks"
+import { cn } from "@/lib/utils"
 
 export interface AgendaAulaItem {
   disciplina_id: string
@@ -54,6 +46,7 @@ export interface AgendaTarefaItem {
   vence_hoje: boolean
   vence_amanha: boolean
   concluida: boolean
+  task?: Task
 }
 
 interface TodayAgendaProps {
@@ -64,385 +57,115 @@ interface TodayAgendaProps {
   isToday?: boolean
   loading?: boolean
   isInitialLoading?: boolean
-  onNavigateDay?: (delta: number) => void
+  unavailable?: boolean
+  onSelectDate?: (date: string) => void
   onResetToday?: () => void
   onSelectAula?: (aula: AgendaAulaItem) => void
   onSelectTask?: (tarefa: AgendaTarefaItem) => void
+  onToggleTask?: (id: string) => void | Promise<void>
+  onEditTask?: (task: Task) => void
+  onDeleteTask?: (id: string) => void | Promise<void>
 }
 
-export interface SmartScheduleClassWithOrig extends SmartScheduleClass {
-  origAula: AgendaAulaItem
-}
-
-function formatFriendlyDate(dateStr?: string, dateIso?: string): string {
-  if (dateIso) {
-    const parts = dateIso.split("-")
-    if (parts.length === 3) {
-      const year = Number(parts[0])
-      const month = Number(parts[1])
-      const day = Number(parts[2])
-      if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-        const d = new Date(year, month - 1, day)
-        const weekdays = [
-          "Domingo",
-          "Segunda-feira",
-          "Terça-feira",
-          "Quarta-feira",
-          "Quinta-feira",
-          "Sexta-feira",
-          "Sábado",
-        ]
-        const weekday = weekdays[d.getDay()] || ""
-        const dayFmt = String(day).padStart(2, "0")
-        const monthFmt = String(month).padStart(2, "0")
-        return `${weekday} (${dayFmt}/${monthFmt})`
-      }
-    }
-  }
-  if (!dateStr || dateStr === "Hoje") return "Hoje"
-  return dateStr
-}
-
-export function TodayAgenda({
-  aulasHoje,
-  tarefasVincendas,
-  dataReferenciaFormatted,
-  selectedDateIso,
-  isToday = true,
-  loading = false,
-  isInitialLoading = false,
-  onNavigateDay,
-  onResetToday,
-  onSelectAula,
-  onSelectTask,
-}: TodayAgendaProps) {
-  const [isTasksOpen, setIsTasksOpen] = React.useState(false)
-  const [nowPos, setNowPos] = React.useState(() => getNowSlotPosition())
-
+export function TodayAgenda({ aulasHoje, tarefasVincendas, selectedDateIso, isToday = true,
+  loading = false, isInitialLoading = false, unavailable = false, onSelectDate, onResetToday,
+  onSelectAula, onSelectTask, onToggleTask, onEditTask, onDeleteTask }: TodayAgendaProps) {
+  const date = selectedDateIso || getTodayLocalDateString()
+  const [now, setNow] = React.useState(() => ({ ...getNowSlotPosition(), late: new Date().getHours() >= 23 }))
   React.useEffect(() => {
-    const interval = setInterval(() => {
-      setNowPos(getNowSlotPosition())
-    }, 60000)
-    return () => clearInterval(interval)
+    const timer = setInterval(() => setNow({ ...getNowSlotPosition(), late: new Date().getHours() >= 23 }), 60_000)
+    return () => clearInterval(timer)
   }, [])
-
-  const friendlyDate = formatFriendlyDate(dataReferenciaFormatted, selectedDateIso)
-
-  const targetDateIso = selectedDateIso || getTodayLocalDateString()
-  const isSelectedToday = targetDateIso === getTodayLocalDateString()
-
-  const tomorrowIso = React.useMemo(() => {
-    const parts = targetDateIso.split("-")
-    if (parts.length !== 3) return ""
-    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-    d.setDate(d.getDate() + 1)
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, "0")
-    const day = String(d.getDate()).padStart(2, "0")
-    return `${y}-${m}-${day}`
-  }, [targetDateIso])
-
-  // Filtrar apenas as tarefas correspondentes ao dia selecionado, amanhã ou atrasadas pendentes
-  const tarefasDoDia = React.useMemo(() => {
-    return tarefasVincendas.filter((t) => {
-      if (!t.data_limite) return false
-      const taskDate = t.data_limite.split("T")[0]
-
-      // Tarefas pendentes cujo prazo já venceu em relação à data atualmente selecionada
-      const isPastDue = !t.concluida && (t.esta_atrasada || taskDate < targetDateIso)
-      if (isPastDue) return true
-
-      // Tarefas que vencem na data selecionada ou no dia seguinte
-      if (taskDate === targetDateIso || taskDate === tomorrowIso) return true
-
-      return false
-    })
-  }, [tarefasVincendas, targetDateIso, tomorrowIso])
-
-  // Filtrar apenas tarefas pendentes do dia para o contador
-  const tarefasPendentes = React.useMemo(() => {
-    return tarefasDoDia.filter((t) => !t.concluida)
-  }, [tarefasDoDia])
-
-  const countAtrasadas = tarefasPendentes.filter((t) => t.esta_atrasada).length
-
-  // Mapear e ordenar aulas de hoje preservando vinculo exato com a origAula
-  const sortedClasses: SmartScheduleClassWithOrig[] = React.useMemo(() => {
-    return [...aulasHoje]
-      .sort((a, b) => (a.start_slot ?? 6) - (b.start_slot ?? 6))
-      .map((item, idx) => ({
-        id: `today-aula-${idx}`,
-        disciplineId: item.disciplina_id,
-        acronym: item.sigla || item.disciplina_nome.slice(0, 4).toUpperCase(),
-        name: item.disciplina_nome,
-        room: item.sala || "UnB Campus",
-        color: item.cor || "#006633",
-        day: item.dia_semana as any,
-        startSlot: typeof item.start_slot === "number" ? item.start_slot : 6,
-        span: item.span || 2,
-        remainingClasses: typeof item.aulas_restantes === "number" ? item.aulas_restantes : 3,
-        status: (item.status as any) || "normal",
-        note: item.note || undefined,
-        cancellationId: item.cancellation_id || undefined,
-        temProva: item.tem_prova,
-        provaInfo: item.prova_info
-          ? {
-              id: item.prova_info.id,
-              nome: item.prova_info.nome,
-              peso: item.prova_info.peso,
-              notaObtida: item.prova_info.nota_obtida,
-              notaAlvoSs: item.prova_info.nota_alvo_ss,
-              notaAlvoMs: item.prova_info.nota_alvo_ms,
-              notaAlvoMm: item.prova_info.nota_alvo_mm,
-            }
-
-          : null,
-        origAula: item,
-      }))
-  }, [aulasHoje])
-
-  const currentSlot = nowPos.isWithinSchedule ? nowPos.slotIndex : -1
+  const classes = [...aulasHoje].sort((a, b) => a.start_slot - b.start_slot)
+  const tomorrow = new Date(`${date}T12:00:00`)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const tomorrowIso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`
+  const tasks = tarefasVincendas.filter(t => {
+    const deadline = t.data_limite?.slice(0, 10)
+    return deadline && (deadline === date || deadline === tomorrowIso || (!t.concluida && deadline < date))
+  })
+  const [expandedDate, setExpandedDate] = React.useState<string | null>(null)
+  const groups = [
+    { id: "overdue", label: "Atrasadas", items: tasks.filter(t => t.data_limite.slice(0, 10) < date) },
+    { id: "selected", label: isToday ? "Hoje" : "Na data selecionada", items: tasks.filter(t => t.data_limite.slice(0, 10) === date) },
+    { id: "tomorrow", label: "Amanhã", items: tasks.filter(t => t.data_limite.slice(0, 10) === tomorrowIso) },
+  ]
+  const nextClass = isToday && !now.late ? classes.find(a => a.status !== "cancelada" && a.start_slot > now.slotIndex) : undefined
+  const pending = tasks.filter(t => !t.concluida).length
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      {/* Bloco 1: Aulas de Hoje (Timeline com a cor original do fundo dos cards) */}
-      <section className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-card/60 border border-border shadow-sm">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-              <BookOpen className="size-5" />
-            </div>
-            <div className="flex flex-col truncate">
-              <h2 className="text-base font-bold tracking-tight text-foreground leading-tight truncate">
-                {isToday ? "Aulas de Hoje" : "Aulas"}
-              </h2>
-              <p className="text-xs text-muted-foreground font-medium truncate">
-                {friendlyDate} • {sortedClasses.length} {sortedClasses.length === 1 ? "aula" : "aulas"}
-              </p>
-            </div>
+    <div className="daily-agenda flex min-w-0 flex-col gap-6 pb-20 md:pb-0">
+      <DaySelector selectedDate={date} onSelectDate={onSelectDate} onResetToday={onResetToday} />
+      {isInitialLoading ? <div role="status" className="space-y-3">
+        <span className="text-sm text-muted-foreground">Carregando sua agenda…</span>
+        <div className="h-28 rounded-3xl bg-card motion-safe:animate-pulse" />
+        <div className="h-28 rounded-3xl bg-card motion-safe:animate-pulse" />
+      </div> : unavailable ? null : <>
+        {loading && <p role="status" className="text-xs text-muted-foreground">Atualizando agenda…</p>}
+        <section aria-labelledby="daily-classes" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 id="daily-classes" className="text-base font-semibold tracking-tight">Suas aulas</h2>
+            <span className="text-xs tabular-nums text-muted-foreground">{classes.length} {classes.length === 1 ? "aula" : "aulas"}</span>
           </div>
-
-          <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl border border-border shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
-              onClick={() => onNavigateDay && onNavigateDay(-1)}
-              title="Dia anterior"
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 rounded-lg text-muted-foreground hover:text-foreground"
-              onClick={() => onNavigateDay && onNavigateDay(+1)}
-              title="Próximo dia"
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
-
-        {sortedClasses.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-6 py-12 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted/40">
-              <CalendarDays className="size-6 text-muted-foreground" aria-hidden />
-            </div>
-            <p className="text-sm font-medium text-foreground">Nenhuma aula hoje</p>
-            <p className="text-xs text-muted-foreground">Sem compromissos acadêmicos agendados.</p>
-          </div>
-        ) : (
-          <ol className="relative flex flex-col gap-5 pl-6 mt-1">
-            {/* Linha vertical continua do timeline */}
-            <span className="absolute left-[7px] top-2 bottom-2 w-px bg-border" aria-hidden />
-
-            {sortedClasses.map((cls) => {
-              const todayIso = getTodayLocalDateString()
-              const isFutureDay = selectedDateIso ? selectedDateIso > todayIso : !isToday
-              const isPastDay = selectedDateIso ? selectedDateIso < todayIso : false
-
-              const isPast = isToday
-                ? currentSlot >= 0 && cls.startSlot + cls.span <= currentSlot
-                : isPastDay
-
-              const isNow = isToday
-                ? currentSlot >= 0 &&
-                  cls.startSlot <= currentSlot &&
-                  cls.startSlot + cls.span > currentSlot
-                : false
-
-              return (
-                <li key={cls.id} className="relative">
-                  {/* Ponto do timeline */}
-                  <span
-                    className={`absolute -left-[22px] top-2 flex size-4 items-center justify-center rounded-full border-2 ${
-                      isNow
-                        ? "border-red-500 bg-red-500"
-                        : isPast
-                        ? "border-border bg-muted"
-                        : "border-primary bg-card"
-                    }`}
-                    aria-hidden
-                  >
-                    {isNow && (
-                      <span className="absolute inline-flex size-4 animate-ping rounded-full bg-red-500 opacity-75" />
-                    )}
+          {classes.length === 0 ? <div className="rounded-[22px] border border-border/40 bg-card/60 px-5 py-4">
+            <CalendarDays className="mb-3 size-5 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">Nenhuma aula neste dia</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Um espaço para estudar no seu ritmo.</p>
+          </div> : <ol className="space-y-3">
+            {classes.map((aula, index) => {
+              const cancelled = aula.status === "cancelada"
+              const live = isToday && !cancelled && now.isWithinSchedule && now.slotIndex >= aula.start_slot && now.slotIndex < aula.start_slot + aula.span
+              const ended = isToday && (now.late || now.slotIndex >= aula.start_slot + aula.span)
+              const upcoming = aula === nextClass
+              return <li key={`${aula.disciplina_id}-${aula.start_slot}`} className="item-enter" style={{ animationDelay: `${Math.min(index, 8) * 25}ms` }}>
+                <button type="button" onClick={() => onSelectAula?.(aula)}
+                  className={cn("shell-touch flex min-h-20 w-full items-start gap-4 rounded-[22px] border border-border/40 bg-card/70 p-4 text-left shadow-xs active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-ring", ended && "bg-muted/40 text-muted-foreground shadow-none", (live || upcoming) && "ring-1 ring-ring/40")}>
+                  <time className="w-12 shrink-0 pt-0.5 text-sm font-semibold tabular-nums">{TIME_SLOTS[aula.start_slot] || aula.horario_inicio}</time>
+                  <span className="mt-1 h-10 w-0.5 shrink-0 rounded-full bg-muted-foreground/40" style={aula.cor ? { backgroundColor: aula.cor } : undefined} />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block text-[15px] font-medium leading-snug tracking-tight", cancelled && "text-muted-foreground line-through")}>{aula.disciplina_nome}</span>
+                    <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3 shrink-0" aria-hidden="true" />{aula.sala || "Local não informado"}</span>
+                    <span className="flex flex-wrap gap-2 text-xs font-medium empty:hidden [&:not(:empty)]:mt-2">
+                      {upcoming && <span className="rounded-full bg-muted px-2 py-1">Próxima aula</span>}
+                      {ended && !cancelled && <span className="text-muted-foreground">Encerrada</span>}
+                      {live && <span className="rounded-full bg-foreground/10 px-2 py-1">Agora</span>}
+                      {cancelled && <span className="rounded-full bg-muted px-2 py-1 text-muted-foreground">Cancelada</span>}
+                      {aula.tem_prova && <span className="rounded-full bg-amber-500/10 px-2 py-1 text-amber-600 dark:text-amber-400">Prova{aula.prova_info ? ` · ${aula.prova_info.nome}` : ""}</span>}
+                    </span>
                   </span>
-
-                  {/* Rotulo do Horario */}
-                  <div className="mb-1.5 flex items-center gap-2 text-xs font-bold tabular-nums text-muted-foreground">
-                    {TIME_SLOTS[cls.startSlot] || cls.acronym}
-                    {isNow && (
-                      <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-red-400">
-                        AGORA
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Card com a cor de fundo original e suporte completo a cancelamento */}
-                  <div className={isPast ? "opacity-60" : ""}>
-                    <SmartClassCell
-                      cls={cls}
-                      variant="timeline"
-                      onClick={() => onSelectAula && onSelectAula(cls.origAula)}
-                    />
-                  </div>
-                </li>
-              )
+                </button>
+              </li>
             })}
-          </ol>
-        )}
-      </section>
-
-      {/* Bloco 2: Bandeja Retrátil Minimalista de Tarefas (Cabeçalho com layout fixo sem shift) */}
-      <section className="flex flex-col gap-2">
-        {/* Cabeçalho Retrátil com altura e estrutura estáveis */}
-        <button
-          type="button"
-          onClick={() => setIsTasksOpen((prev) => !prev)}
-          className="flex items-center justify-between w-full h-12 py-2 px-1 text-left hover:opacity-80 transition-opacity"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 shrink-0">
-              <AlertTriangle className="size-4" />
-            </div>
-            <div className="flex items-center gap-2 truncate">
-              <h2 className="text-base font-bold tracking-tight text-foreground truncate">
-                Tarefas do Dia
-              </h2>
-              {countAtrasadas > 0 && (
-                <span className="shrink-0 text-[10px] font-bold text-rose-400 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full">
-                  {countAtrasadas} {countAtrasadas === 1 ? "atrasada" : "atrasadas"}
-                </span>
-              )}
-            </div>
+          </ol>}
+        </section>
+        <section aria-labelledby="daily-tasks" className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <div><h2 id="daily-tasks" className="text-base font-semibold tracking-tight">Para fazer</h2><p className="mt-1 text-xs text-muted-foreground">{isToday ? "Hoje, amanhã e pendências." : "Prazos em torno da data selecionada."}</p></div>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{pending} {pending === 1 ? "pendente" : "pendentes"}</span>
           </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-              {tarefasPendentes.length}
-            </span>
-            <div className="text-muted-foreground flex items-center justify-center size-5">
-              {isTasksOpen ? (
-                <ChevronUp className="size-4" />
-              ) : (
-                <ChevronDown className="size-4" />
-              )}
-            </div>
-          </div>
-        </button>
-
-
-        {/* Conteúdo Expansível da Bandeja com Cards parecidos aos das matérias */}
-        {isTasksOpen && (
-          <div className="flex flex-col gap-2.5 pt-1">
-            {tarefasDoDia.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-border">
-                <CheckCircle2 className="size-7 text-emerald-500/60 mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">
-                  Nenhuma tarefa agendada para este dia!
-                </p>
-              </div>
-            ) : (
-              tarefasDoDia.map((tarefa) => {
-                const contextColors: Record<string, string> = {
-                  ACADEMICO: "#059669",
-                  PROFISSIONAL: "#6366F1",
-                  PESSOAL: "#F43F5E",
-                }
-                const accentColor = contextColors[tarefa.contexto] || "#6366F1"
-                const isDone = tarefa.concluida
-
-                const taskDate = tarefa.data_limite ? tarefa.data_limite.split("T")[0] : ""
-                const isDueOnTarget = taskDate === targetDateIso
-                const isDueTomorrow = taskDate === tomorrowIso
-                const isPastDue = !isDone && (tarefa.esta_atrasada || (taskDate !== "" && taskDate < targetDateIso))
-
-                const badgeStyle = isDone
-                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                  : isPastDue
-                  ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-                  : isDueOnTarget
-                  ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                  : "bg-sky-500/15 text-sky-400 border-sky-500/30"
-
-                const scoreColor =
-                  tarefa.score_urgencia > 30
-                    ? "text-rose-400 bg-rose-500/10 border-rose-500/20"
-                    : tarefa.score_urgencia >= 5
-                    ? "text-amber-400 bg-amber-500/10 border-amber-500/20"
-                    : "text-sky-400 bg-sky-500/10 border-sky-500/20"
-
-                return (
-                  <div
-                    key={tarefa.id}
-                    onClick={() => onSelectTask && onSelectTask(tarefa)}
-                    className={`relative flex items-center justify-between gap-3 p-3.5 pl-4 rounded-xl border border-border bg-card/80 hover:bg-card transition-all cursor-pointer ${
-                      isDone ? "opacity-60" : ""
-                    }`}
-                  >
-                    {/* Barra lateral colorida de urgência (igual às matérias) */}
-                    <span
-                      className="absolute inset-y-0 left-0 w-1.5 rounded-l-xl"
-                      style={{ backgroundColor: accentColor }}
-                      aria-hidden
-                    />
-
-                    <div className="flex items-center gap-3 min-w-0 pl-1">
-                      <span
-                        className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeStyle}`}
-                      >
-                        {isDone
-                          ? "CONCLUÍDA"
-                          : isPastDue
-                          ? "ATRASADA"
-                          : isDueOnTarget
-                          ? "HOJE"
-                          : isDueTomorrow
-                          ? "AMANHÃ"
-                          : "VINCENDA"}
-                      </span>
-                      <span className={`text-sm font-semibold text-foreground truncate ${isDone ? "line-through text-muted-foreground" : ""}`}>
-                        {tarefa.titulo}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${scoreColor}`}
-                      >
-                        Score: {tarefa.score_urgencia}
-                      </span>
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        )}
-      </section>
+          {tasks.length === 0 ? <div className="flex items-center gap-3 rounded-3xl border border-dashed border-border p-5">
+            <CheckCircle2 className="size-6 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div><p className="text-sm font-medium">Tudo tranquilo por aqui</p><p className="mt-1 text-xs text-muted-foreground">Nenhuma tarefa com prazo neste período.</p></div>
+          </div> : <div className="space-y-5">{groups.filter(group => group.items.length > 0).map(group => {
+            const collapsible = group.id === "overdue" && group.items.length > 3
+            const expanded = !collapsible || expandedDate === date
+            return <section key={group.id} aria-label={group.label} className="space-y-3">
+              {collapsible ? <button type="button" aria-expanded={expanded} aria-controls="overdue-items"
+                onClick={() => setExpandedDate(expanded ? null : date)}
+                className="shell-touch flex min-h-11 w-full items-center justify-between rounded-xl bg-muted px-3 text-sm font-medium">
+                <span id={`tasks-${group.id}`}>{group.label} · {group.items.length}</span><span>{expanded ? "Recolher" : "Ver tarefas"}</span>
+              </button> : <h3 id={`tasks-${group.id}`} className="flex items-center justify-between text-sm font-medium">
+                {group.label}<span className="tabular-nums text-muted-foreground">{group.items.length}</span>
+              </h3>}
+              {expanded && <div id={group.id === "overdue" ? "overdue-items" : undefined} className="space-y-3">{group.items.map((tarefa, index) => tarefa.task && onToggleTask ?
+                <TaskCard compact key={tarefa.id} index={index} task={{ ...tarefa.task, status: tarefa.concluida ? "CONCLUIDA" : "PENDENTE" }}
+                  onSelect={() => onSelectTask?.(tarefa)} onToggle={onToggleTask} onEdit={onEditTask} onDelete={onDeleteTask} /> :
+                <button key={tarefa.id} type="button" onClick={() => onSelectTask?.(tarefa)} className="shell-touch min-h-16 w-full rounded-3xl border border-border/40 bg-card p-4 text-left text-sm font-medium">{tarefa.titulo}</button>
+              )}</div>}
+            </section>
+          })}</div>}
+        </section>
+      </>}
     </div>
   )
 }
