@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Check, Clock, Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { daysUntil, deadlineLabel, CONTEXT_LABELS, type Task } from "@/lib/tasks"
+import { daysUntil, deadlineLabel, type Task } from "@/lib/tasks"
 import { ContextBadge, DeadlineBadge, DisciplineTag, EffortMeter } from "@/components/task-badges"
 
 type TaskCardProps = {
@@ -73,7 +73,7 @@ export function TaskCard({ task, disciplineName, disciplineColor, index = 0, com
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {task.context === "ACADEMICO" && disciplineName
                 ? <DisciplineTag discipline={disciplineName} color={disciplineColor} />
-                : compact ? <span className="text-xs text-muted-foreground">{CONTEXT_LABELS[task.context]}</span> : <ContextBadge context={task.context} />}
+                : <ContextBadge context={task.context} />}
               {!task.deadline && <span className="text-xs text-muted-foreground">Sem prazo</span>}
               {task.deadline && <span className="flex items-center gap-1 tabular-nums">
                 <Clock className="size-3 text-muted-foreground" aria-hidden="true" />

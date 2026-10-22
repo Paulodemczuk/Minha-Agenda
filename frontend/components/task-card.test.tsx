@@ -6,6 +6,14 @@ import type { Task } from "@/lib/tasks"
 const task: Task = { id: "task-1", title: "Revisar cálculo", context: "ACADEMICO", effort: 3, score: 5, status: "PENDENTE" }
 const props = { task, onToggle: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() }
 
+test.each(["PESSOAL", "PROFISSIONAL", "ACADEMICO"] as const)("card compacto preserva o selo colorido de %s", context => {
+  const { container } = render(<><TaskCard {...props} task={{ ...task, context }} /><TaskCard {...props} task={{ ...task, context }} compact /></>)
+  const cards = container.querySelectorAll("article")
+  const label = context === "PESSOAL" ? "Pessoal" : context === "PROFISSIONAL" ? "Profissional" : "Acadêmico"
+  const badge = (card: Element) => Array.from(card.querySelectorAll("span")).find(span => span.textContent === label)!
+  expect(badge(cards[1]).className).toBe(badge(cards[0]).className)
+})
+
 test("um toque conclui sem abrir detalhes e bloqueia envios concorrentes", async () => {
   let finish!: () => void
   const onToggle = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))

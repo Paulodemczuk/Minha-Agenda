@@ -3,9 +3,24 @@ import { expect, test, vi } from "vitest"
 import AgendaPage from "./page"
 import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
+import { fetchTarefasApi } from "@/lib/tasks-api"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
-vi.mock("@/lib/tasks-api", () => ({ fetchTarefasApi: async () => [] }))
+vi.mock("@/lib/tasks-api", () => ({ fetchTarefasApi: vi.fn(async () => []), fetchDisciplinasMapApi: async () => ({ d1: { id: "d1", nome: "Cálculo", cor: "#8b5cf6" } }) }))
+
+test("lista da Agenda exibe nome e cor da disciplina sem abrir detalhes", async () => {
+  clearCache()
+  const today = getTodayLocalDateString()
+  vi.mocked(fetchTarefasApi).mockResolvedValueOnce([{ id: "t1", titulo: "Revisar matéria", contexto: "ACADEMICO", disciplina_id: "d1", data_limite: today, esforco: 3, status: "PENDENTE", created_at: today, updated_at: today }])
+  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ aulas_hoje: [], tarefas_vincendas: [] })))
+  try {
+    render(<AgendaPage />)
+    const badge = await screen.findByText("Cálculo")
+    expect(badge.style.backgroundColor).toBe("rgba(139, 92, 246, 0.125)")
+    expect(screen.getByText("Revisar matéria")).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull()
+  } finally { vi.unstubAllGlobals() }
+})
 
 test("cancelamento permanece no card diário e no cache após revalidar a agenda", async () => {
   clearCache()

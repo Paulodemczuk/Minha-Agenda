@@ -3,6 +3,7 @@
 import * as React from "react"
 import { CalendarDays, CheckCircle2, MapPin } from "lucide-react"
 import { TaskCard } from "@/components/task-card"
+import { ContextBadge, DisciplineTag } from "@/components/task-badges"
 import { DaySelector } from "@/components/day-selector"
 import { TIME_SLOTS, getNowSlotPosition } from "@/lib/schedule"
 import { getTodayLocalDateString, type Task } from "@/lib/tasks"
@@ -47,6 +48,8 @@ export interface AgendaTarefaItem {
   vence_amanha: boolean
   concluida: boolean
   task?: Task
+  disciplina_nome?: string
+  disciplina_cor?: string
 }
 
 interface TodayAgendaProps {
@@ -159,8 +162,14 @@ export function TodayAgenda({ aulasHoje, tarefasVincendas, selectedDateIso, isTo
               </h3>}
               {expanded && <div id={group.id === "overdue" ? "overdue-items" : undefined} className="space-y-3">{group.items.map((tarefa, index) => tarefa.task && onToggleTask ?
                 <TaskCard compact key={tarefa.id} index={index} task={{ ...tarefa.task, status: tarefa.concluida ? "CONCLUIDA" : "PENDENTE" }}
+                  disciplineName={tarefa.disciplina_nome} disciplineColor={tarefa.disciplina_cor}
                   onSelect={() => onSelectTask?.(tarefa)} onToggle={onToggleTask} onEdit={onEditTask} onDelete={onDeleteTask} /> :
-                <button key={tarefa.id} type="button" onClick={() => onSelectTask?.(tarefa)} className="shell-touch min-h-16 w-full rounded-3xl border border-border/40 bg-card p-4 text-left text-sm font-medium">{tarefa.titulo}</button>
+                <button key={tarefa.id} type="button" onClick={() => onSelectTask?.(tarefa)} className="shell-touch min-h-16 w-full rounded-3xl border border-border/40 bg-card p-4 text-left text-sm font-medium">
+                  <span className="block">{tarefa.titulo}</span>{" "}
+                  <span className="mt-2 block">{tarefa.contexto === "ACADEMICO" && tarefa.disciplina_nome
+                    ? <DisciplineTag discipline={tarefa.disciplina_nome} color={tarefa.disciplina_cor} />
+                    : <ContextBadge context={tarefa.contexto as Task["context"]} />}</span>
+                </button>
               )}</div>}
             </section>
           })}</div>}

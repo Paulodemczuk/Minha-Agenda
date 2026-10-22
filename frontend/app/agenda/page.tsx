@@ -14,7 +14,7 @@ import { type ScheduleClass, getWeekDatesForOffset, WEEK_DAYS } from "@/lib/sche
 import { getApiBase } from "@/lib/api-config"
 import { clearCache, getCachedData, isCacheFresh, setCachedData, useCacheInvalidation, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString, type Task, type TaskContext } from "@/lib/tasks"
-import { atualizarTarefaApi, deletarTarefaApi, fetchTarefasApi } from "@/lib/tasks-api"
+import { atualizarTarefaApi, deletarTarefaApi, fetchTarefasApi, fetchDisciplinasMapApi, type DisciplinaItem } from "@/lib/tasks-api"
 
 const LOCAL_STORAGE_ABSENCES_KEY = "minha_agenda_faltas_registradas"
 
@@ -301,6 +301,17 @@ export default function AgendaPage() {
           mergedTarefas = Array.from(taskMap.values())
         }
 
+        if (mergedTarefas.some(t => t.contexto === "ACADEMICO" && t.task?.discipline)) {
+          const cachedMap = getCachedData<Record<string, DisciplinaItem>>("disciplinas_map")
+          const freshMap = cachedMap && isCacheFresh("disciplinas_map")
+          const disciplinesMap = freshMap ? cachedMap : await fetchDisciplinasMapApi()
+          if (version !== requestVersion.current) return
+          if (!freshMap) setCachedData("disciplinas_map", disciplinesMap)
+          mergedTarefas = mergedTarefas.map(t => {
+            const discipline = t.contexto === "ACADEMICO" && t.task?.discipline ? disciplinesMap[t.task.discipline] : undefined
+            return { ...t, disciplina_nome: discipline?.nome, disciplina_cor: discipline?.cor }
+          })
+        }
         setTarefasVincendas(mergedTarefas)
 
         const registeredAbsences = getStoredRegisteredAbsences()
