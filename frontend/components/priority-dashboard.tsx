@@ -387,7 +387,7 @@ export function PriorityDashboard() {
                       : "bg-primary/10 border-primary/20 text-primary"
                   }`}
                 >
-                  {metrics.pending} pendentes
+                  {metrics.pending} {metrics.pending === 1 ? "pendente" : "pendentes"}
                 </span>
 
                 {metrics.overdue > 0 && (
