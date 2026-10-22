@@ -10,32 +10,30 @@ export function FloatingActionButton({ onTaskCreated }: { onTaskCreated?: () => 
   const [isOpen, setIsOpen] = React.useState(false)
 
   const handleCreateTask = async (draft: TaskDraft) => {
-    try {
-      const payload = {
-        titulo: draft.title,
-        descricao: draft.description || null,
-        contexto: draft.context,
-        esforco: draft.effort,
-        data_limite: draft.deadline || null,
-        disciplina_id: draft.discipline_id || null,
-      }
+    const payload = {
+      titulo: draft.title,
+      descricao: draft.description || null,
+      contexto: draft.context,
+      esforco: draft.effort,
+      data_limite: draft.deadline || null,
+      disciplina_id: draft.discipline_id || null,
+    }
 
-      const res = await fetch(`${getApiBase()}/tarefas/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      })
+    const res = await fetch(`${getApiBase()}/tarefas/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
 
-      if (res.ok) {
-        clearCache("dashboard_tasks")
-        clearCache("agenda_resumo")
-        if (onTaskCreated) {
-          onTaskCreated()
-        }
-        setIsOpen(false)
+    if (!res.ok) throw new Error("Não foi possível criar a tarefa. Tente novamente.")
+
+    if (res.ok) {
+      clearCache("dashboard_tasks")
+      clearCache("agenda_resumo")
+      if (onTaskCreated) {
+        onTaskCreated()
       }
-    } catch (e) {
-      console.error("Erro ao criar tarefa via FAB:", e)
+      setIsOpen(false)
     }
   }
 
@@ -43,7 +41,7 @@ export function FloatingActionButton({ onTaskCreated }: { onTaskCreated?: () => 
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] right-4 z-30 flex size-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl transition-all active:scale-95 hover:bg-indigo-500 hover:scale-105 md:bottom-6 md:right-6"
+        className="shell-fab shell-touch fixed right-[max(1rem,env(safe-area-inset-right,0px))] z-30 flex size-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-lg active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:bottom-6 md:right-6"
         aria-label="Criar Nova Tarefa"
       >
         <Plus className="size-7" />

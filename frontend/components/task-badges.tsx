@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils"
 import { CONTEXT_LABELS, type TaskContext } from "@/lib/tasks"
 
 const CONTEXT_STYLES: Record<TaskContext, string> = {
-  PROFISSIONAL: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
-  ACADEMICO: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  PESSOAL: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+  PROFISSIONAL: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
+  ACADEMICO: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+  PESSOAL: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
 }
 
 export function ContextBadge({ context }: { context: TaskContext }) {
@@ -52,7 +52,7 @@ export function DeadlineBadge({
         overdue
           ? "bg-destructive/15 text-destructive border-destructive/30"
           : today
-            ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+            ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
             : "bg-muted text-muted-foreground border-border/40",
       )}
     >
@@ -68,9 +68,9 @@ export function DisciplineTag({ discipline, color }: { discipline: string; color
         style={{
           backgroundColor: `${color}20`,
           borderColor: `${color}45`,
-          color: color,
+          color: "var(--foreground)",
         }}
-        className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium shadow-sm transition-all"
+        className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium shadow-sm transition-[transform,opacity]"
       >
         {discipline}
       </span>
@@ -78,7 +78,7 @@ export function DisciplineTag({ discipline, color }: { discipline: string; color
   }
 
   return (
-    <span className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
+    <span className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
       {discipline}
     </span>
   )

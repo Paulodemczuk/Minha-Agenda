@@ -2,18 +2,14 @@
 
 import * as React from "react"
 import {
-  AlertCircle,
-  BookOpen,
-  Briefcase,
   CheckCircle2,
   Clock,
   Flame,
   Pencil,
   RotateCcw,
   Trash2,
-  User,
-  X,
 } from "lucide-react"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
@@ -35,9 +31,9 @@ type TaskBottomSheetProps = {
   disciplineColor?: string
   open: boolean
   onClose: () => void
-  onToggle: (id: string) => void
+  onToggle: (id: string) => void | Promise<void>
   onEdit: (task: Task) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => void | Promise<void>
 }
 
 const CONTEXT_BAR_COLORS: Record<string, string> = {
@@ -56,22 +52,22 @@ export function TaskBottomSheet({
   onEdit,
   onDelete,
 }: TaskBottomSheetProps) {
-  const [confirmingToggle, setConfirmingToggle] = React.useState(false)
+  const [pending, setPending] = React.useState(false)
+  const busy = React.useRef(false)
+  const [error, setError] = React.useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = React.useState(false)
 
-  const toggleTimerRef = React.useRef<NodeJS.Timeout | null>(null)
   const deleteTimerRef = React.useRef<NodeJS.Timeout | null>(null)
 
   React.useEffect(() => {
-    setConfirmingToggle(false)
+    setError(null)
     setConfirmingDelete(false)
     return () => {
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
       if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
     }
   }, [open, task])
 
-  if (!open || !task) return null
+  if (!task) return null
 
   const done = task.status === "CONCLUIDA"
   const level = urgencyLevel(task)
@@ -79,27 +75,21 @@ export function TaskBottomSheet({
   const isOverdue = !done && diff !== undefined && diff < 0
   const isToday = !done && diff !== undefined && diff === 0
 
-  const handleToggle = () => {
-    if (confirmingToggle) {
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
-      setConfirmingToggle(false)
-      onToggle(task.id)
-      onClose()
-    } else {
-      setConfirmingToggle(true)
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
-      toggleTimerRef.current = setTimeout(() => {
-        setConfirmingToggle(false)
-      }, 3000)
-    }
+  async function run(action: (id: string) => void | Promise<void>) {
+    if (busy.current || !task) return
+    busy.current = true
+    setPending(true)
+    setError(null)
+    try { await action(task.id); onClose() }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a tarefa.") }
+    finally { busy.current = false; setPending(false) }
   }
 
   const handleDelete = () => {
     if (confirmingDelete) {
       if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
       setConfirmingDelete(false)
-      onDelete(task.id)
-      onClose()
+      void run(onDelete)
     } else {
       setConfirmingDelete(true)
       if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
@@ -126,22 +116,14 @@ export function TaskBottomSheet({
     : ""
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      {/* Backdrop com desfoque */}
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Container Responsivo: Bottom Sheet em Mobile, Modal no Desktop com Barra de Cor no Topo */}
-      <div className="relative z-50 w-full max-w-lg overflow-hidden rounded-t-2xl sm:rounded-2xl border border-border bg-card shadow-2xl transition-all duration-200 flex flex-col max-h-[90vh]">
+    <BottomSheet dismissible={!pending} open={open} onOpenChange={(next) => { if (!next) onClose() }} title={task.title}>
         {/* Barra de Destaque Colorida no Topo (Accent Bar) */}
         <div
           style={accentColorStyle}
           className={cn("h-1.5 w-full shrink-0", accentColorClass)}
         />
 
-        <div className="p-6 flex flex-col gap-5 overflow-y-auto">
+        <div className="flex flex-col gap-5 pt-4">
           {/* Header com badges e fechar */}
           <div className="flex items-center justify-between border-b border-border/50 pb-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -161,20 +143,10 @@ export function TaskBottomSheet({
               />
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <X className="size-4" />
-            </button>
           </div>
 
           {/* Título e Descrição Completa */}
           <div className="flex flex-col gap-2">
-            <h2 className={cn("text-lg font-bold text-foreground tracking-tight", done && "line-through text-muted-foreground font-normal")}>
-              {task.title}
-            </h2>
             {task.description ? (
               <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
                 {task.description}
@@ -211,30 +183,21 @@ export function TaskBottomSheet({
             </div>
           </div>
 
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {/* Botões de Ação sem o texto "(2x)" */}
           <div className="flex flex-col gap-2 pt-2 border-t border-border/50 sm:flex-row sm:justify-end">
             {/* Botão de Concluir / Desconcluir */}
             <Button
               type="button"
-              variant={confirmingToggle ? "default" : done ? "outline" : "default"}
-              onClick={handleToggle}
+              disabled={pending}
+              variant={done ? "outline" : "default"}
+              onClick={() => void run(onToggle)}
               className={cn(
-                "w-full sm:w-auto font-semibold transition-all",
-                confirmingToggle
-                  ? done
-                    ? "bg-amber-500 hover:bg-amber-600 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : done
-                    ? "border-amber-500/40 text-amber-400 hover:bg-amber-500/10"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white",
+                "w-full sm:w-auto font-semibold transition-[transform,opacity]",
+                done ? "text-muted-foreground" : "bg-foreground text-background",
               )}
             >
-              {confirmingToggle ? (
-                <>
-                  <AlertCircle className="size-4 mr-1.5" />
-                  {done ? "Confirmar Reabertura?" : "Confirmar Conclusão?"}
-                </>
-              ) : done ? (
+              {done ? (
                 <>
                   <RotateCcw className="size-4 mr-1.5" />
                   Desconcluir Tarefa
@@ -250,6 +213,7 @@ export function TaskBottomSheet({
             {/* Botão de Editar */}
             <Button
               type="button"
+              disabled={pending}
               variant="outline"
               onClick={handleEdit}
               className="w-full sm:w-auto"
@@ -261,10 +225,11 @@ export function TaskBottomSheet({
             {/* Botão de Excluir */}
             <Button
               type="button"
+              disabled={pending}
               variant={confirmingDelete ? "destructive" : "outline"}
               onClick={handleDelete}
               className={cn(
-                "w-full sm:w-auto font-semibold transition-all",
+                "w-full sm:w-auto font-semibold transition-[transform,opacity]",
                 !confirmingDelete && "border-destructive/40 text-destructive hover:bg-destructive/10",
               )}
             >
@@ -273,7 +238,6 @@ export function TaskBottomSheet({
             </Button>
           </div>
         </div>
-      </div>
-    </div>
+    </BottomSheet>
   )
 }
