@@ -109,7 +109,7 @@ export default function HorariosPage() {
   }
 
   const [classes, setClasses] = useState<ScheduleClass[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(true)
 
   // Estado do dia selecionado no seletor mobile (inicia no dia atual ou Segunda)
   const [selectedDayKey, setSelectedDayKey] = useState<WeekDay>(todayKey)
@@ -125,6 +125,7 @@ export default function HorariosPage() {
 
   // 1. Recalcular dinamicamente qual semestre e disciplinas correspondem a semana exibida
   const loadDataForWeek = async () => {
+    setLoading(true)
     try {
       const list = await fetchSemestersCached()
       const semList: ApiSemester[] = list.map((s) => ({
@@ -446,7 +447,7 @@ export default function HorariosPage() {
                 Grade de aulas
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
-                {activeSemester
+                {loading ? "Carregando informações do semestre..." : activeSemester
                   ? `Horários das disciplinas · Semestre ${activeSemester.nome}`
                   : "Semestre: Recesso / Sem aulas"}
               </p>
@@ -552,7 +553,7 @@ export default function HorariosPage() {
         </header>
 
         {loading ? (
-          <div className="py-16 text-center text-sm text-muted-foreground">
+          <div role="status" className="py-16 text-center text-sm text-muted-foreground">
             Carregando grade de horários da UnB...
           </div>
         ) : (
