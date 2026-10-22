@@ -1,9 +1,9 @@
 "use client"
 
-import * as React from "react"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Award, BookOpen, ChevronRight, Clock, GraduationCap, X } from "lucide-react"
+import { BookOpen, ChevronRight, Clock, GraduationCap } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface AcademicNavSheetProps {
@@ -35,44 +35,9 @@ const ACADEMIC_ITEMS = [
 export function AcademicNavSheet({ isOpen, onClose }: AcademicNavSheetProps) {
   const pathname = usePathname()
 
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden"
-    } else {
-      document.body.style.overflow = "unset"
-    }
-    return () => {
-      document.body.style.overflow = "unset"
-    }
-  }, [isOpen])
-
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
-      {/* Backdrop com Blur */}
-      <div
-        className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Sheet Content */}
-      <div className="relative z-10 w-full rounded-t-2xl border-t border-border bg-card p-5 shadow-2xl transition-all duration-200">
-        <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-4">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="size-5 text-emerald-500" />
-            <h3 className="text-base font-semibold text-foreground">Módulo Acadêmico UnB</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label="Fechar menu"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+    <BottomSheet id="academic-navigation" open={isOpen} onOpenChange={(open) => { if (!open) onClose() }}
+      title="Módulo Acadêmico UnB" description="Disciplinas, semestres e horários em um só lugar.">
         {/* Opções Acadêmicas */}
         <div className="flex flex-col gap-2">
           {ACADEMIC_ITEMS.map((item) => {
@@ -84,8 +49,9 @@ export function AcademicNavSheet({ isOpen, onClose }: AcademicNavSheetProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-between rounded-xl p-3.5 transition-all border",
+                  "shell-touch flex min-h-11 items-center justify-between rounded-xl p-3.5 border active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out",
                   isActive
                     ? "border-emerald-500/40 bg-emerald-500/10 text-foreground"
                     : "border-border/60 bg-muted/30 hover:bg-muted text-foreground"
@@ -108,7 +74,6 @@ export function AcademicNavSheet({ isOpen, onClose }: AcademicNavSheetProps) {
             )
           })}
         </div>
-      </div>
-    </div>
+    </BottomSheet>
   )
 }

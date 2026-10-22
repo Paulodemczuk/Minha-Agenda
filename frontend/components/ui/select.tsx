@@ -1,100 +1,55 @@
+"use client"
+
 import * as React from "react"
+import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-interface SelectContextProps {
-  value: string
-  onValueChange: (value: string) => void
-  open: boolean
-  setOpen: (open: boolean) => void
+// Supply labels before the popup mounts, so saved IDs never appear as labels.
+function collectItems(children: React.ReactNode): { value: string; label: React.ReactNode }[] {
+  return React.Children.toArray(children).flatMap(child => {
+    if (!React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) return []
+    if (child.type === SelectItem) return [{ value: child.props.value!, label: child.props.children }]
+    return collectItems(child.props.children)
+  })
 }
 
-const SelectContext = React.createContext<SelectContextProps>({
-  value: "",
-  onValueChange: () => {},
-  open: false,
-  setOpen: () => {},
-})
-
-export function Select({
-  value,
-  onValueChange,
-  children,
-}: {
+export function Select({ value, onValueChange, children }: {
   value: string
   onValueChange: (value: string) => void
   children: React.ReactNode
 }) {
-  const [open, setOpen] = React.useState(false)
-
-  return (
-    <SelectContext.Provider value={{ value, onValueChange, open, setOpen }}>
-      <div className="relative inline-block text-left w-full sm:w-auto">{children}</div>
-    </SelectContext.Provider>
-  )
+  return <SelectPrimitive.Root value={value || null} items={collectItems(children)}
+    onValueChange={next => { if (next !== null) onValueChange(next) }}>
+    {children}
+  </SelectPrimitive.Root>
 }
 
-export function SelectTrigger({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ctx = React.useContext(SelectContext)
-  return (
-    <button
-      type="button"
-      onClick={() => ctx.setOpen(!ctx.open)}
-      className={cn(
-        "inline-flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-1 focus:ring-ring",
-        className
-      )}
-    >
-      {children}
-      <ChevronDown className="size-4 opacity-50" />
-    </button>
-  )
+export function SelectTrigger({ children, className, ...props }: React.ComponentProps<"button">) {
+  return <SelectPrimitive.Trigger {...props} className={cn(
+    "inline-flex min-h-11 h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-1 focus:ring-ring", className)}>
+    {children}<SelectPrimitive.Icon><ChevronDown className="size-4 opacity-50" /></SelectPrimitive.Icon>
+  </SelectPrimitive.Trigger>
 }
 
 export function SelectValue({ placeholder }: { placeholder?: string }) {
-  const ctx = React.useContext(SelectContext)
-  return <span>{ctx.value || placeholder}</span>
+  return <SelectPrimitive.Value placeholder={placeholder} />
 }
 
 export function SelectContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ctx = React.useContext(SelectContext)
-  if (!ctx.open) return null
-
-  return (
-    <>
-      <div className="fixed inset-0 z-40" onClick={() => ctx.setOpen(false)} />
-      <div
-        className={cn(
-          "absolute right-0 z-50 mt-1 min-w-[8rem] w-full overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md backdrop-blur-md",
-          className
-        )}
-      >
-        {children}
-      </div>
-    </>
-  )
+  return <SelectPrimitive.Portal><SelectPrimitive.Positioner className="z-50" sideOffset={4} alignItemWithTrigger={false}>
+    <SelectPrimitive.Popup className={cn("max-h-[var(--available-height)] min-w-[var(--anchor-width)] overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md", className)}>
+      {children}
+    </SelectPrimitive.Popup>
+  </SelectPrimitive.Positioner></SelectPrimitive.Portal>
 }
 
 export function SelectGroup({ children }: { children: React.ReactNode }) {
-  return <div>{children}</div>
+  return <SelectPrimitive.Group>{children}</SelectPrimitive.Group>
 }
 
 export function SelectItem({ value, children }: { value: string; children: React.ReactNode }) {
-  const ctx = React.useContext(SelectContext)
-  const isSelected = ctx.value === value
-
-  return (
-    <div
-      onClick={() => {
-        ctx.onValueChange(value)
-        ctx.setOpen(false)
-      }}
-      className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 px-2 text-xs outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
-        isSelected && "bg-accent font-semibold"
-      )}
-    >
-      {children}
-    </div>
-  )
+  return <SelectPrimitive.Item value={value} className="relative flex min-h-11 w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:font-semibold">
+    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+  </SelectPrimitive.Item>
 }
