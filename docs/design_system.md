@@ -7,7 +7,7 @@ Este documento padroniza a linguagem visual, paleta de cores, componentes de UI,
 ## 1. Fundamentos Visuais
 
 ### Tema Base
-* **Estilo Geral:** Modern Dark Mode com Neumorphism sutil e Glassmorphism.
+* **Estilo Geral:** Interface adaptável a claro, escuro e sistema, com superfícies e estados definidos por tokens semânticos. Paletas futuras são independentes da luminosidade.
 * **Fundo Principal (`Background`):** `bg-background` (`slate-950` / `oklch(0.141 0.005 285.823)`).
 * **Superfície dos Cards (`Card`):** `bg-card` (`slate-900/90` / `oklch(0.21 0.006 285.885)`) com efeito vidro `backdrop-blur-md`.
 * **Bordas (`Border`):** `border-border` (`slate-800` / `oklch(0.274 0.006 286.033)`).
@@ -90,8 +90,9 @@ Toda tela do Minha Agenda segue o mesmo esqueleto responsivo:
 * **2º Toque:** Executa a ação.
 
 ### Atualização Otimista (Optimistic UI)
-* Mutações de estado acontecem instantaneamente no React local, reordenando ou atualizando a tela sem recarregar a árvore DOM nem pular a barra de rolagem do usuário.
-* Atualização do backend acontece em segundo plano de forma silenciosa (`silent: true`).
+* Tarefas podem atualizar o estado local antes da resposta, com bloqueio de ações concorrentes e rollback local se a API rejeitar. Sucesso só é confirmado após a gravação.
+* Ações de aula aguardam a resposta antes de confirmar a mudança. Falhas parciais de cancelamento/reembolso ficam explícitas e preservam a falta não devolvida.
+* Revalidação mantém os itens na tela e indica consulta em andamento; paginação não concorre com a atualização da lista.
 
 ### Regra Híbrida de Auto-Omissão de Tarefas Concluídas
 * Mantém visíveis na visão "Todas" apenas tarefas concluídas cuja data de entrega seja hoje/futura OU que foram concluídas no dia de hoje.
@@ -121,5 +122,13 @@ O Minha Agenda foi desenhado utilizando **Variáveis CSS Nativas (`OKLCH`)** imp
 * `--accent` / `--accent-foreground`
 * `--destructive` / `--border` / `--input` / `--ring`
 
-Como todas as telas consomem estritamente essas variáveis do Shadcn UI/Tailwind CSS v4, a futura implementação do suporte a temas dinâmicos (ex: *OLED Midnight*, *Cyberpunk Neon*, *Nord Frost*, *Dracula*) dependerá apenas de redefinir estas variáveis no CSS, sem alterar uma única linha de código nos componentes JSX!
+### Contrato para evolução de temas
+
+Luminosidade e paleta são escolhas independentes. `agenda-theme` armazena somente `light`, `dark` ou `system`; as classes `.light`/`.dark` controlam luminosidade. Uma futura paleta poderá usar `data-palette` no elemento `html`, com suas variantes clara e escura e o fallback de `prefers-color-scheme`. Não reutilizar `agenda-theme` para nomes de paletas.
+
+Os componentes devem consumir tokens semânticos, sem escolher cores por nome ou usar `dark:text-*` para corrigir contraste. A navegação ativa usa `sidebar-accent`, `sidebar-accent-foreground` e `sidebar-border`. Status usam `success`/`warning` para texto e borda; fundos sólidos usam o respectivo `success-foreground`/`warning-foreground`. Ambos os pares possuem valores claros e escuros em `globals.css`.
+
+`--browser-theme-color` controla a cor da interface do navegador. O seletor sincroniza a meta `theme-color` com a preferência manual ou mudanças do sistema. A aplicação inicial da classe continua no `head`, antes da hidratação, para evitar flash de luminosidade.
+
+Ainda há cores fixas de contexto e disciplina em telas existentes. Migrá-las quando essas áreas forem modificadas; não presumir que toda a aplicação já aceita qualquer paleta. Critério de aceite de uma nova paleta: alterar tokens sem editar os componentes migrados, verificar contraste de texto/foco/seleção/estados em ambos os modos e manter cores de disciplinas legíveis como dados do usuário.
 

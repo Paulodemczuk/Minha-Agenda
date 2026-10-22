@@ -149,11 +149,11 @@ export default function SemestresPage() {
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                <h1 className="page-title">
                   Semestres Letivos
                 </h1>
                 <span
-                  className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground transition-all"
+                  className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground transition-[transform,opacity]"
                   suppressHydrationWarning
                 >
                   {mounted ? semesters.length : 0}

@@ -1,282 +1,102 @@
 "use client"
 
 import * as React from "react"
-import {
-  BookOpen,
-  Briefcase,
-  Check,
-  Clock,
-  Flame,
-  Pencil,
-  RotateCcw,
-  Trash2,
-  User,
-} from "lucide-react"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Check, Clock, Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import {
-  daysUntil,
-  deadlineLabel,
-  urgencyLevel,
-  type Task,
-} from "@/lib/tasks"
-import {
-  ContextBadge,
-  DeadlineBadge,
-  DisciplineTag,
-  EffortMeter,
-} from "@/components/task-badges"
+import { daysUntil, deadlineLabel, type Task } from "@/lib/tasks"
+import { ContextBadge, DeadlineBadge, DisciplineTag, EffortMeter } from "@/components/task-badges"
 
 type TaskCardProps = {
   task: Task
   disciplineName?: string
   disciplineColor?: string
+  index?: number
+  compact?: boolean
   onSelect?: (task: Task) => void
-  onToggle: (id: string) => void
-  onEdit: (task: Task) => void
-  onDelete: (id: string) => void
+  onToggle: (id: string) => void | Promise<void>
+  onEdit?: (task: Task) => void
+  onDelete?: (id: string) => void | Promise<void>
 }
 
-const CONTEXT_BAR_COLORS: Record<string, string> = {
-  PROFISSIONAL: "bg-indigo-500",
-  ACADEMICO: "bg-emerald-500",
-  PESSOAL: "bg-rose-500",
-}
+const actionClass = "shell-touch relative z-10 flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
 
-export function TaskCard({
-  task,
-  disciplineName,
-  disciplineColor,
-  onSelect,
-  onToggle,
-  onEdit,
-  onDelete,
-}: TaskCardProps) {
+export function TaskCard({ task, disciplineName, disciplineColor, index = 0, compact = false, onSelect, onToggle, onEdit, onDelete }: TaskCardProps) {
   const done = task.status === "CONCLUIDA"
-  const level = urgencyLevel(task)
   const diff = daysUntil(task.deadline)
-  const isOverdue = !done && diff !== undefined && diff < 0
-  const isToday = !done && diff !== undefined && diff === 0
-
-  // Padrão de Confirmação em 2 Toques para o checkbox rápido do card
-  const [confirmingToggle, setConfirmingToggle] = React.useState(false)
+  const [pending, setPending] = React.useState(false)
+  const busy = React.useRef(false)
+  const [error, setError] = React.useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = React.useState(false)
+  const deleteTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  React.useEffect(() => () => { if (deleteTimer.current) clearTimeout(deleteTimer.current) }, [])
 
-  const toggleTimerRef = React.useRef<NodeJS.Timeout | null>(null)
-  const deleteTimerRef = React.useRef<NodeJS.Timeout | null>(null)
-
-  React.useEffect(() => {
-    return () => {
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
-      if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
-    }
-  }, [])
-
-  const handleCheckboxClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (confirmingToggle) {
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
-      setConfirmingToggle(false)
-      onToggle(task.id)
-    } else {
-      setConfirmingToggle(true)
-      if (toggleTimerRef.current) clearTimeout(toggleTimerRef.current)
-      toggleTimerRef.current = setTimeout(() => {
-        setConfirmingToggle(false)
-      }, 3000)
-    }
+  async function run(action: (id: string) => void | Promise<void>) {
+    if (busy.current) return
+    busy.current = true
+    setPending(true)
+    setError(null)
+    try { await action(task.id) }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível atualizar a tarefa.") }
+    finally { busy.current = false; setPending(false) }
   }
 
-  const handleDeleteClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
+  function remove() {
+    if (!onDelete) return
     if (confirmingDelete) {
-      if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
+      if (deleteTimer.current) clearTimeout(deleteTimer.current)
       setConfirmingDelete(false)
-      onDelete(task.id)
+      void run(onDelete)
     } else {
       setConfirmingDelete(true)
-      if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current)
-      deleteTimerRef.current = setTimeout(() => {
-        setConfirmingDelete(false)
-      }, 3000)
+      deleteTimer.current = setTimeout(() => setConfirmingDelete(false), 3000)
     }
   }
 
-  const handleCardClick = () => {
-    onSelect?.(task)
-  }
-
-  const hasDiscipline = Boolean(task.context === "ACADEMICO" && (disciplineName || task.discipline))
-
-  const accentColorStyle = disciplineColor && disciplineColor.startsWith("#")
-    ? { backgroundColor: disciplineColor }
-    : undefined
-
-  const accentColorClass = !accentColorStyle
-    ? CONTEXT_BAR_COLORS[task.context] || "bg-primary"
-    : ""
-
   return (
-    <TooltipProvider>
-      <div
-        onClick={handleCardClick}
-        title="Toque para abrir detalhes e ações"
-        className={cn(
-          "group relative flex items-start overflow-hidden rounded-xl border border-border bg-card/90 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md select-none cursor-pointer",
-          done && "opacity-60 bg-muted/20 border-border/50 hover:translate-y-0",
-        )}
-      >
-        {/* Barra Lateral Accent de Cor */}
-        <div
-          style={accentColorStyle}
-          className={cn("absolute left-0 top-0 bottom-0 w-1", accentColorClass)}
-        />
-
-        {/* Checkbox de Conclusão em 2 Toques (Quadradinho de 16px) */}
-        <div className="pt-0.5 pl-1 shrink-0">
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={done}
-            onClick={handleCheckboxClick}
-            className={cn(
-              "peer size-4 shrink-0 rounded border border-foreground/40 bg-background shadow-sm flex items-center justify-center transition-all cursor-pointer hover:border-foreground/80",
-              confirmingToggle
-                ? done
-                  ? "border-amber-500 bg-amber-500/10 text-amber-400 ring-2 ring-amber-500/20"
-                  : "border-emerald-500 bg-emerald-500/10 text-emerald-400 ring-2 ring-emerald-500/20"
-                : done
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "",
-            )}
-            title={
-              confirmingToggle
-                ? done
-                  ? "Toque novamente para desconcluir"
-                  : "Toque novamente para confirmar a conclusão"
-                : done
-                  ? "Toque 2x para desconcluir"
-                  : "Toque 2x para concluir"
-            }
-          >
-            {confirmingToggle && done && (
-              <RotateCcw className="size-3 text-amber-400 stroke-[2.5]" />
-            )}
-            {confirmingToggle && !done && (
-              <Check className="size-3 text-emerald-400 stroke-[3]" />
-            )}
-            {done && !confirmingToggle && (
-              <Check className="size-3 stroke-[3]" />
-            )}
+    <div className="item-enter" style={{ animationDelay: `${Math.min(Math.max(index, 0), 8) * 25}ms` }}>
+      <article className="relative rounded-[22px] border border-border/40 bg-card/70 p-3 shadow-xs">
+        {onSelect && <button type="button" onClick={() => onSelect(task)}
+          aria-label={`Abrir detalhes: ${task.title}`}
+          className="absolute inset-0 rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />}
+        <div className="pointer-events-none relative flex items-start gap-2">
+          <button type="button" role="checkbox" aria-checked={done} aria-busy={pending}
+            aria-label={`${done ? "Reabrir" : "Concluir"}: ${task.title}`} disabled={pending}
+            onClick={() => void run(onToggle)} className={cn(actionClass, "pointer-events-auto")}>
+            <span className="task-check relative flex size-6 items-center justify-center rounded-full border border-muted-foreground/50" data-done={done}>
+              <span className="task-check-fill absolute inset-0 rounded-full bg-foreground" />
+              <Check className="task-check-icon relative size-4 stroke-[2.75] text-background" aria-hidden="true" />
+            </span>
           </button>
-        </div>
-
-        {/* Conteúdo Central */}
-        <div className="min-w-0 flex-1 pl-1">
-          <h3
-            className={cn(
-              "text-pretty text-sm font-semibold text-foreground tracking-tight",
-              done && "text-muted-foreground line-through font-normal",
-            )}
-          >
-            {task.title}
-          </h3>
-          {task.description ? (
-            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground/80">
-              {task.description}
-            </p>
-          ) : null}
-
-          {/* Linha de Metadados com Mini Ícones */}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {hasDiscipline ? (
-              <div className="flex items-center gap-1">
-                <DisciplineTag
-                  discipline={disciplineName || "Disciplina"}
-                  color={disciplineColor}
-                />
-              </div>
-            ) : (
-              <div className="flex items-center gap-1">
-                {task.context === "PROFISSIONAL" && <Briefcase className="size-3 text-indigo-400" />}
-                {task.context === "PESSOAL" && <User className="size-3 text-rose-400" />}
-                <ContextBadge context={task.context} />
-              </div>
-            )}
-
-            {task.deadline && (
-              <div className="flex items-center gap-1 text-xs">
-                <Clock className="size-3 text-muted-foreground/60" />
-                <DeadlineBadge
-                  label={deadlineLabel(task.deadline)}
-                  overdue={isOverdue}
-                  today={isToday}
-                />
-              </div>
-            )}
+          <div className="min-w-0 flex-1 py-2 pr-2">
+            <h3 className={cn("text-[15px] font-medium leading-snug tracking-tight", done && "text-muted-foreground line-through")}>{task.title}</h3>
+            {task.description && !compact && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{task.description}</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {task.context === "ACADEMICO" && disciplineName
+                ? <DisciplineTag discipline={disciplineName} color={disciplineColor} />
+                : <ContextBadge context={task.context} />}
+              {!task.deadline && <span className="text-xs text-muted-foreground">Sem prazo</span>}
+              {task.deadline && <span className="flex items-center gap-1 tabular-nums">
+                <Clock className="size-3 text-muted-foreground" aria-hidden="true" />
+                {compact ? <span className={cn("text-xs", !done && diff !== undefined && diff < 0 ? "text-rose-700 dark:text-rose-400" : "text-muted-foreground")}>{deadlineLabel(task.deadline)}</span> : <DeadlineBadge label={deadlineLabel(task.deadline)} overdue={!done && diff !== undefined && diff < 0} today={!done && diff === 0} />}
+              </span>}
+            </div>
           </div>
         </div>
-
-        {/* Coluna Direita: Score Minimalista + Esforço + Ações (visíveis no hover ou ao tocar no card) */}
-        <div className="flex flex-col items-end gap-2 shrink-0">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div
-                className={cn(
-                  "inline-flex cursor-default items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-bold font-mono tabular-nums transition-all",
-                  level === "overdue"
-                    ? "bg-destructive/15 text-destructive border-destructive/30 shadow-sm"
-                    : level === "urgent"
-                      ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                      : "bg-muted/70 text-muted-foreground border-border/40",
-                )}
-              >
-                {level === "overdue" ? <Flame className="size-3 text-destructive animate-pulse" /> : null}
-                <span>{task.score.toFixed(1)}</span>
-                <span className="text-[10px] font-normal text-muted-foreground/60 ml-0.5">pts</span>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="left">
-              Score de Urgência S = (C * E) / sqrt(D).
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Bolinhas de Esforço posicionadas abaixo do Score */}
-          <div className="pt-0.5" title={`Esforço: ${task.effort} de 5`}>
-            <EffortMeter effort={task.effort} />
+        {!compact && <div className="pointer-events-none relative mt-2 flex items-center justify-between gap-2 border-t border-border/40 pt-1">
+          <div className="flex items-center gap-2 pl-2 text-xs tabular-nums text-muted-foreground">
+            <span aria-label={`Prioridade: ${task.score.toFixed(1)} pontos`} title="Pontuação usada para ordenar a fila; valores maiores aparecem primeiro.">Prioridade · {task.score.toFixed(1)} pts</span>
+            <span aria-label={`Esforço: ${task.effort} de 5`}><EffortMeter effort={task.effort} /></span>
           </div>
-
-          <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 mt-1">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onEdit(task)
-              }}
-              aria-label="Editar tarefa"
-              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <Pencil className="size-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDeleteClick}
-              aria-label="Excluir tarefa"
-              className={cn(
-                "flex h-7 items-center justify-center rounded-md px-2 text-xs font-medium transition-colors",
-                confirmingDelete
-                  ? "bg-destructive/20 text-destructive border border-destructive/40 font-semibold"
-                  : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
-              )}
-              title={confirmingDelete ? "Clique novamente para apagar" : "Apagar tarefa"}
-            >
-              <Trash2 className="size-3.5 mr-0.5 inline-block text-destructive" />
-              {confirmingDelete && <span>Confirmar?</span>}
-            </button>
+          <div className="pointer-events-auto flex gap-2">
+            {onEdit && <button type="button" onClick={() => onEdit(task)} aria-label="Editar tarefa" disabled={pending} className={actionClass}><Pencil className="size-4" /></button>}
+            {onDelete && <button type="button" onClick={remove} aria-label={confirmingDelete ? "Confirmar exclusão da tarefa" : "Excluir tarefa"} disabled={pending}
+              className={cn(actionClass, confirmingDelete && "w-auto gap-1 bg-destructive/10 px-3 text-destructive")}>
+              <Trash2 className="size-4" />{confirmingDelete && <span className="text-xs">Confirmar?</span>}
+            </button>}
           </div>
-        </div>
-      </div>
-    </TooltipProvider>
+        </div>}
+        {error && <p role="alert" className="relative mt-2 text-xs text-destructive">{error}</p>}
+      </article>
+    </div>
   )
 }

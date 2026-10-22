@@ -17,7 +17,7 @@ import { ClassBottomSheet } from "@/components/class-bottom-sheet"
 import { Calendar, CalendarRange, ChevronLeft, ChevronRight, LayoutGrid, ListChecks } from "lucide-react"
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
-import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
 import { fetchSemestersCached } from "@/lib/semesters"
 import { toast } from "sonner"
@@ -230,6 +230,7 @@ export default function HorariosPage() {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
     try {
       const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
+      if (!resDisc.ok) throw new Error("Não foi possível consultar as faltas. Tente novamente.")
       if (resDisc.ok) {
         const discData = await resDisc.json()
         const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
@@ -268,14 +269,16 @@ export default function HorariosPage() {
                 }
               : prev
           )
+          clearCache("agenda_resumo")
+          clearCache("schedule_classes")
+          clearCache("disciplinas")
           toast.success(`Falta registrada em ${cls.acronym || cls.name}`)
         } else {
-          toast.error("Erro ao registrar falta.")
+          throw new Error("Erro ao registrar falta. Tente novamente.")
         }
       }
     } catch (err) {
-      console.error("Erro ao registrar falta no banco:", err)
-      toast.error("Não foi possível conectar ao servidor.")
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -292,28 +295,31 @@ export default function HorariosPage() {
       })
 
       if (!res.ok) {
-        console.error("Falha ao registrar cancelamento de aula no servidor:", res.status)
-        toast.error("Erro ao registrar cancelamento de aula.")
-        return
+        throw new Error("Erro ao registrar cancelamento de aula. Tente novamente.")
       }
 
       const cancellationId = (await res.json()).id
 
       let refundedAbsence = false
+      let refundFailed = false
       if (cls.hasAbsenceRegistered) {
-        const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
-        if (resDisc.ok) {
+        try {
+          const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
+          if (!resDisc.ok) throw new Error("Falha ao consultar faltas")
           const discData = await resDisc.json()
           const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
           const newAbsences = Math.max(0, discData.faltas_atuais_horas - hPerClass)
-          await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
+          const resRefund = await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
           })
+          if (!resRefund.ok) throw new Error("Falha ao devolver falta")
           refundedAbsence = true
+          removeRegisteredAbsence(disciplineId, cls.dateStr)
+        } catch {
+          refundFailed = true
         }
-        removeRegisteredAbsence(disciplineId, cls.dateStr)
       }
 
       setClasses((prev) =>
@@ -324,7 +330,7 @@ export default function HorariosPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: false,
+              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
               remainingClasses: refundedAbsence ? c.remainingClasses + 1 : c.remainingClasses,
             }
           }
@@ -341,15 +347,18 @@ export default function HorariosPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: false,
+              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
               remainingClasses: refundedAbsence ? prev.remainingClasses + 1 : prev.remainingClasses,
             }
           : prev
       )
+      clearCache("agenda_resumo")
+      clearCache("schedule_classes")
+      clearCache("disciplinas")
+      if (refundFailed) throw new Error("Aula cancelada, mas não foi possível devolver a falta. Confira as faltas na disciplina antes de ajustar manualmente.")
       toast.success(`Aula de ${cls.acronym || cls.name} marcada como cancelada`)
     } catch (err) {
-      console.error("Erro ao cancelar aula no banco:", err)
-      toast.error("Não foi possível conectar ao servidor.")
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -361,6 +370,7 @@ export default function HorariosPage() {
     try {
       if (!cancellationId) {
         const resList = await fetch(`${API_BASE}/disciplinas/${disciplineId}/cancelamentos`)
+        if (!resList.ok) throw new Error("Não foi possível consultar o cancelamento. Tente novamente.")
         if (resList.ok) {
           const list: ApiCancelamento[] = await resList.json()
           const found = list.find((c) => c.data === cls.dateStr)
@@ -368,6 +378,7 @@ export default function HorariosPage() {
         }
       }
 
+      if (!cancellationId) throw new Error("Cancelamento não encontrado. Atualize a grade e tente novamente.")
       if (cancellationId) {
         const res = await fetch(
           `${API_BASE}/disciplinas/${disciplineId}/cancelamentos/${cancellationId}`,
@@ -386,14 +397,16 @@ export default function HorariosPage() {
               ? { ...prev, status: "normal", note: undefined, cancellationId: undefined }
               : prev
           )
+          clearCache("agenda_resumo")
+          clearCache("schedule_classes")
+          clearCache("disciplinas")
           toast.info(`Cancelamento de aula de ${cls.acronym || cls.name} revertido`)
         } else {
-          toast.error("Erro ao reverter cancelamento de aula.")
+          throw new Error("Erro ao reverter cancelamento de aula. Tente novamente.")
         }
       }
     } catch (err) {
-      console.error("Erro ao desfazer cancelamento no banco:", err)
-      toast.error("Não foi possível conectar ao servidor.")
+      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
     }
   }
 
@@ -419,7 +432,7 @@ export default function HorariosPage() {
             Disciplinas
           </Link>
           <ChevronRight className="size-3" aria-hidden />
-          <span className="text-foreground">Quadro de Horários</span>
+          <span className="text-foreground">Grade de aulas</span>
         </nav>
 
         {/* header padronizado */}
@@ -429,12 +442,12 @@ export default function HorariosPage() {
               <CalendarRange className="size-5 text-foreground" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Quadro de Horários
+              <h1 className="page-title">
+                Grade de aulas
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
                 {activeSemester
-                  ? `Semestre ${activeSemester.nome}`
+                  ? `Horários das disciplinas · Semestre ${activeSemester.nome}`
                   : "Semestre: Recesso / Sem aulas"}
               </p>
             </div>
@@ -558,7 +571,7 @@ export default function HorariosPage() {
                           key={d.key}
                           type="button"
                           onClick={() => setSelectedDayKey(d.key)}
-                          className={`flex flex-1 min-w-[46px] flex-col items-center justify-center rounded-xl p-2 text-center transition-all ${
+                          className={`flex flex-1 min-w-[46px] flex-col items-center justify-center rounded-xl p-2 text-center transition-[transform,opacity] ${
                             isSelected
                               ? "bg-primary text-primary-foreground font-bold shadow-[0_0_12px_rgba(0,102,51,0.4)]"
                               : d.isToday
@@ -566,7 +579,7 @@ export default function HorariosPage() {
                                 : "border border-border/50 bg-card/60 text-muted-foreground hover:bg-muted"
                           }`}
                         >
-                          <span className="text-[10px] uppercase tracking-wider">{dayInfo.short}</span>
+                          <span className="text-xs uppercase tracking-wider">{dayInfo.short}</span>
                           <span className="text-xs font-bold mt-0.5">{d.date.split("/")[0]}</span>
                         </button>
                       )

@@ -18,15 +18,15 @@ interface DisciplineCardProps {
 
 const ABSENCE_STYLES = {
   safe: {
-    pill: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+    pill: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     bar: "bg-emerald-400",
   },
   warning: {
-    pill: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+    pill: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     bar: "bg-amber-400",
   },
   danger: {
-    pill: "border-red-500/30 bg-red-500/10 text-red-300",
+    pill: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
     bar: "bg-red-400",
   },
 } as const
@@ -48,7 +48,6 @@ export function DisciplineCard({
   const [confirmingAbsence, setConfirmingAbsence] = useState(false)
   const absenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const [isHovered, setIsHovered] = useState(false)
   const [evaluationsModalOpen, setEvaluationsModalOpen] = useState(false)
 
   useEffect(() => {
@@ -94,13 +93,10 @@ export function DisciplineCard({
 
   return (
     <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card/60 p-5 backdrop-blur-sm transition-all duration-300 hover:bg-card"
+      className="visual-card item-enter relative flex min-w-0 flex-col gap-4"
       style={{
         borderTopColor: discipline.color,
         borderTopWidth: 3,
-        boxShadow: isHovered ? `0 0 25px -5px ${discipline.color}40` : "none",
       }}
     >
       {/* Cabeçalho */}
@@ -108,7 +104,7 @@ export function DisciplineCard({
         {discipline.acronym && (
           <span
             className="mt-1 inline-flex shrink-0 items-center rounded-md px-2 py-1 text-xs font-bold tracking-wide"
-            style={{ backgroundColor: `${discipline.color}22`, color: discipline.color }}
+            style={{ backgroundColor: `${discipline.color}22`, color: "var(--foreground)" }}
           >
             {discipline.acronym}
           </span>
@@ -122,7 +118,7 @@ export function DisciplineCard({
 
           {/* Badge do Semestre */}
           {showSemesterBadge && discipline.semestreName && (
-            <div className="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-400">
+            <div className="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               <Calendar className="size-3 shrink-0" />
               <span>{discipline.semestreName}</span>
             </div>
@@ -148,35 +144,35 @@ export function DisciplineCard({
       {/* Tags */}
       <div className="flex flex-wrap gap-1.5">
         {discipline.code && (
-          <span className="rounded-md border border-border bg-secondary/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             {discipline.code}
           </span>
         )}
         {discipline.scheduleCode && (
-          <span className="rounded-md border border-border bg-secondary/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             {discipline.scheduleCode.toUpperCase()}
           </span>
         )}
       </div>
       {schedule && (
-        <p className="-mt-2 flex items-center gap-1.5 text-xs text-muted-foreground/80">
+        <p className="-mt-2 flex items-center gap-1.5 text-sm text-foreground">
           <Clock className="size-3.5 shrink-0" aria-hidden="true" />
           {schedule}
         </p>
       )}
 
       {/* Controle de faltas */}
-      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-background/40 p-3">
+      <div className="flex flex-col gap-2.5 rounded-2xl bg-muted/50 p-4">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-muted-foreground">Controle de Faltas</span>
-          <span className="font-mono text-foreground">
+          <span className="tabular-nums text-foreground">
             {absence.absentClasses} de {absence.limitClasses} aulas faltadas
           </span>
         </div>
 
         <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
           <div
-            className={cn("h-full rounded-full transition-all duration-500 ease-out", styles.bar)}
+            className={cn("h-full rounded-full ", styles.bar)}
             style={{ width: `${absence.usedPercent}%` }}
             role="progressbar"
             aria-valuenow={absence.absentClasses}
@@ -187,7 +183,7 @@ export function DisciplineCard({
 
         <div
           className={cn(
-            "inline-flex items-center gap-1.5 self-start rounded-full border px-2.5 py-1 text-xs font-medium",
+            "shell-touch min-h-11 inline-flex items-center gap-1.5 self-start rounded-full border px-2.5 py-1 text-xs font-medium",
             styles.pill,
           )}
         >
@@ -200,9 +196,9 @@ export function DisciplineCard({
           onClick={handleAbsenceClick}
           disabled={limitReached}
           className={cn(
-            "w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            "w-full shell-touch min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             confirmingAbsence
-              ? "border-amber-500/40 bg-amber-500/20 text-amber-300 font-semibold"
+              ? "border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold"
               : "bg-secondary/60 text-foreground hover:bg-secondary",
           )}
         >
@@ -212,10 +208,10 @@ export function DisciplineCard({
       </div>
 
       {/* Rodapé de ações */}
-      <div className="flex items-center justify-between border-t border-border pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <Link
           href={`/disciplinas/${discipline.id}/avaliacoes`}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="shell-touch min-h-11 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Award className="size-3.5 text-foreground/70" aria-hidden="true" />
           <span>Notas</span>
@@ -225,7 +221,7 @@ export function DisciplineCard({
           <button
             type="button"
             onClick={() => onEdit(discipline)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="shell-touch min-h-11 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Editar
@@ -234,9 +230,9 @@ export function DisciplineCard({
             type="button"
             onClick={handleDeleteClick}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "shell-touch min-h-11 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               confirmingDelete
-                ? "bg-destructive/15 text-red-400 font-semibold"
+                ? "bg-destructive/15 text-red-700 dark:text-red-400 font-semibold"
                 : "text-muted-foreground hover:bg-destructive/15 hover:text-red-400",
             )}
           >

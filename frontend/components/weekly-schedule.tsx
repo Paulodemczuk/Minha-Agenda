@@ -102,7 +102,7 @@ export function WeeklySchedule({
       <div className="flex items-center justify-between border-b border-border pb-2 px-1 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-foreground">Grade Semanal UnB</span>
-          <span className="text-[11px] text-muted-foreground hidden sm:inline">
+          <span className="text-xs text-muted-foreground hidden sm:inline">
             (Semestral)
           </span>
         </div>
@@ -111,7 +111,7 @@ export function WeeklySchedule({
           <button
             type="button"
             onClick={() => setShowSaturday(false)}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
               !showSaturday
                 ? "bg-primary text-primary-foreground font-bold shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -122,7 +122,7 @@ export function WeeklySchedule({
           <button
             type="button"
             onClick={() => setShowSaturday(true)}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
               showSaturday
                 ? "bg-primary text-primary-foreground font-bold shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -139,7 +139,7 @@ export function WeeklySchedule({
         <div className="sticky top-0 z-30 flex border-b border-border bg-card/95 backdrop-blur-md overflow-hidden">
           {/* Canto superior esquerdo alinhado */}
           <div
-            className="shrink-0 border-r border-border bg-card flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase"
+            className="shrink-0 border-r border-border bg-card flex items-center justify-center text-xs font-bold text-muted-foreground uppercase"
             style={{ width: TIME_COL_WIDTH, height: HEADER_HEIGHT }}
           >
             Hora
@@ -165,14 +165,14 @@ export function WeeklySchedule({
                     }`}
                   >
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                      className={`text-xs font-bold uppercase tracking-wider ${
                         d.isToday ? "text-primary font-extrabold" : "text-muted-foreground"
                       }`}
                     >
                       {dayInfo.short}
                     </span>
                     <span
-                      className={`mt-0.5 flex size-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                      className={`mt-0.5 flex size-5 items-center justify-center rounded-full text-xs font-bold ${
                         d.isToday ? "bg-primary text-primary-foreground" : "text-foreground"
                       }`}
                     >
@@ -192,7 +192,7 @@ export function WeeklySchedule({
             {TIME_SLOTS.map((time) => (
               <div
                 key={time}
-                className="flex items-start justify-center pt-1 text-[10px] tabular-nums font-semibold text-muted-foreground border-b border-border/50"
+                className="flex items-start justify-center pt-1 text-xs tabular-nums font-semibold text-muted-foreground border-b border-border/50"
                 style={{ height: ROW_HEIGHT, width: TIME_COL_WIDTH }}
               >
                 {time}
@@ -204,7 +204,7 @@ export function WeeklySchedule({
           <div
             ref={gridScrollRef}
             onScroll={handleGridScroll}
-            className="flex-1 overflow-x-auto no-scrollbar"
+            className="flex-1 overflow-x-auto"
           >
             <div
               className="relative"
@@ -248,7 +248,7 @@ export function WeeklySchedule({
                   return (
                     <div
                       key={cls.id}
-                      className="absolute z-10 p-0.5 overflow-hidden transition-all"
+                      className="absolute z-10 p-0.5 overflow-hidden"
                       style={{
                         left: `${baseLeftPct + offsetPct}%`,
                         width: `${cardWidthPct}%`,

@@ -2,7 +2,8 @@
 
 import type React from "react"
 import { useEffect, useState } from "react"
-import { Check, HelpCircle, Loader2, X } from "lucide-react"
+import { Check, HelpCircle, Loader2 } from "lucide-react"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { cn } from "@/lib/utils"
 import { type Semester } from "@/lib/semesters"
 import {
@@ -76,14 +77,6 @@ export function DisciplineModal({
     }
   }, [open, editing, selectedSemesterId, semesters])
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose()
-    }
-    if (open) document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
-  }, [open, onClose])
-
   if (!open) return null
 
   const schedulePreview = parseUnbSchedule(values.scheduleCode)
@@ -104,45 +97,17 @@ export function DisciplineModal({
   const currentAbsentClasses = Math.floor(values.absences / hPerClass)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="discipline-modal-title"
-        className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-border p-5">
-          <div>
-            <h2 id="discipline-modal-title" className="text-lg font-semibold text-foreground">
-              {editing ? "Editar Disciplina" : "Nova Disciplina"}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Preencha as informações da disciplina na sua agenda.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            aria-label="Fechar"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-
+    <BottomSheet open={open} onOpenChange={next => { if (!next) onClose() }}
+      dismissible={!submitting} title={editing ? "Editar Disciplina" : "Nova Disciplina"}
+      description="Preencha as informações da disciplina na sua agenda.">
         {error && (
-          <div className="border-b border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-medium text-red-300">
+          <div role="alert" className="border-b border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-medium text-destructive">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
-          <div className="flex flex-col gap-4 overflow-y-auto p-5">
+          <div className="flex flex-col gap-4 pb-4">
             {/* Seletor de Semestre no Modal (visível se estiver criando ou se veio de 'Todos os Semestres') */}
             {semesters.length > 0 && (!selectedSemesterId || !editing) && (
               <Field label="Semestre Letivo *" htmlFor="semestreId">
@@ -174,7 +139,7 @@ export function DisciplineModal({
               />
             </Field>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Sigla" htmlFor="acronym">
                 <input
                   id="acronym"
@@ -197,7 +162,7 @@ export function DisciplineModal({
               </Field>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Professor" htmlFor="professor">
                 <input
                   id="professor"
@@ -239,7 +204,7 @@ export function DisciplineModal({
                 className={cn(inputClass, "font-mono")}
               />
               {schedulePreview && (
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-300">
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
                   <Check className="size-3.5" aria-hidden="true" />
                   {schedulePreview}
                 </p>
@@ -258,7 +223,7 @@ export function DisciplineModal({
                       type="button"
                       onClick={() => setField("color", c.value)}
                       className={cn(
-                        "relative flex size-9 items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                        "relative flex size-9 items-center justify-center rounded-full transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                         selected && "ring-2 ring-offset-2 ring-offset-card",
                       )}
                       style={{ backgroundColor: c.value, ...(selected ? { boxShadow: `0 0 0 2px ${c.value}` } : {}) }}
@@ -304,7 +269,7 @@ export function DisciplineModal({
             <div className="rounded-xl border border-border bg-background/50 p-3.5">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-sm font-medium text-foreground">Ajustar Faltas Atuais</span>
+                  <label htmlFor="absences" className="text-sm font-medium text-foreground">Ajustar Faltas Atuais</label>
                   <p className="text-xs text-muted-foreground">
                     Equivale a <strong className="text-foreground">{currentAbsentClasses} aulas</strong> faltadas.
                   </p>
@@ -321,7 +286,7 @@ export function DisciplineModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-border p-5">
+          <div className="form-actions justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -340,8 +305,7 @@ export function DisciplineModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </BottomSheet>
   )
 }
 

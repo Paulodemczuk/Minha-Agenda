@@ -15,6 +15,15 @@ import {
 import { cn } from "@/lib/utils"
 import { AcademicNavSheet } from "@/components/academic-nav-sheet"
 import { FloatingActionButton } from "@/components/floating-action-button"
+import { ThemeSelect } from "@/components/theme-select"
+
+const MOBILE_ITEMS = [
+  { label: "Agenda", href: "/", icon: CalendarDays },
+  { label: "Tarefas", href: "/tarefas", icon: LayoutDashboard },
+  { label: "Avaliações", href: "/avaliacoes", icon: Award },
+]
+
+const touchTarget = "shell-touch relative flex min-h-12 min-w-11 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-xs font-medium active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 const DESKTOP_GENERAL_ITEMS = [
   {
@@ -46,7 +55,7 @@ const DESKTOP_ACADEMIC_ITEMS = [
     icon: GraduationCap,
   },
   {
-    label: "Grade Semanal",
+    label: "Grade de aulas",
     href: "/horarios",
     icon: Clock,
   },
@@ -63,7 +72,8 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/disciplinas/")
 
   return (
-    <div className="flex min-h-screen w-full bg-background text-foreground">
+    <div className="app-shell flex min-h-dvh w-full bg-background text-foreground">
+      <a href="#app-content" className="shell-touch fixed left-4 top-4 z-50 -translate-y-32 rounded-xl bg-foreground px-4 py-3 text-background focus:translate-y-0">Pular para o conteúdo</a>
       {/* Sidebar Fixa no Desktop (MD em diante) */}
       <aside className="hidden md:flex w-64 flex-col border-r border-border bg-card/80 backdrop-blur-md shrink-0 sticky top-0 h-screen p-4 justify-between">
         <div className="flex flex-col gap-6">
@@ -74,7 +84,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex flex-col">
               <span className="text-base font-bold tracking-tight text-foreground leading-tight">Minha Agenda</span>
-              <span className="text-[10px] text-muted-foreground font-medium">Gestão Pessoal & Acadêmica</span>
+              <span className="text-xs text-muted-foreground font-medium">Gestão Pessoal & Acadêmica</span>
             </div>
           </div>
 
@@ -82,7 +92,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
           <nav className="flex flex-col gap-5" aria-label="Navegação Principal">
             {/* Seção Geral */}
             <div className="flex flex-col gap-1">
-              <span className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <span className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Geral
               </span>
               {DESKTOP_GENERAL_ITEMS.map((item) => {
@@ -93,10 +103,11 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                      "shell-touch flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-ring",
                       isActive
-                        ? "bg-indigo-600/10 text-indigo-400 font-semibold border border-indigo-500/20 shadow-sm"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold border border-sidebar-border shadow-sm"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
@@ -109,7 +120,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
 
             {/* Seção Acadêmica */}
             <div className="flex flex-col gap-1">
-              <span className="px-3 text-[11px] font-semibold text-emerald-500/90 uppercase tracking-wider">
+              <span className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Módulo Acadêmico
               </span>
               {DESKTOP_ACADEMIC_ITEMS.map((item) => {
@@ -120,10 +131,11 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                      "shell-touch flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium active:scale-[0.97] active:opacity-90 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-ring",
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20 shadow-sm"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold border border-sidebar-border shadow-sm"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                     )}
                   >
@@ -138,83 +150,53 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
 
         {/* Rodapé da Sidebar */}
         <div className="border-t border-border/60 pt-3 px-2">
-          <p className="text-[11px] text-muted-foreground/60 text-center">
+          <p className="text-xs text-muted-foreground/60 text-center">
             Minha Agenda v1.0
           </p>
         </div>
       </aside>
 
-      {/* Conteúdo Principal com espaço para a Bottom Bar no Mobile e Safe Area Top no iOS */}
-      <div className="flex-1 min-w-0 pb-28 pt-[max(0.75rem,env(safe-area-inset-top,0px))] md:pb-0 md:pt-0 overflow-x-hidden w-full">
-        {children}
+      <div className="shell-content min-w-0 flex-1">
+        <header className="shell-topbar flex items-center justify-between gap-4 border-b border-border/40 bg-background">
+          <div className="flex items-center gap-2.5">
+            <Calendar className="size-5 text-muted-foreground" aria-hidden="true" />
+            <span className="text-sm font-semibold tracking-tight">Minha Agenda</span>
+          </div>
+          <ThemeSelect />
+        </header>
+        <div id="app-content" tabIndex={-1} className="outline-none">
+          {children}
+        </div>
       </div>
 
-      {/* Botão Flutuante de Criação (+ FAB) - Exibido Apenas na Agenda */}
       {(pathname === "/" || pathname === "/agenda") && <FloatingActionButton />}
 
-      {/* Bottom Navigation Bar no Mobile (4 Abas Ergonômicas com Suporte a Safe Area iOS) */}
-      <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-center justify-around border-t border-border bg-card/95 px-2 pt-2.5 pb-5 backdrop-blur-md shadow-2xl"
-        style={{ paddingBottom: "max(1.25rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))" }}
-        aria-label="Navegação Mobile"
-      >
-        {/* Aba 1: Agenda */}
-        <Link
-          href="/"
-          className={cn(
-            "flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors",
-            pathname === "/"
-              ? "text-indigo-400 font-bold"
-              : "text-muted-foreground hover:text-foreground"
-          )}
+      <div className="shell-bottom fixed inset-x-0 bottom-0 z-40 md:hidden">
+        <nav
+          className="mx-auto grid max-w-md grid-cols-4 gap-2 rounded-3xl border border-border/40 bg-card/90 p-2 shadow-[0_8px_32px_-8px_rgb(0_0_0/0.25)] backdrop-blur-md"
+          aria-label="Navegação Mobile"
         >
-          <CalendarDays className={cn("size-5", pathname === "/" && "stroke-[2.5]")} />
-          <span>Agenda</span>
-        </Link>
-
-        {/* Aba 2: Tarefas */}
-        <Link
-          href="/tarefas"
-          className={cn(
-            "flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors",
-            pathname === "/tarefas"
-              ? "text-indigo-400 font-bold"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <LayoutDashboard className={cn("size-5", pathname === "/tarefas" && "stroke-[2.5]")} />
-          <span>Tarefas</span>
-        </Link>
-
-        {/* Aba 3: Avaliações */}
-        <Link
-          href="/avaliacoes"
-          className={cn(
-            "flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors",
-            pathname === "/avaliacoes"
-              ? "text-indigo-400 font-bold"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <Award className={cn("size-5", pathname === "/avaliacoes" && "stroke-[2.5]")} />
-          <span>Avaliações</span>
-        </Link>
-
-        {/* Aba 4: Acadêmico (Menu Sheet Expansível) */}
-        <button
-          type="button"
-          onClick={() => setIsAcademicSheetOpen(true)}
-          className={cn(
-            "flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer select-none active:opacity-70",
-            isAcademicRoute
-              ? "text-emerald-400 font-bold"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <GraduationCap className={cn("size-5", isAcademicRoute && "stroke-[2.5]")} />
-          <span>Acadêmico</span>
-        </button>
-      </nav>
+          {MOBILE_ITEMS.map(({ label, href, icon: Icon }) => {
+            const active = href === "/"
+              ? pathname === "/" || pathname === "/agenda"
+              : pathname === href || pathname.startsWith(`${href}/`)
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                className={cn(touchTarget, active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-muted/50")}>
+                <Icon className={cn("size-5", active && "shell-icon-selected stroke-[2.25]")} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            )
+          })}
+          <button type="button" onClick={() => setIsAcademicSheetOpen(true)}
+            aria-expanded={isAcademicSheetOpen}
+            aria-controls={isAcademicSheetOpen ? "academic-navigation" : undefined}
+            className={cn(touchTarget, "cursor-pointer", isAcademicRoute || isAcademicSheetOpen ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-muted/50")}>
+            <GraduationCap className={cn("size-5", isAcademicRoute && "shell-icon-selected stroke-[2.25]")} aria-hidden="true" />
+            <span>Acadêmico</span>
+          </button>
+        </nav>
+      </div>
 
       {/* Bottom Sheet do Módulo Acadêmico no Mobile */}
       <AcademicNavSheet

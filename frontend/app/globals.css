@@ -2,7 +2,12 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark {
+  &:where(.dark, .dark *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) { @slot; }
+  }
+}
 
 @theme inline {
   --color-sidebar-ring: var(--sidebar-ring);
@@ -22,6 +27,10 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -46,8 +55,11 @@
 }
 
 :root {
+  --motion-spring: linear(0, 0.28, 0.64, 0.9, 1.035, 1.06, 1.035, 1.01, 1);
+  --shell-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --shell-nav-space: calc(6.5rem + var(--shell-safe-bottom));
   color-scheme: light;
-  --background: oklch(1 0 0);
+  --background: oklch(0.985 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -58,19 +70,24 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.48 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.45 0.12 160);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.48 0.1 70);
+  --warning-foreground: oklch(0.985 0 0);
+  --browser-theme-color: #fafafa;
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.48 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 1rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -79,6 +96,145 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Shell: one shared clearance for navigation, content and the creation action. */
+@layer components {
+  .app-shell {
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .shell-content {
+    padding-bottom: calc(var(--shell-nav-space) + 4.5rem);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .shell-topbar {
+    min-height: calc(4.5rem + env(safe-area-inset-top, 0px));
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 1rem;
+  }
+
+  .shell-bottom {
+    padding: 0 max(0.75rem, env(safe-area-inset-right, 0px))
+      calc(0.75rem + var(--shell-safe-bottom)) max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  .shell-fab {
+    bottom: var(--shell-nav-space);
+  }
+
+  .shell-touch {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shell-icon-selected {
+    animation: shell-select 180ms ease-out;
+  }
+
+  /* Sampled damped spring; ease-out above is the fallback for older engines. */
+  @supports (animation-timing-function: linear(0, 1)) {
+    .shell-icon-selected {
+      animation-timing-function: linear(0, 0.28, 0.64, 0.9, 1.035, 1.06, 1.035, 1.01, 1);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .shell-content {
+      padding-bottom: 0;
+    }
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-icon-selected { animation: none; }
+  .shell-touch { transition: none; }
+  .shell-touch:active { transform: none; scale: none; }
+}
+
+@keyframes shell-select {
+  from { transform: scale(0.86); }
+  to { transform: scale(1); }
+}
+
+html {
+  scroll-padding-bottom: calc(var(--shell-nav-space) + 4.5rem);
+}
+
+.sheet-popup {
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform 200ms ease-out;
+  transition-timing-function: var(--motion-spring);
+}
+
+.day-dock {
+  position: fixed;
+  z-index: 30;
+  bottom: var(--shell-nav-space);
+  left: max(0.75rem, env(safe-area-inset-left, 0px), calc((100% - 28rem) / 2));
+  right: calc(max(0.75rem, env(safe-area-inset-right, 0px), calc((100% - 28rem) / 2)) + 4rem);
+  margin-inline: auto;
+}
+@media (max-width: 47.999rem) {
+  .app-shell:has(.daily-agenda) .shell-fab {
+    bottom: calc(var(--shell-nav-space) + 2px);
+    right: max(0.75rem, env(safe-area-inset-right, 0px), calc((100% - 28rem) / 2));
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1.25rem;
+  }
+  html:has(.daily-agenda) { scroll-padding-bottom: calc(var(--shell-nav-space) + 5rem); }
+}
+@media (min-width: 48rem) {
+  .day-dock { position: static; width: 100%; max-width: none; }
+}
+.sheet-popup[data-starting-style], .sheet-popup[data-ending-style] {
+  transform: translateY(100%);
+}
+.sheet-popup[data-swiping] { transition: none; }
+.sheet-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 150ms ease-out;
+}
+.sheet-backdrop[data-starting-style], .sheet-backdrop[data-ending-style] { opacity: 0; }
+.sheet-content {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+.sheet-content :is(button, input, select) { min-height: 44px; min-width: 44px; }
+.sheet-content :is(input, textarea, select) { font-size: 16px; }
+.sheet-content :is(button, a) {
+  touch-action: manipulation;
+  transition: transform 150ms ease-out;
+}
+.sheet-content :is(button, a):active { transform: scale(0.97); opacity: 0.9; }
+.sheet-content :is(button, a):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.item-enter { animation: item-enter 180ms ease-out backwards; }
+.task-check-fill, .task-check-icon {
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 180ms ease-out, opacity 120ms ease-out;
+  transition-timing-function: var(--motion-spring), ease-out;
+}
+.task-check[data-done="true"] :is(.task-check-fill, .task-check-icon) { transform: scale(1); opacity: 1; }
+.task-check[data-done="true"] .task-check-icon { animation: check-pop 200ms ease-out; }
+@keyframes item-enter {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes check-pop {
+  0% { transform: scale(0.7) translateY(2px); }
+  60% { transform: scale(1.15) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-popup, .sheet-backdrop, .task-check-fill, .task-check-icon,
+  .sheet-content :is(button, a) { transition: none; }
+  .item-enter, .task-check[data-done="true"] .task-check-icon { animation: none; }
+  .sheet-content :is(button, a):active { transform: none; }
 }
 
 .dark {
@@ -98,6 +254,11 @@
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.8 0.15 160);
+  --success-foreground: oklch(0.18 0.025 160);
+  --warning: oklch(0.83 0.15 85);
+  --warning-foreground: oklch(0.2 0.025 85);
+  --browser-theme-color: #18181b;
   --border: oklch(0.274 0.006 286.033);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -134,6 +295,11 @@
     --accent: oklch(0.274 0.006 286.033);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
+    --success: oklch(0.8 0.15 160);
+    --success-foreground: oklch(0.18 0.025 160);
+    --warning: oklch(0.83 0.15 85);
+    --warning-foreground: oklch(0.2 0.025 85);
+    --browser-theme-color: #18181b;
     --border: oklch(0.274 0.006 286.033);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
@@ -162,14 +328,29 @@
   }
 }
 
-/* Ocultar barra de rolagem visual globalmente em todos os navegadores */
-*::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+/* Shared presentation follows the daily agenda. Native scrollbars stay visible. */
+@layer base {
+  body { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  :is(input, select, textarea) { scroll-margin-block: 5rem; }
 }
-
-* {
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
+@layer components {
+  .visual-card { border: 1px solid var(--border); border-radius: 1.375rem; background: var(--card); padding: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .page-title { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; overflow-wrap: anywhere; }
+  .form-actions { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 0.5rem; background: var(--card); padding-block: 1rem; border-top: 1px solid var(--border); }
+  .shell-touch { transition: transform 150ms ease-out, opacity 120ms ease-out; }
+  .shell-touch:active:not(:disabled) { transform: scale(0.97); opacity: 0.9; }
+}
+.app-shell :is(button, select, input:not([type="checkbox"]):not([type="radio"])) { min-height: 44px; }
+.app-shell button { min-width: 44px; touch-action: manipulation; }
+.sheet-content :is(input, select, textarea) { min-width: 0; width: 100%; }
+.sheet-content form { padding-top: 0.25rem; }
+.sheet-content { scroll-padding-block: 1rem 6rem; }
+@media (max-width: 47.999rem) {
+  .app-shell :is(input, select, textarea) { font-size: 1rem; }
+  .shell-topbar { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .shell-touch:active:not(:disabled) { transform: none; }
 }

@@ -67,7 +67,7 @@ export function TodayTimeline({ classes, onSelect, isToday = true }: TodayTimeli
             <div className="mb-1 flex items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground">
               {TIME_SLOTS[cls.startSlot]}
               {isNow && (
-                <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-red-400">
+                <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-xs font-semibold text-red-400">
                   AGORA
                 </span>
               )}

@@ -59,11 +59,15 @@ export async function fetchTarefasApi(params?: {
   contexto?: string
   status?: string
   disciplina_id?: string
+  limit?: number
+  offset?: number
 }): Promise<TaskResponse[]> {
   const query = new URLSearchParams()
   if (params?.contexto) query.append("contexto", params.contexto)
   if (params?.status) query.append("status", params.status)
   if (params?.disciplina_id) query.append("disciplina_id", params.disciplina_id)
+  if (params?.limit !== undefined) query.set("limit", String(params.limit))
+  if (params?.offset !== undefined) query.set("offset", String(params.offset))
 
   const apiBase = getApiBase()
   const queryString = query.toString()
@@ -82,8 +86,8 @@ export async function criarTarefaApi(payload: TaskCreatePayload): Promise<TaskRe
   })
 
   if (!res.ok) {
-    const err = await res.json()
-    const msg = typeof err.detail === "string" ? err.detail : "Erro ao criar tarefa."
+    const err = await res.json().catch(() => null)
+    const msg = typeof err?.detail === "string" ? err.detail : "Erro ao criar tarefa."
     throw new Error(msg)
   }
   return res.json()
@@ -100,8 +104,8 @@ export async function atualizarTarefaApi(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json()
-    const msg = typeof err.detail === "string" ? err.detail : "Erro ao atualizar tarefa."
+    const err = await res.json().catch(() => null)
+    const msg = typeof err?.detail === "string" ? err.detail : "Erro ao atualizar tarefa."
     throw new Error(msg)
   }
   return res.json()

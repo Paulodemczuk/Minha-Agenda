@@ -1,14 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Loader2 } from "lucide-react"
@@ -145,18 +138,10 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border bg-card text-card-foreground sm:max-w-md">
+    <BottomSheet open={open} onOpenChange={onOpenChange} dismissible={!submitting}
+      title={editingDraft ? "Editar Tarefa" : "Nova Tarefa"}
+      description="Organize o que precisa fazer e escolha um prazo.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle className="text-foreground">
-              {editingDraft ? "Editar Tarefa" : "Nova Tarefa"}
-            </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              Preencha os detalhes para calcular o Score de Urgência no backend.
-            </DialogDescription>
-          </DialogHeader>
-
           {/* Campo Título com Mensagem de Erro Visual */}
           <div className="flex flex-col gap-2">
             <Label htmlFor="title" className="text-foreground">
@@ -171,10 +156,11 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
                 "border-input bg-background text-foreground placeholder:text-muted-foreground",
                 titleError && "border-destructive focus-visible:ring-destructive"
               )}
-              autoFocus
+              aria-invalid={Boolean(titleError)}
+              aria-describedby={titleError ? "task-title-error" : undefined}
             />
             {titleError && (
-              <span className="text-xs font-medium text-destructive">
+              <span id="task-title-error" role="alert" className="text-xs font-medium text-destructive">
                 {titleError}
               </span>
             )}
@@ -199,6 +185,7 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
                   key={ctx}
                   type="button"
                   data-on={draft.context === ctx}
+                  aria-pressed={draft.context === ctx}
                   onClick={() => update("context", ctx)}
                   className={cn(
                     "rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors",
@@ -220,6 +207,7 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
                   type="button"
                   onClick={() => update("effort", n)}
                   aria-label={`Esforço ${n}`}
+                  aria-pressed={draft.effort === n}
                   className={cn(
                     "flex size-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
                     draft.effort === n
@@ -240,14 +228,14 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
               type="date"
               value={draft.deadline}
               onChange={(e) => update("deadline", e.target.value)}
-              className="border-input bg-background text-foreground [color-scheme:dark]"
+              className="border-input bg-background text-foreground"
             />
           </div>
 
           {/* Seleção de Disciplina filtrada estritamente pelo Semestre Ativo */}
           {draft.context === "ACADEMICO" ? (
             <div className="flex flex-col gap-2">
-              <Label className="text-foreground">
+              <Label htmlFor="task-discipline" className="text-foreground">
                 Disciplina Vinculada (Semestre Ativo)
               </Label>
               {loadingDisciplinas ? (
@@ -261,7 +249,7 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
                   value={draft.discipline_id ?? "NENHUMA"}
                   onValueChange={(value) => update("discipline_id", value === "NENHUMA" ? undefined : value)}
                 >
-                  <SelectTrigger className="w-full border-input bg-background text-foreground">
+                  <SelectTrigger id="task-discipline" className="w-full border-input bg-background text-foreground">
                     <SelectValue placeholder="Selecione a disciplina do semestre ativo" />
                   </SelectTrigger>
                   <SelectContent className="border-border bg-popover text-popover-foreground">
@@ -279,7 +267,7 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
             </div>
           ) : null}
 
-          <DialogFooter className="gap-2 pt-2 border-t border-border/40">
+          <div className="sticky bottom-0 flex gap-2 border-t border-border/40 bg-card py-3 [&>button]:flex-1">
             <Button
               type="button"
               variant="outline"
@@ -298,10 +286,9 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
                 "Salvar Tarefa"
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+    </BottomSheet>
   )
 }
 

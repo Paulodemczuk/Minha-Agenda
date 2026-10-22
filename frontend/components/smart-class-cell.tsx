@@ -25,7 +25,7 @@ interface SmartClassCellProps {
 function renderTargetBadge(provaInfo: NonNullable<SmartScheduleClass["provaInfo"]>) {
   if (provaInfo.notaObtida !== undefined && provaInfo.notaObtida !== null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
         <CheckCircle2 className="size-3 shrink-0" />
         Nota: {provaInfo.notaObtida}
       </span>
@@ -33,7 +33,7 @@ function renderTargetBadge(provaInfo: NonNullable<SmartScheduleClass["provaInfo"
   }
   if (provaInfo.notaAlvoSs !== undefined && provaInfo.notaAlvoSs !== null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
         <Target className="size-3 shrink-0" />
         Meta SS: {provaInfo.notaAlvoSs.toFixed(1)}
       </span>
@@ -42,7 +42,7 @@ function renderTargetBadge(provaInfo: NonNullable<SmartScheduleClass["provaInfo"
 
   if (provaInfo.notaAlvoMs !== undefined && provaInfo.notaAlvoMs !== null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal-400">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-400">
         <Target className="size-3 shrink-0" />
         Meta MS: {provaInfo.notaAlvoMs.toFixed(1)}
       </span>
@@ -50,14 +50,14 @@ function renderTargetBadge(provaInfo: NonNullable<SmartScheduleClass["provaInfo"
   }
   if (provaInfo.notaAlvoMm !== undefined && provaInfo.notaAlvoMm !== null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400">
         <Target className="size-3 shrink-0" />
         Meta MM: {provaInfo.notaAlvoMm.toFixed(1)}
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-400">
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-400">
       <Target className="size-3 shrink-0" />
       Inatingível (Já era)
     </span>
@@ -86,7 +86,7 @@ export function SmartClassCell({ cls, onClick, variant = "grid" }: SmartClassCel
           ? "none"
           : `0 0 14px ${hexToRgba(cls.color, 0.2)}`,
       }}
-      className={`group relative flex h-full w-full flex-col gap-1 overflow-hidden rounded-lg border p-2.5 text-left transition-all hover:brightness-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      className={`shell-touch group relative flex h-full w-full flex-col gap-1 overflow-hidden rounded-lg border p-2.5 text-left transition-[transform,opacity] active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         dimmed ? "opacity-40" : ""
       } ${isTimeline ? "min-h-20" : ""}`}
     >
@@ -100,7 +100,7 @@ export function SmartClassCell({ cls, onClick, variant = "grid" }: SmartClassCel
       <div className="flex items-center justify-between gap-1 pl-1.5 min-w-0">
         <span className="text-xs font-bold tracking-tight text-foreground truncate">{cls.acronym}</span>
         {temProva && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-red-500/20 text-red-500 font-bold px-1.5 py-0.5 text-[10px]">
+          <span className="inline-flex items-center gap-1 rounded-md bg-red-500/20 text-red-500 font-bold px-1.5 py-0.5 text-xs">
             <Award className="size-3 shrink-0" />
             PROVA
           </span>
@@ -109,33 +109,33 @@ export function SmartClassCell({ cls, onClick, variant = "grid" }: SmartClassCel
         {cls.status === "feriado" && <CalendarOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />}
       </div>
 
-      <div className="flex items-center gap-1 pl-1.5 text-[11px] text-muted-foreground min-w-0">
+      <div className="flex items-center gap-1 pl-1.5 text-xs text-muted-foreground min-w-0">
         <MapPin className="size-3 shrink-0" aria-hidden />
         <span className="truncate">{cls.room}</span>
       </div>
 
-      {isTimeline && <span className="pl-1.5 text-[11px] text-muted-foreground">{getClassTimeRange(cls)}</span>}
+      {isTimeline && <span className="pl-1.5 text-xs text-muted-foreground">{getClassTimeRange(cls)}</span>}
 
       {/* Exibição em destaque da Prova e Nota Alvo Dinâmica */}
       {temProva && cls.provaInfo ? (
         <div className="mt-auto pl-1.5 flex flex-col gap-0.5">
-          <span className="text-[11px] font-semibold text-red-400 truncate">
+          <span className="text-xs font-semibold text-red-400 truncate">
             {cls.provaInfo.nome} (Peso {cls.provaInfo.peso})
           </span>
           {renderTargetBadge(cls.provaInfo)}
         </div>
       ) : cls.status === "normal" ? (
         <span
-          className="mt-auto ml-1.5 inline-flex max-w-[calc(100%-6px)] items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium truncate"
+          className="mt-auto ml-1.5 inline-flex max-w-[calc(100%-6px)] items-center rounded-full px-1.5 py-0.5 text-xs font-medium truncate"
           style={{
             backgroundColor: hexToRgba(cls.remainingClasses <= 2 ? "#ef4444" : cls.color, 0.15),
-            color: cls.remainingClasses <= 2 ? "#f87171" : cls.color,
+            color: cls.remainingClasses <= 2 ? "var(--destructive)" : "var(--foreground)",
           }}
         >
           Restam {cls.remainingClasses} aulas
         </span>
       ) : (
-        <span className="mt-auto ml-1.5 inline-flex w-fit items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+        <span className="mt-auto ml-1.5 inline-flex w-fit items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
           {cls.note ?? (cls.status === "feriado" ? "Feriado" : "Aula cancelada")}
         </span>
       )}

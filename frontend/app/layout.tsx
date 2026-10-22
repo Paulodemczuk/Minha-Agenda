@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Minha Agenda | Gestão Acadêmica & Tarefas',
   description: 'Gerencie semestres, disciplinas, horários da UnB e priorização de tarefas com Score de Urgência',
   generator: 'v0.app',
-  manifest: '/manifest.json',
+  manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -24,12 +24,12 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0F172A',
+  colorScheme: 'light dark',
+  themeColor: '#fafafa',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
 }
 
 import Script from 'next/script'
@@ -40,7 +40,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="dark bg-background">
+    <html lang="pt-BR" className="bg-background" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('agenda-theme');if(t==='light'||t==='dark')document.documentElement.classList.add(t)}catch(e){}` }} /></head>
       <body className="antialiased">
         <AppNavigation>{children}</AppNavigation>
         <Toaster />

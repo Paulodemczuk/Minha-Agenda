@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { AlertCircle, Loader2, X } from "lucide-react"
+import { useEffect, useState } from "react"
+import { AlertCircle, Loader2 } from "lucide-react"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import type { Semester, SemesterFormValues } from "@/lib/semesters"
 
 interface SemesterModalProps {
@@ -24,7 +25,6 @@ export function SemesterModal({
   onSubmit,
 }: SemesterModalProps) {
   const [form, setForm] = useState<SemesterFormValues>(emptyForm)
-  const firstFieldRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (open) {
@@ -33,23 +33,8 @@ export function SemesterModal({
           ? { name: editing.name, startDate: editing.startDate, endDate: editing.endDate }
           : emptyForm,
       )
-      const t = setTimeout(() => firstFieldRef.current?.focus(), 50)
-      return () => clearTimeout(t)
     }
   }, [open, editing])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    document.addEventListener("keydown", onKey)
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.removeEventListener("keydown", onKey)
-      document.body.style.overflow = ""
-    }
-  }, [open, onClose])
 
   if (!open) return null
 
@@ -59,46 +44,16 @@ export function SemesterModal({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40 [color-scheme:dark]"
+    "w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-zinc-500 focus:ring-2 focus:ring-ring/40"
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="semester-modal-title"
-    >
-      <button
-        type="button"
-        aria-label="Fechar modal"
-        onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-      />
-
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card/95 p-6 shadow-2xl backdrop-blur-xl">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <h2 id="semester-modal-title" className="text-lg font-semibold text-foreground">
-              {editing ? "Editar Semestre" : "Novo Semestre"}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Preencha as informações do período letivo.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+    <BottomSheet open={open} onOpenChange={next => { if (!next) onClose() }}
+      dismissible={!submitting} title={editing ? "Editar Semestre" : "Novo Semestre"}
+      description="Preencha as informações do período letivo.">
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm text-red-300"
+            className="mb-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
@@ -111,7 +66,6 @@ export function SemesterModal({
               Nome do Semestre
             </label>
             <input
-              ref={firstFieldRef}
               id="name"
               type="text"
               required
@@ -154,7 +108,7 @@ export function SemesterModal({
             </div>
           </div>
 
-          <div className="mt-2 flex items-center justify-end gap-2 border-t border-border pt-4">
+          <div className="form-actions mt-2 justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -173,7 +127,6 @@ export function SemesterModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </BottomSheet>
   )
 }
