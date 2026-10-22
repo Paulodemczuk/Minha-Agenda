@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import {
   Award,
@@ -23,6 +23,7 @@ import {
 
 import { API_BASE, getApiBase } from "@/lib/api-config"
 import { getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { getTodayLocalDateString } from "@/lib/tasks"
 
 
 const MENTIONS: Record<
@@ -32,27 +33,27 @@ const MENTIONS: Record<
   SS: {
     label: "SS",
     full: "SS - Superior",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
   },
   MS: {
     label: "MS",
     full: "MS - Médio Superior",
-    badge: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+    badge: "bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30",
   },
   MM: {
     label: "MM",
     full: "MM - Médio",
-    badge: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
   },
   MI: {
     label: "MI",
     full: "MI - Médio Inferior",
-    badge: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+    badge: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30",
   },
   II: {
     label: "II",
     full: "II - Inferior",
-    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+    badge: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
   },
   SR: {
     label: "SR",
@@ -75,11 +76,14 @@ function findCurrentSemesterId(semesters: Semester[]): string {
 }
 
 function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
-  const [isHovered, setIsHovered] = useState(false)
   const { discipline: d, resumo } = item
 
   const mencaoKey = resumo?.mencao_atual
   const mencaoConfig = mencaoKey ? MENTIONS[mencaoKey] : null
+  const today = getTodayLocalDateString()
+  const nextEvaluation = resumo?.avaliacoes
+    .filter(evaluation => evaluation.data_avaliacao && evaluation.data_avaliacao.slice(0, 10) >= today && evaluation.nota_obtida == null)
+    .sort((a, b) => a.data_avaliacao!.localeCompare(b.data_avaliacao!))[0]
   const percent =
     resumo && resumo.total_peso_cadastrado > 0
       ? Math.round(
@@ -89,16 +93,17 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
 
   return (
     <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card/60 p-5 backdrop-blur-sm transition-all duration-300 hover:bg-card shadow-sm"
+      className="visual-card item-enter relative flex min-w-0 flex-col justify-between"
       style={{
         borderTopColor: d.color,
         borderTopWidth: 3,
-        boxShadow: isHovered ? `0 0 25px -5px ${d.color}50` : "none",
       }}
     >
       <div className="space-y-4">
+        {nextEvaluation && <p className="text-sm text-muted-foreground">
+          Próxima avaliação · <time dateTime={nextEvaluation.data_avaliacao!}>{new Date(`${nextEvaluation.data_avaliacao!.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR")}</time>
+          <span className="mt-1 block font-medium text-foreground">{nextEvaluation.nome}</span>
+        </p>}
         {/* Topo do Card */}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -111,7 +116,7 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
                   className="rounded px-2 py-0.5 text-xs font-bold"
                   style={{
                     backgroundColor: `${d.color}22`,
-                    color: d.color,
+                    color: "var(--foreground)",
                   }}
                 >
                   {d.acronym}
@@ -135,22 +140,22 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
               )}
             >
               <Award className="size-3.5 shrink-0" />
-              <span>{mencaoConfig.label}</span>
+              <span title={mencaoConfig.full}>Menção {mencaoConfig.label}</span>
             </div>
           ) : (
-            <span className="rounded-lg border border-border bg-secondary/40 px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+            <span className="rounded-lg border border-border bg-secondary/40 px-2 py-1 text-xs font-semibold text-muted-foreground">
               Sem notas
             </span>
           )}
         </div>
 
         {/* Estatísticas da Disciplina */}
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background/40 p-3">
+        <div className="grid grid-cols-2 gap-4 rounded-2xl bg-muted/50 p-4">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               Média Ponderada
             </span>
-            <span className="text-lg font-extrabold text-foreground">
+            <span className="text-2xl font-semibold tabular-nums text-foreground">
               {resumo?.media_ponderada != null
                 ? resumo.media_ponderada.toFixed(2)
                 : "--"}
@@ -158,8 +163,8 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
           </div>
 
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-              Notas Lançadas
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+              Peso avaliado
             </span>
             <span className="text-xs font-bold text-foreground">
               {resumo?.total_peso_avaliado || 0} /{" "}
@@ -176,9 +181,9 @@ function DisciplineCardItem({ item }: { item: DisciplineItemWithResumo }) {
         </span>
         <Link
           href={`/disciplinas/${d.id}/avaliacoes`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary transition-colors"
+          className="shell-touch inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-medium text-foreground"
         >
-          <span>Provas & Lançar Notas</span>
+          <span>Avaliações e notas</span>
           <ChevronRight className="size-3.5" />
         </Link>
       </div>
@@ -194,40 +199,38 @@ export default function AvaliacoesPage() {
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(initialSemId)
   const [itemsState, setItemsState] = useState<DisciplineItemWithResumo[] | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string | null>(null)
+  const requestId = useRef(0)
 
   const cachedSemStore = useCacheStore<Semester[]>("semestres_list", initialCachedSem)
   const semesters = semestersState !== null ? semestersState : (cachedSemStore || [])
 
-  const currentSemId = selectedSemesterId || findCurrentSemesterId(semesters)
+  const currentSemId = selectedSemesterId
   const cacheKey = `avaliacoes_items_${currentSemId || "all"}`
   const cachedItemsStore = useCacheStore<DisciplineItemWithResumo[]>(cacheKey, [])
   const items = itemsState !== null ? itemsState : (cachedItemsStore || [])
 
-  const loading = isLoading && itemsState === null && items.length === 0
-
-  async function loadSemesters() {
-    const list = await fetchSemestersCached()
-    setSemestersState(list)
-    return list
-  }
+  const loading = isLoading && items.length === 0
 
   async function loadDisciplinesAndResumos(semId?: string, currentSemesters?: Semester[]) {
+    const id = ++requestId.current
+    const key = `avaliacoes_items_${semId || "all"}`
+    setItemsState(getCachedData<DisciplineItemWithResumo[]>(key))
+    setIsLoading(true)
+    setError(null)
     try {
-      const key = `avaliacoes_items_${semId || "all"}`
-      const cached = getCachedData<DisciplineItemWithResumo[]>(key)
-
-      if (cached && cached.length > 0) {
-        setItemsState(cached)
-      }
-
       const url = semId
         ? `${API_BASE}/disciplinas/?semestre_id=${semId}`
         : `${API_BASE}/disciplinas/`
 
       const [resDisc, bulkResumos] = await Promise.all([
-        fetch(url).then((r) => (r.ok ? r.json() : [])),
-        fetchResumosMencaoBulk(semId).catch(() => []),
+        fetch(url).then((r) => {
+          if (!r.ok) throw new Error("Falha ao buscar disciplinas")
+          return r.json()
+        }),
+        fetchResumosMencaoBulk(semId),
       ])
+      if (id !== requestId.current) return
 
       const sMap = new Map((currentSemesters || semesters).map((s) => [s.id, s.name]))
       const resumosMap = new Map(
@@ -257,10 +260,12 @@ export default function AvaliacoesPage() {
 
       setItemsState(combined)
       setCachedData(key, combined)
-      setIsLoading(false)
-    } catch (err) {
-      console.error("Erro ao carregar disciplinas e resumos:", err)
-      setIsLoading(false)
+    } catch {
+      if (id === requestId.current) {
+        setError("Não foi possível atualizar as disciplinas e menções. Tente novamente.")
+      }
+    } finally {
+      if (id === requestId.current) setIsLoading(false)
     }
   }
 
@@ -271,17 +276,20 @@ export default function AvaliacoesPage() {
   }, [])
 
   useEffect(() => {
+    const id = ++requestId.current
     async function init() {
-      const semList = await loadSemesters()
+      const semList = await fetchSemestersCached()
+      if (id !== requestId.current) return
+      setSemestersState(semList)
       const currentSemId = findCurrentSemesterId(semList)
       setSelectedSemesterId(currentSemId)
       await loadDisciplinesAndResumos(currentSemId, semList)
     }
     init()
+    return () => { requestId.current++ }
   }, [])
 
   function handleSemesterChange(semId: string) {
-    setItemsState(null)
     setSelectedSemesterId(semId)
     loadDisciplinesAndResumos(semId)
   }
@@ -306,12 +314,12 @@ export default function AvaliacoesPage() {
               <ChevronRight className="size-3" />
               <span className="truncate font-medium text-foreground" suppressHydrationWarning>
                 {mounted
-                  ? selectedSemester?.name || (semesters.length > 0 ? semesters[0].name : "Semestre Atual")
-                  : "Semestre Atual"}
+                  ? selectedSemester?.name || "Todos os Semestres"
+                  : "Todos os Semestres"}
               </span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              <h1 className="page-title">
                 Notas & Avaliações
               </h1>
               <span className="inline-flex items-center rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
@@ -325,6 +333,7 @@ export default function AvaliacoesPage() {
         {mounted && semesters.length > 0 && (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
+              aria-label="Filtrar por semestre"
               value={selectedSemesterId}
               onChange={(e) => handleSemesterChange(e.target.value)}
               className="w-full rounded-lg border border-border bg-card/60 px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-zinc-500 sm:w-auto"
@@ -340,12 +349,22 @@ export default function AvaliacoesPage() {
         )}
       </div>
 
+      {error && (
+        <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-foreground">
+          <p>{error}</p>
+          {items.length > 0 && <p className="mt-1 text-muted-foreground">Exibindo os últimos dados carregados.</p>}
+          <button type="button" onClick={() => loadDisciplinesAndResumos(selectedSemesterId)} className="shell-touch mt-2 rounded-lg border border-border px-3 py-2 font-medium focus-visible:outline-ring">
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
           <Loader2 className="size-7 animate-spin text-primary" />
           <p className="text-sm font-medium">Carregando disciplinas e menções...</p>
         </div>
-      ) : items.length === 0 ? (
+      ) : error && items.length === 0 ? null : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/30 p-12 text-center">
           <BookOpen className="size-10 text-muted-foreground/30 mb-2" />
           <h3 className="text-sm font-bold text-foreground">
