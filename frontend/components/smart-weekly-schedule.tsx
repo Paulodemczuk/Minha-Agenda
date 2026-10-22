@@ -96,7 +96,7 @@ export function SmartWeeklySchedule({
                 >
                   <div className="flex flex-col items-center gap-0.5">
                     <span
-                      className={`text-[11px] font-semibold uppercase tracking-wide ${
+                      className={`text-xs font-semibold uppercase tracking-wide ${
                         d.isToday ? "text-primary" : "text-muted-foreground"
                       }`}
                     >
@@ -124,7 +124,7 @@ export function SmartWeeklySchedule({
           {TIME_SLOTS.map((time) => (
             <div
               key={time}
-              className="flex items-start justify-end px-2 pt-1 text-[11px] tabular-nums text-muted-foreground border-b border-border/50"
+              className="flex items-start justify-end px-2 pt-1 text-xs tabular-nums text-muted-foreground border-b border-border/50"
               style={{ height: ROW_HEIGHT, width: TIME_COL_WIDTH }}
             >
               {time}

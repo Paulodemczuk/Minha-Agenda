@@ -22,7 +22,7 @@ export function ClassCell({ cls, onClick, variant = "grid" }: ClassCellProps) {
         borderColor: hexToRgba(cls.color, dimmed ? 0.15 : 0.4),
         boxShadow: dimmed ? "none" : `0 0 14px ${hexToRgba(cls.color, 0.2)}`,
       }}
-      className={`group relative flex h-full w-full flex-col gap-1 overflow-hidden rounded-lg border p-2 text-left transition-all hover:brightness-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      className={`shell-touch group relative flex h-full w-full flex-col gap-1 overflow-hidden rounded-lg border p-2 text-left transition-[transform,opacity] active:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         dimmed ? "opacity-40" : ""
       } ${isTimeline ? "min-h-20" : ""}`}
     >
@@ -39,25 +39,25 @@ export function ClassCell({ cls, onClick, variant = "grid" }: ClassCellProps) {
         {cls.status === "feriado" && <CalendarOff className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />}
       </div>
 
-      <div className="flex items-center gap-1 pl-1.5 text-[11px] text-muted-foreground min-w-0">
+      <div className="flex items-center gap-1 pl-1.5 text-xs text-muted-foreground min-w-0">
         <MapPin className="size-3 shrink-0" aria-hidden />
         <span className="truncate">{cls.room}</span>
       </div>
 
-      {isTimeline && <span className="pl-1.5 text-[11px] text-muted-foreground">{getClassTimeRange(cls)}</span>}
+      {isTimeline && <span className="pl-1.5 text-xs text-muted-foreground">{getClassTimeRange(cls)}</span>}
 
       {cls.status === "normal" ? (
         <span
-          className="mt-auto ml-1.5 inline-flex max-w-[calc(100%-6px)] items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium truncate"
+          className="mt-auto ml-1.5 inline-flex max-w-[calc(100%-6px)] items-center rounded-full px-1.5 py-0.5 text-xs font-medium truncate"
           style={{
             backgroundColor: hexToRgba(cls.remainingClasses <= 2 ? "#ef4444" : cls.color, 0.15),
-            color: cls.remainingClasses <= 2 ? "#f87171" : cls.color,
+            color: cls.remainingClasses <= 2 ? "var(--destructive)" : "var(--foreground)",
           }}
         >
           Restam {cls.remainingClasses} aulas
         </span>
       ) : (
-        <span className="mt-auto ml-1.5 inline-flex w-fit items-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+        <span className="mt-auto ml-1.5 inline-flex w-fit items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
           {cls.note ?? (cls.status === "feriado" ? "Feriado" : "Aula cancelada")}
         </span>
       )}

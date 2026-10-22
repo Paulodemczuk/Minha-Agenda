@@ -86,7 +86,7 @@ export function MobileWeekAccordion({
           <div
             key={d.key}
             ref={d.isToday ? todayCardRef : null}
-            className={`overflow-hidden rounded-xl border transition-all ${
+            className={`overflow-hidden rounded-xl border transition-[transform,opacity] ${
               d.isToday
                 ? "border-primary/40 bg-card/95 shadow-[0_0_15px_rgba(0,102,51,0.15)]"
                 : "border-border bg-card/80"
@@ -115,7 +115,7 @@ export function MobileWeekAccordion({
                       {dayInfo.label}
                     </span>
                     {d.isToday && (
-                      <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-bold text-primary">
                         HOJE
                       </span>
                     )}
@@ -151,7 +151,7 @@ export function MobileWeekAccordion({
                     {/* Seção 1: Aulas do Dia */}
                     {dayClasses.length > 0 && (
                       <div className="flex flex-col gap-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground pl-1">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground pl-1">
                           Aulas ({dayClasses.length})
                         </span>
                         {dayClasses.map((cls) => {
@@ -165,7 +165,7 @@ export function MobileWeekAccordion({
                                 backgroundColor: hexToRgba(cls.color, dimmed ? 0.04 : 0.1),
                                 borderColor: hexToRgba(cls.color, dimmed ? 0.15 : 0.4),
                               }}
-                              className={`group relative flex w-full items-center justify-between rounded-lg border p-3 text-left transition-all hover:brightness-125 ${
+                              className={`group relative flex w-full items-center justify-between rounded-lg border p-3 text-left transition-[transform,opacity] active:opacity-90 ${
                                 dimmed ? "opacity-50" : ""
                               }`}
                             >
@@ -182,13 +182,13 @@ export function MobileWeekAccordion({
                                     {cls.acronym} — {cls.name}
                                   </span>
                                   {cls.status === "cancelada" && (
-                                    <span className="inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
+                                    <span className="inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 text-xs font-bold text-red-400">
                                       <Ban className="size-3" /> Cancelado
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+                                <div className="flex items-center gap-3 text-xs text-muted-foreground">
                                   <div className="flex items-center gap-1">
                                     <MapPin className="size-3" />
                                     <span>{cls.room}</span>
@@ -200,7 +200,7 @@ export function MobileWeekAccordion({
 
                               {cls.status === "normal" && (
                                 <span
-                                  className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                                  className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
                                   style={{
                                     backgroundColor: hexToRgba(
                                       cls.remainingClasses <= 2 ? "#ef4444" : cls.color,
@@ -221,7 +221,7 @@ export function MobileWeekAccordion({
                     {/* Seção 2: Tarefas do Dia (incluindo tarefas concluídas no dia) */}
                     {dayTasks.length > 0 && (
                       <div className="flex flex-col gap-2 pt-1 border-t border-border/50">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground pl-1">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground pl-1">
                           Tarefas do Dia ({dayTasks.length})
                         </span>
                         {dayTasks.map((tarefa) => {
@@ -233,7 +233,7 @@ export function MobileWeekAccordion({
                               key={tarefa.id}
                               type="button"
                               onClick={() => onSelectTask && onSelectTask(tarefa)}
-                              className={`relative flex items-center justify-between gap-3 p-3 pl-4 rounded-lg border border-border bg-card/90 hover:bg-card text-left transition-all cursor-pointer ${
+                              className={`relative flex items-center justify-between gap-3 p-3 pl-4 rounded-lg border border-border bg-card/90 hover:bg-card text-left transition-[transform,opacity] cursor-pointer ${
                                 isDone ? "opacity-60" : ""
                               }`}
                             >
@@ -252,7 +252,7 @@ export function MobileWeekAccordion({
                                   {tarefa.titulo}
                                 </span>
                               </div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-muted text-muted-foreground shrink-0 border border-border/50">
+                              <span className="text-xs font-bold px-2 py-0.5 rounded bg-muted text-muted-foreground shrink-0 border border-border/50">
                                 {isDone ? "Concluída" : `Score ${tarefa.score_urgencia}`}
                               </span>
                             </button>
