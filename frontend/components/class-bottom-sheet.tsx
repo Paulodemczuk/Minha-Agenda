@@ -1,8 +1,9 @@
 "use client"
 
-import { type ScheduleClass, getClassTimeRange, hexToRgba } from "@/lib/schedule"
-import { CalendarCheck, CalendarOff, Check, ChevronRight, MapPin, UserX, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
+import { type ScheduleClass, getClassTimeRange } from "@/lib/schedule"
+import { CalendarCheck, CalendarOff, Check, ChevronRight, MapPin, UserX } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 interface ClassBottomSheetProps {
   cls: ScheduleClass | null
@@ -13,7 +14,7 @@ interface ClassBottomSheetProps {
   onViewDetails?: (cls: ScheduleClass) => void
 }
 
-type ActionState = "idle" | "confirming" | "success"
+type ActionState = "idle" | "confirming" | "pending" | "success"
 
 export function ClassBottomSheet({
   cls,
@@ -29,7 +30,12 @@ export function ClassBottomSheet({
   const [cancelState, setCancelState] = useState<ActionState>("idle")
   const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string>("")
 
+  const [error, setError] = useState<string | null>(null)
+  const submitting = useRef(false)
+  const pending = absenceState === "pending" || cancelState === "pending"
+
   useEffect(() => {
+    setError(null)
     if (!open) {
       setAbsenceState("idle")
       setCancelState("idle")
@@ -37,12 +43,7 @@ export function ClassBottomSheet({
       return
     }
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open, onClose])
+  }, [open, cls?.id])
 
   // Timers de confirmação em 2 toques (Double-Tap)
   useEffect(() => {
@@ -70,100 +71,50 @@ export function ClassBottomSheet({
     }
   }, [cancelState])
 
+  const runAction = async (action: (() => Promise<void> | void) | undefined, setState: (state: ActionState) => void, successMessage?: string) => {
+    if (!action || submitting.current) return
+    submitting.current = true
+    setError(null)
+    setState("pending")
+    try {
+      await action()
+      if (successMessage) setCancelSuccessMsg(successMessage)
+      setState("success")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível salvar. Tente novamente.")
+      setState("idle")
+    } finally {
+      submitting.current = false
+    }
+  }
+
   const handleAbsenceClick = async () => {
-    if (!cls || cls.hasAbsenceRegistered || cls.status === "cancelada") return
+    if (!cls || submitting.current || !onRegisterAbsence || cls.hasAbsenceRegistered || cls.status === "cancelada") return
     if (absenceState === "idle") {
       setAbsenceState("confirming")
       setCancelState("idle")
     } else if (absenceState === "confirming") {
-      setAbsenceState("success")
-      if (onRegisterAbsence) await onRegisterAbsence(cls)
+      await runAction(() => onRegisterAbsence(cls), setAbsenceState)
     }
   }
 
   const handleCancelClick = async () => {
-    if (!cls) return
-    const isCurrentlyCanceled = cls.status === "cancelada"
-
-    if (isCurrentlyCanceled) {
-      // Fluxo de Descancelar / Restaurar Aula
-      if (cancelState === "idle") {
-        setCancelState("confirming")
-        setAbsenceState("idle")
-      } else if (cancelState === "confirming") {
-        setCancelSuccessMsg("Aula Restaurada!")
-        setCancelState("success")
-        if (onUncancelClass) await onUncancelClass(cls)
-      }
-    } else {
-      // Fluxo de Cancelar Aula
-      if (cancelState === "idle") {
-        setCancelState("confirming")
-        setAbsenceState("idle")
-      } else if (cancelState === "confirming") {
-        setCancelSuccessMsg("Aula Cancelada com Sucesso!")
-        setCancelState("success")
-        if (onCancelClass) await onCancelClass(cls)
-      }
+    if (!cls || submitting.current) return
+    const action = cls.status === "cancelada" ? onUncancelClass : onCancelClass
+    if (!action) return
+    if (cancelState === "idle") {
+      setCancelState("confirming")
+      setAbsenceState("idle")
+    } else if (cancelState === "confirming") {
+      await runAction(() => action(cls), setCancelState, cls.status === "cancelada" ? "Aula Restaurada!" : "Aula Cancelada com Sucesso!")
     }
   }
 
   return (
-    <div
-      className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`}
-      aria-hidden={!open}
-    >
-      {/* backdrop */}
-      <div
-        onClick={onClose}
-        className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-0"
-        }`}
-      />
-
-      {/* drawer */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={cls ? `Detalhes de ${cls.name}` : undefined}
-        className={`absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-border bg-card pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out ${
-          open ? "translate-y-0" : "translate-y-full"
-        }`}
-      >
-        {/* handle */}
-        <div className="flex justify-center pt-3">
-          <span className="h-1.5 w-10 rounded-full bg-border" aria-hidden />
-        </div>
-
+    <BottomSheet dismissible={!pending} open={open} onOpenChange={(next) => { if (!next) onClose() }}
+      title={cls?.name || "Detalhes da aula"} description={cls ? getClassTimeRange(cls) : undefined}>
         {cls && (
-          <div className="px-5 pb-6 pt-4">
-            <div className="mb-5 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span
-                  className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
-                  style={{
-                    backgroundColor: hexToRgba(cls.color, 0.15),
-                    color: cls.color,
-                    boxShadow: `0 0 14px ${hexToRgba(cls.color, 0.25)}`,
-                  }}
-                >
-                  {cls.acronym}
-                </span>
-                <div>
-                  <h2 className="text-balance text-lg font-semibold leading-tight text-foreground">{cls.name}</h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{getClassTimeRange(cls)}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label="Fechar"
-              >
-                <X className="size-4" aria-hidden />
-              </button>
-            </div>
-
+          <div className="pb-2">
             {/* infos em tempo real */}
             <div className="mb-5 flex flex-col gap-3 rounded-xl bg-secondary/50 p-4">
               <div className="flex items-center gap-3 text-sm">
@@ -174,8 +125,8 @@ export function ClassBottomSheet({
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Faltas restantes</span>
                 <span
-                  className="font-semibold transition-all"
-                  style={{ color: cls.remainingClasses <= 2 ? "#f87171" : cls.color }}
+                  className={`font-semibold transition-[transform,opacity] ${cls.remainingClasses <= 2 ? "text-destructive" : ""}`}
+                  style={cls.remainingClasses <= 2 ? undefined : { color: cls.color }}
                 >
                   {cls.status === "cancelada"
                     ? `Restam ${cls.remainingClasses} aulas (Aula Cancelada)`
@@ -186,28 +137,30 @@ export function ClassBottomSheet({
 
             {/* ações com bloqueio de falta única e opção de descancelar aula */}
             <div className="flex flex-col gap-2.5">
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <button
                 type="button"
-                disabled={cls.hasAbsenceRegistered || cls.status === "cancelada" || absenceState === "success"}
+                aria-busy={absenceState === "pending"}
+                disabled={pending || !onRegisterAbsence || cls.hasAbsenceRegistered || cls.status === "cancelada" || absenceState === "success"}
                 onClick={handleAbsenceClick}
-                className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-[transform,opacity] ${
                   cls.status === "cancelada" || cls.hasAbsenceRegistered
                     ? "bg-muted/40 text-muted-foreground opacity-60 cursor-not-allowed border border-border"
                     : absenceState === "success"
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-success text-success-foreground"
                       : absenceState === "confirming"
-                        ? "bg-amber-600 text-white animate-pulse"
+                        ? "bg-warning text-warning-foreground animate-pulse"
                         : "bg-primary text-primary-foreground hover:opacity-90"
                 }`}
               >
-                {cls.status === "cancelada" ? (
+                {absenceState === "pending" ? "Registrando falta…" : cls.status === "cancelada" ? (
                   <>
                     <CalendarOff className="size-4" aria-hidden />
                     Aula Cancelada (Faltas Bloqueadas)
                   </>
                 ) : cls.hasAbsenceRegistered ? (
                   <>
-                    <Check className="size-4 text-emerald-400" aria-hidden />
+                    <Check className="size-4 text-success" aria-hidden />
                     Falta Registrada nesta Aula
                   </>
                 ) : absenceState === "success" ? (
@@ -230,21 +183,22 @@ export function ClassBottomSheet({
 
               <button
                 type="button"
-                disabled={cancelState === "success"}
+                aria-busy={cancelState === "pending"}
+                disabled={pending || !(cls.status === "cancelada" ? onUncancelClass : onCancelClass) || cancelState === "success"}
                 onClick={handleCancelClick}
-                className={`flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-all ${
+                className={`flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-[transform,opacity] ${
                   cls.status === "cancelada" && cancelState !== "success"
                     ? cancelState === "confirming"
-                      ? "border-emerald-500 bg-emerald-600 text-white animate-pulse"
-                      : "border-emerald-500/50 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
+                      ? "border-success bg-success text-success-foreground animate-pulse"
+                      : "border-success/50 bg-success/10 text-success hover:bg-success/20"
                     : cancelState === "confirming"
-                      ? "border-red-500 bg-red-600 text-white animate-pulse"
+                      ? "border-destructive bg-destructive text-destructive-foreground animate-pulse"
                       : cancelState === "success"
-                        ? "border-emerald-500 bg-emerald-600 text-white"
+                        ? "border-success bg-success text-success-foreground"
                         : "border-border bg-secondary text-foreground hover:bg-muted"
                 }`}
               >
-                {cancelState === "success" ? (
+                {cancelState === "pending" ? "Salvando aula…" : cancelState === "success" ? (
                   <>
                     <Check className="size-5" aria-hidden />
                     {cancelSuccessMsg}
@@ -276,6 +230,7 @@ export function ClassBottomSheet({
 
               <button
                 type="button"
+                disabled={pending}
                 onClick={() => onViewDetails && onViewDetails(cls)}
                 className="flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
@@ -285,7 +240,6 @@ export function ClassBottomSheet({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </BottomSheet>
   )
 }
