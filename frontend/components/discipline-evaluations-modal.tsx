@@ -25,7 +25,7 @@ import {
   type ResumoMencaoResponse,
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -45,27 +45,27 @@ const MENTIONS: Record<
   SS: {
     label: "SS",
     full: "SS - Superior (>= 9.0)",
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+    badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
   },
   MS: {
     label: "MS",
     full: "MS - Médio Superior (7.0 - 8.9)",
-    badge: "bg-teal-500/10 text-teal-400 border-teal-500/30",
+    badge: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/30",
   },
   MM: {
     label: "MM",
     full: "MM - Médio (5.0 - 6.9)",
-    badge: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+    badge: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
   },
   MI: {
     label: "MI",
     full: "MI - Médio Inferior (3.0 - 4.9)",
-    badge: "bg-orange-500/10 text-orange-400 border-orange-500/30",
+    badge: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
   },
   II: {
     label: "II",
     full: "II - Inferior (0.1 - 2.9)",
-    badge: "bg-red-500/10 text-red-400 border-red-500/30",
+    badge: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30",
   },
   SR: {
     label: "SR",
@@ -253,50 +253,7 @@ export function DisciplineEvaluationsModal({
       : 0
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-2xl overflow-hidden border-border bg-card p-0 shadow-2xl sm:rounded-2xl">
-        <div
-          className="h-2 w-full"
-          style={{ backgroundColor: discipline.color }}
-        />
-
-        <div className="p-6">
-          <div className="flex items-start justify-between pb-4 border-b border-border/60">
-            <div>
-              <div className="flex items-center gap-2">
-                <GraduationCap
-                  className="size-6 shrink-0"
-                  style={{ color: discipline.color }}
-                />
-                <DialogTitle className="text-xl font-bold text-foreground">
-                  {discipline.name}
-                </DialogTitle>
-                {discipline.acronym && (
-                  <span
-                    className="rounded px-2 py-0.5 text-xs font-bold"
-                    style={{
-                      backgroundColor: `${discipline.color}22`,
-                      color: discipline.color,
-                    }}
-                  >
-                    {discipline.acronym}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Notas & Avaliações
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-
+    <BottomSheet open={open} onOpenChange={onOpenChange} title={discipline.name} description="Notas e avaliações" dismissible={!submitting}>
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted-foreground">
               <Loader2 className="size-7 animate-spin text-primary" />
@@ -307,7 +264,7 @@ export function DisciplineEvaluationsModal({
               <div className="rounded-xl border border-border bg-secondary/30 p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex flex-col gap-1 min-w-[180px]">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                       Menção Atual
                     </span>
                     {mencaoConfig ? (
@@ -328,7 +285,7 @@ export function DisciplineEvaluationsModal({
                   </div>
 
                   <div className="flex flex-col gap-1 sm:items-center sm:border-x sm:border-border/60 sm:px-6">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                       Média Ponderada
                     </span>
                     <div className="flex items-baseline gap-1">
@@ -344,7 +301,7 @@ export function DisciplineEvaluationsModal({
                   </div>
 
                   <div className="flex flex-col gap-1 sm:items-end min-w-[160px]">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                       Notas Lançadas
                     </span>
                     <span className="text-sm font-bold text-foreground">
@@ -353,7 +310,7 @@ export function DisciplineEvaluationsModal({
                     </span>
                     <div className="h-2 w-full max-w-[140px] overflow-hidden rounded-full bg-secondary mt-1">
                       <div
-                        className="h-full bg-primary transition-all duration-500 rounded-full"
+                        className="h-full bg-primary transition-[transform,opacity] duration-500 rounded-full"
                         style={{ width: `${percentAvaliados}%` }}
                       />
                     </div>
@@ -362,7 +319,7 @@ export function DisciplineEvaluationsModal({
               </div>
 
               {errorMsg && (
-                <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+                <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-400">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
@@ -393,7 +350,7 @@ export function DisciplineEvaluationsModal({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+                <div className="space-y-3">
                   {resumo.avaliacoes.map((ev) => (
                     <div
                       key={ev.id}
@@ -404,7 +361,7 @@ export function DisciplineEvaluationsModal({
                           <span className="font-semibold text-foreground text-sm">
                             {ev.nome}
                           </span>
-                          <span className="rounded border border-border bg-secondary/60 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                          <span className="rounded border border-border bg-secondary/60 px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                             Peso: {ev.peso}
                           </span>
                         </div>
@@ -417,11 +374,11 @@ export function DisciplineEvaluationsModal({
                       <div className="flex items-center gap-2 justify-between sm:justify-end">
                         {ev.nota_obtida != null ? (
                           <div className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary/80 px-2.5 py-1 text-xs font-bold text-foreground">
-                            <CheckCircle2 className="size-3.5 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="size-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                             <span>Nota: {ev.nota_obtida.toFixed(1)}</span>
                           </div>
                         ) : (
-                          <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300">
+                          <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
                             Nota Pendente
                           </span>
                         )}
@@ -443,7 +400,7 @@ export function DisciplineEvaluationsModal({
                             className={cn(
                               "h-8 px-2 text-xs font-medium transition-colors",
                               confirmDeleteId === ev.id
-                                ? "bg-destructive/15 text-red-400 font-semibold"
+                                ? "bg-destructive/15 text-red-700 dark:text-red-400 font-semibold"
                                 : "text-muted-foreground hover:bg-destructive/15 hover:text-red-400",
                             )}
                           >
@@ -458,20 +415,13 @@ export function DisciplineEvaluationsModal({
               )}
             </div>
           )}
-        </div>
-      </DialogContent>
+
 
       {showFormModal && (
-        <Dialog open={showFormModal} onOpenChange={setShowFormModal}>
-          <DialogContent className="w-full max-w-md border-border bg-card p-6 shadow-xl sm:rounded-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-base font-bold text-foreground">
-                {editingEvalId ? "Editar Avaliação" : "Nova Avaliação"}
-              </DialogTitle>
-            </DialogHeader>
-
+        <BottomSheet open={showFormModal} onOpenChange={setShowFormModal} dismissible={!submitting}
+          title={editingEvalId ? "Editar Avaliação" : "Nova Avaliação"} description="Informe o prazo, o peso e a nota quando disponível.">
             {errorMsg && (
-              <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-400 mt-2">
+              <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-400 mt-2">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -491,7 +441,7 @@ export function DisciplineEvaluationsModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="eval-peso" className="text-xs font-semibold text-foreground">
                     Peso *
@@ -539,7 +489,7 @@ export function DisciplineEvaluationsModal({
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="form-actions justify-between">
                 {editingEvalId && editingHasGrade ? (
                   <Button
                     type="button"
@@ -547,7 +497,7 @@ export function DisciplineEvaluationsModal({
                     size="sm"
                     onClick={handleRemoveGrade}
                     disabled={submitting}
-                    className="text-xs font-medium text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                    className="text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
                   >
                     <RotateCcw className="size-3.5 mr-1" />
                     Remover Nota
@@ -585,9 +535,8 @@ export function DisciplineEvaluationsModal({
                 </div>
               </div>
             </form>
-          </DialogContent>
-        </Dialog>
+        </BottomSheet>
       )}
-    </Dialog>
+    </BottomSheet>
   )
 }

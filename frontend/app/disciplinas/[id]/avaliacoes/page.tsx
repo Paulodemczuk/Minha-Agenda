@@ -29,7 +29,7 @@ import {
   type ResumoMencaoResponse,
   type UnBMentionKey,
 } from "@/lib/evaluations-api"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { BottomSheet } from "@/components/ui/bottom-sheet"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -46,27 +46,27 @@ const MENTIONS: Record<
   SS: {
     label: "SS",
     full: "SS - Superior (>= 9.0)",
-    badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+    badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
   },
   MS: {
     label: "MS",
     full: "MS - Médio Superior (7.0 - 8.9)",
-    badge: "bg-teal-500/10 text-teal-400 border-teal-500/30",
+    badge: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/30",
   },
   MM: {
     label: "MM",
     full: "MM - Médio (5.0 - 6.9)",
-    badge: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+    badge: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
   },
   MI: {
     label: "MI",
     full: "MI - Médio Inferior (3.0 - 4.9)",
-    badge: "bg-orange-500/10 text-orange-400 border-orange-500/30",
+    badge: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
   },
   II: {
     label: "II",
     full: "II - Inferior (0.1 - 2.9)",
-    badge: "bg-red-500/10 text-red-400 border-red-500/30",
+    badge: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30",
   },
   SR: {
     label: "SR",
@@ -447,7 +447,7 @@ export default function DisciplineEvaluationsPage({
 
       {/* Header da Disciplina */}
       <div
-        className="relative overflow-hidden rounded-xl border border-border bg-card/60 p-5 sm:p-6 backdrop-blur-sm shadow-sm transition-all"
+        className="relative overflow-hidden rounded-xl border border-border bg-card/60 p-5 sm:p-6 backdrop-blur-sm shadow-sm transition-[transform,opacity]"
         style={{ borderTopColor: discColor, borderTopWidth: 3 }}
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -455,7 +455,7 @@ export default function DisciplineEvaluationsPage({
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <Link href="/avaliacoes" className="group flex items-center gap-2">
                 <h1
-                  className="text-xl sm:text-2xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors"
+                  className="text-xl sm:page-title group-hover:text-primary transition-colors"
                   suppressHydrationWarning
                 >
                   {discipline?.nome || "Carregando..."}
@@ -508,7 +508,7 @@ export default function DisciplineEvaluationsPage({
             {/* Card 1: Menção */}
             <div className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur-sm shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Menção Atual
                 </span>
                 <Award className="size-4 text-muted-foreground" />
@@ -532,7 +532,7 @@ export default function DisciplineEvaluationsPage({
             {/* Card 2: Média Ponderada */}
             <div className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur-sm shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Média Ponderada
                 </span>
                 <GraduationCap className="size-4 text-muted-foreground" />
@@ -550,7 +550,7 @@ export default function DisciplineEvaluationsPage({
             {/* Card 3: Progresso das Notas Lançadas */}
             <div className="rounded-xl border border-border bg-card/60 p-5 backdrop-blur-sm shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Notas Lançadas
                 </span>
                 <span className="text-xs font-bold text-foreground">
@@ -563,7 +563,7 @@ export default function DisciplineEvaluationsPage({
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
                 <div
-                  className="h-full bg-primary transition-all duration-500 rounded-full"
+                  className="h-full bg-primary transition-[transform,opacity] duration-500 rounded-full"
                   style={{ width: `${percentAvaliados}%` }}
                 />
               </div>
@@ -600,20 +600,20 @@ export default function DisciplineEvaluationsPage({
                 {sortedAvaliacoes.map((ev) => (
                   <div
                     key={ev.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-4 transition-all hover:bg-card shadow-sm"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-4 transition-[transform,opacity] hover:bg-card shadow-sm"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-foreground text-sm truncate">
                           {ev.nome}
                         </span>
-                        <span className="rounded border border-border bg-secondary/60 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground shrink-0">
+                        <span className="rounded border border-border bg-secondary/60 px-2 py-0.5 text-xs font-semibold text-muted-foreground shrink-0">
                           Peso: {ev.peso}
                         </span>
 
                         {/* Badge de Meta do Simulador para Provas Pendentes */}
                         {ev.nota_obtida == null && simResult.status === "achievable" && simResult.needed != null && (
-                          <span className="rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary flex items-center gap-1 shrink-0">
+                          <span className="rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary flex items-center gap-1 shrink-0">
                             <Target className="size-3" />
                             <span>Meta: ~{simResult.needed}</span>
                           </span>
@@ -648,7 +648,7 @@ export default function DisciplineEvaluationsPage({
                             disabled={quickSubmitting}
                             onClick={() => handleQuickSave(ev.id)}
                             className={cn(
-                              "h-8 px-2.5 text-xs font-bold transition-all shrink-0",
+                              "h-8 px-2.5 text-xs font-bold transition-[transform,opacity] shrink-0",
                               quickConfirmStage
                                 ? "bg-emerald-600 hover:bg-emerald-500 text-white"
                                 : "bg-primary hover:bg-primary/90 text-primary-foreground",
@@ -677,14 +677,14 @@ export default function DisciplineEvaluationsPage({
                           className="cursor-pointer flex items-center gap-1.5 rounded-lg border border-border bg-secondary/80 px-3 py-1 text-xs font-bold text-foreground hover:bg-secondary hover:border-border/80 transition-colors shrink-0 shadow-xs"
                           title="Clique para editar nota rápida"
                         >
-                          <CheckCircle2 className="size-3.5 text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="size-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                           <span>Nota: {ev.nota_obtida.toFixed(1)}</span>
                         </div>
                       ) : (
                         <button
                           type="button"
                           onClick={() => startQuickEdit(ev)}
-                          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/20 transition-colors shrink-0"
+                          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors shrink-0"
                         >
                           Lançar Rápido
                         </button>
@@ -707,7 +707,7 @@ export default function DisciplineEvaluationsPage({
                           className={cn(
                             "h-8 px-2.5 text-xs font-medium transition-colors",
                             confirmDeleteId === ev.id
-                              ? "bg-destructive/15 text-red-400 font-semibold"
+                              ? "bg-destructive/15 text-red-700 dark:text-red-400 font-semibold"
                               : "text-muted-foreground hover:bg-destructive/15 hover:text-red-400",
                           )}
                         >
@@ -743,7 +743,7 @@ export default function DisciplineEvaluationsPage({
                       type="button"
                       onClick={() => setTargetMention(mKey)}
                       className={cn(
-                        "rounded-lg px-2.5 py-1 text-xs font-bold transition-all border",
+                        "rounded-lg px-2.5 py-1 text-xs font-bold transition-[transform,opacity] border",
                         targetMention === mKey
                           ? "bg-primary text-primary-foreground border-primary shadow-sm"
                           : "border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -757,7 +757,7 @@ export default function DisciplineEvaluationsPage({
 
               <div className="pt-1 text-xs">
                 {simResult.status === "secured" && (
-                  <div className="flex items-center gap-2 text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>
                       Você já acumulou pontos suficientes para garantir no mínimo a menção{" "}
@@ -767,7 +767,7 @@ export default function DisciplineEvaluationsPage({
                 )}
 
                 {simResult.status === "impossible" && (
-                  <div className="flex items-center gap-2 text-amber-400 font-semibold bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                  <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
                     <AlertTriangle className="size-4 shrink-0" />
                     <span>
                       Para alcançar a menção <strong className="font-extrabold">{targetMention}</strong>, você precisaria de uma média de{" "}
@@ -794,16 +794,10 @@ export default function DisciplineEvaluationsPage({
 
       {/* Modal Formulário */}
       {showFormModal && (
-        <Dialog open={showFormModal} onOpenChange={setShowFormModal}>
-          <DialogContent className="w-full max-w-md border-border bg-card p-6 shadow-xl sm:rounded-xl">
-            <DialogHeader>
-              <DialogTitle className="text-base font-bold text-foreground">
-                {editingEvalId ? "Editar Avaliação" : "Nova Avaliação"}
-              </DialogTitle>
-            </DialogHeader>
-
+        <BottomSheet open={showFormModal} onOpenChange={setShowFormModal} dismissible={!submitting}
+          title={editingEvalId ? "Editar Avaliação" : "Nova Avaliação"} description="Informe o prazo, o peso e a nota quando disponível.">
             {errorMsg && (
-              <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-400 mt-2">
+              <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-400 mt-2">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -823,7 +817,7 @@ export default function DisciplineEvaluationsPage({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="eval-peso" className="text-xs font-semibold text-foreground">
                     Peso *
@@ -871,7 +865,7 @@ export default function DisciplineEvaluationsPage({
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="form-actions justify-between">
                 {editingEvalId && editingHasGrade ? (
                   <Button
                     type="button"
@@ -879,7 +873,7 @@ export default function DisciplineEvaluationsPage({
                     size="sm"
                     onClick={handleRemoveGrade}
                     disabled={submitting}
-                    className="text-xs font-medium text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
+                    className="text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300"
                   >
                     <RotateCcw className="size-3.5 mr-1" />
                     Remover Nota
@@ -917,8 +911,7 @@ export default function DisciplineEvaluationsPage({
                 </div>
               </div>
             </form>
-          </DialogContent>
-        </Dialog>
+        </BottomSheet>
       )}
     </main>
   )

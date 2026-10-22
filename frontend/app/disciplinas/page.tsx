@@ -301,7 +301,7 @@ export default function DisciplinasPage() {
                 </span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="page-title">
                   Disciplinas
                 </h1>
                 <span
@@ -336,6 +336,7 @@ export default function DisciplinasPage() {
           {/* Controles de Filtro e Busca Responsivos */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <select
+              aria-label="Filtrar por semestre"
               value={mounted ? selectedSemesterId : ""}
               onChange={(e) => setSelectedSemesterId(e.target.value)}
               className="w-full rounded-lg border border-border bg-card/60 px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-zinc-500 sm:w-auto"
@@ -352,6 +353,7 @@ export default function DisciplinasPage() {
             <div className="relative w-full sm:w-44">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
+                aria-label="Buscar disciplinas"
                 type="text"
                 autoComplete="off"
                 placeholder="Buscar disciplina..."
