@@ -46,26 +46,26 @@ export function cleanErrorMessage(detail: any): string {
 }
 
 import { getApiBase } from "./api-config"
-import { getCachedData, setCachedData } from "./api-cache"
+import { getCachedData, isCacheFresh, setCachedData } from "./api-cache"
 
 export const STATUS_META: Record<
   SemesterStatus,
   { label: string; dot: string; className: string }
 > = {
   andamento: {
-    label: "Em Andamento",
+    label: "Ativo",
     dot: "bg-emerald-400",
-    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+    className: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
   futuro: {
     label: "Futuro",
     dot: "bg-sky-400",
-    className: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+    className: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
   },
   concluido: {
-    label: "Concluído",
+    label: "Encerrado",
     dot: "bg-zinc-400",
-    className: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+    className: "border-zinc-500/30 bg-zinc-500/10 text-zinc-700 dark:text-zinc-300",
   },
 }
 
@@ -74,7 +74,7 @@ let inFlightSemestersPromise: Promise<Semester[]> | null = null
 export async function fetchSemestersCached(forceRefresh = false): Promise<Semester[]> {
   if (!forceRefresh) {
     const cached = getCachedData<Semester[]>("semestres_list")
-    if (cached && cached.length > 0) return cached
+    if (cached && isCacheFresh("semestres_list")) return cached
   }
 
   if (inFlightSemestersPromise) return inFlightSemestersPromise

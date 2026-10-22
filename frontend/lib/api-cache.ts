@@ -6,6 +6,7 @@ const CACHE_PREFIX = "minha_agenda_cache_"
 const DEFAULT_TTL_MS = 5 * 60 * 1000 // 5 minutos
 
 const listeners = new Set<() => void>()
+const invalidationListeners = new Set<(prefix?: string) => void>()
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -31,6 +32,7 @@ export function getCachedData<T>(key: string): T | null {
       const raw = localStorage.getItem(CACHE_PREFIX + key)
       if (raw) {
         const parsed = JSON.parse(raw)
+        if (!parsed || !("data" in parsed) || typeof parsed.timestamp !== "number") return null
         memoryCache.set(key, { data: parsed.data, timestamp: parsed.timestamp })
         return parsed.data as T
       }
@@ -40,6 +42,12 @@ export function getCachedData<T>(key: string): T | null {
   }
 
   return null
+}
+
+export function isCacheFresh(key: string, ttlMs = DEFAULT_TTL_MS): boolean {
+  getCachedData(key)
+  const record = memoryCache.get(key)
+  return !!record && Date.now() - record.timestamp < ttlMs
 }
 
 export function setCachedData<T>(key: string, data: T): void {
@@ -57,42 +65,44 @@ export function setCachedData<T>(key: string, data: T): void {
 }
 
 export function useCacheStore<T>(key: string, fallback: T): T {
+  // Empty arrays/objects passed inline must still yield a stable snapshot.
+  const initialFallback = React.useRef(fallback)
   const getSnapshot = React.useCallback(() => {
     const cached = getCachedData<T>(key)
-    return cached !== null ? cached : fallback
-  }, [key, fallback])
+    return cached !== null ? cached : initialFallback.current
+  }, [key])
 
   const getServerSnapshot = React.useCallback(() => fallback, [fallback])
 
   return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
 
-export function clearCache(keyPrefix?: string): void {
-  if (!keyPrefix) {
-    memoryCache.clear()
-    if (typeof window !== "undefined") {
-      Object.keys(localStorage).forEach((k) => {
-        if (k.startsWith(CACHE_PREFIX)) {
-          localStorage.removeItem(k)
-        }
-      })
+export function useCacheInvalidation(key: string, revalidate: () => void): void {
+  React.useEffect(() => {
+    const listener = (prefix?: string) => {
+      if (!prefix || key.includes(prefix)) revalidate()
     }
-    return
-  }
+    invalidationListeners.add(listener)
+    return () => { invalidationListeners.delete(listener) }
+  }, [key, revalidate])
+}
 
+export function clearCache(keyPrefix?: string): void {
   for (const k of memoryCache.keys()) {
-    if (k.includes(keyPrefix)) {
+    if (!keyPrefix || k.includes(keyPrefix)) {
       memoryCache.delete(k)
     }
   }
 
   if (typeof window !== "undefined") {
-    Object.keys(localStorage).forEach((k) => {
-      if (k.startsWith(CACHE_PREFIX) && k.includes(keyPrefix)) {
-        localStorage.removeItem(k)
-      }
-    })
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.startsWith(CACHE_PREFIX) && (!keyPrefix || k.includes(keyPrefix))) localStorage.removeItem(k)
+      })
+    } catch { /* A blocked storage must not prevent refreshing the current screen. */ }
   }
+  notifyListeners()
+  invalidationListeners.forEach(listener => listener(keyPrefix))
 }
 
 /**

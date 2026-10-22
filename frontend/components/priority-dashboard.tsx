@@ -14,16 +14,6 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { MetricCard } from "@/components/metric-card"
 import { TaskCard } from "@/components/task-card"
 import { TaskDialog, type TaskDraft } from "@/components/task-dialog"
 import { TaskBottomSheet } from "@/components/task-bottom-sheet"
@@ -42,11 +32,22 @@ import {
   type DisciplinaItem,
   type TaskResponse,
 } from "@/lib/tasks-api"
-import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/api-cache"
+import { clearCache, getCachedData, setCachedData, useCacheInvalidation, useCacheStore } from "@/lib/api-cache"
 import { toast } from "sonner"
 
 type ContextFilter = "TODOS" | TaskContext
 type StatusFilter = "TODAS" | "PENDENTE" | "CONCLUIDA"
+
+const PAGE_SIZE = 100
+
+function mapTask(t: TaskResponse): Task {
+  return {
+    id: t.id, title: t.titulo, description: t.descricao, context: t.contexto,
+    effort: t.esforco, deadline: t.data_limite, score: t.score_urgencia ?? 0,
+    status: t.status === "CONCLUIDA" || t.status === "DONE" ? "CONCLUIDA" : "PENDENTE",
+    discipline: t.disciplina_id, updatedAt: t.updated_at,
+  }
+}
 
 export function PriorityDashboard() {
   const cachedTasksStore = useCacheStore<Task[]>("dashboard_tasks", [])
@@ -60,6 +61,12 @@ export function PriorityDashboard() {
 
   const [isSyncing, setIsSyncing] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
+  const [hasMore, setHasMore] = React.useState(false)
+  const [isLoadingMore, setIsLoadingMore] = React.useState(false)
+  const loadedPages = React.useRef(1)
+  const nextOffset = React.useRef(0)
+  const requestVersion = React.useRef(0)
+  const loadingMore = React.useRef(false)
 
   const setTasks = (val: React.SetStateAction<Task[]>) => {
     setTasksState((prev) => {
@@ -77,6 +84,7 @@ export function PriorityDashboard() {
 
   const [contextFilter, setContextFilter] = React.useState<ContextFilter>("TODOS")
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("TODAS")
+  const [deadlineFilter, setDeadlineFilter] = React.useState("TODOS")
   const [query, setQuery] = React.useState("")
   const [dialogOpen, setDialogOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<Task | null>(null)
@@ -86,65 +94,70 @@ export function PriorityDashboard() {
   const [sheetOpen, setSheetOpen] = React.useState(false)
 
   // Carrega mapa de disciplinas e tarefas (suporta recarga silenciosa sem pular scroll)
-  const carregarDados = React.useCallback(async (options?: { silent?: boolean }) => {
+  const carregarDados = React.useCallback(async () => {
+    const version = ++requestVersion.current
     try {
-      if (!options?.silent) setIsSyncing(true)
+      setIsSyncing(true)
       setErrorMessage(null)
 
       const [mapDisc, dataTarefas] = await Promise.all([
         fetchDisciplinasMapApi(),
-        fetchTarefasApi(),
+        Promise.all(Array.from({ length: loadedPages.current }, (_, page) =>
+          fetchTarefasApi({ limit: PAGE_SIZE, offset: page * PAGE_SIZE }))),
       ])
+
+      if (version !== requestVersion.current) return
 
       setDisciplinasMap(mapDisc)
       setCachedData("disciplinas_map", mapDisc)
 
-      const mapeadas: Task[] = dataTarefas.map((t: TaskResponse) => ({
-        id: t.id,
-        title: t.titulo,
-        description: t.descricao,
-        context: t.contexto,
-        effort: t.esforco,
-        deadline: t.data_limite,
-        score: t.score_urgencia ?? 0.0,
-        status: t.status === "CONCLUIDA" ? "CONCLUIDA" : "PENDENTE",
-        discipline: t.disciplina_id,
-        updatedAt: t.updated_at,
-      }))
-
-      setTasks((prev) => {
-        if (prev.length === 0) return mapeadas
-        const isIdentical =
-          prev.length === mapeadas.length &&
-          prev.every((p, idx) => {
-            const m = mapeadas[idx]
-            return (
-              p.id === m?.id &&
-              p.title === m?.title &&
-              p.status === m?.status &&
-              Math.abs(p.score - (m?.score ?? 0)) < 0.01 &&
-              p.deadline === m?.deadline &&
-              p.context === m?.context
-            )
-          })
-
-        if (isIdentical) {
-          return prev
-        }
-        return mapeadas
-      })
+      const rawTasks = dataTarefas.flat()
+      const mapeadas = rawTasks.map(mapTask)
+      nextOffset.current = rawTasks.length
+      setHasMore(dataTarefas.at(-1)?.length === PAGE_SIZE)
+      setTasks(mapeadas)
       setCachedData("dashboard_tasks", mapeadas)
     } catch (err: unknown) {
+      if (version !== requestVersion.current) return
       console.error("Erro ao carregar dados do servidor:", err)
       setErrorMessage("Não foi possível conectar ao servidor da API FastAPI.")
     } finally {
-      setIsSyncing(false)
+      if (version === requestVersion.current) setIsSyncing(false)
     }
   }, [])
 
   React.useEffect(() => {
     carregarDados()
+    return () => { requestVersion.current += 1 }
   }, [carregarDados])
+
+  const revalidateTasks = React.useCallback(() => { void carregarDados() }, [carregarDados])
+  useCacheInvalidation("dashboard_tasks", revalidateTasks)
+
+  async function loadMore() {
+    if (loadingMore.current || isSyncing) return
+    loadingMore.current = true
+    setIsLoadingMore(true)
+    setErrorMessage(null)
+    const version = requestVersion.current
+    try {
+      const page = await fetchTarefasApi({ limit: PAGE_SIZE, offset: nextOffset.current })
+      if (version !== requestVersion.current) return
+      const byId = new Map(tasks.map(task => [task.id, task]))
+      page.map(mapTask).forEach(task => byId.set(task.id, task))
+      const updated = Array.from(byId.values())
+      nextOffset.current += page.length
+      loadedPages.current += 1
+      setTasks(updated)
+      setCachedData("dashboard_tasks", updated)
+      setHasMore(page.length === PAGE_SIZE)
+    } catch {
+      if (version === requestVersion.current) setErrorMessage("Não foi possível carregar mais tarefas. Tente novamente.")
+    } finally {
+      loadingMore.current = false
+      setIsLoadingMore(false)
+    }
+  }
 
   const metrics = React.useMemo(() => {
     const pending = tasks.filter((t) => t.status === "PENDENTE")
@@ -180,6 +193,7 @@ export function PriorityDashboard() {
     const hojeStr = `${year}-${month}-${day}`
 
     return tasks
+      .filter((t) => deadlineFilter !== "SEM_PRAZO" || !t.deadline)
       .filter((t) => contextFilter === "TODOS" || t.context === contextFilter)
       .filter((t) => statusFilter === "TODAS" || t.status === statusFilter)
       .filter((t) => {
@@ -223,7 +237,7 @@ export function PriorityDashboard() {
         }
         return b.score - a.score
       })
-  }, [tasks, contextFilter, statusFilter, query, disciplinasMap])
+  }, [tasks, contextFilter, statusFilter, query, disciplinasMap, deadlineFilter])
 
   // Atualização Otimista Local com sincronização instantânea de cache
   async function toggleTask(id: string) {
@@ -245,37 +259,48 @@ export function PriorityDashboard() {
 
     setTasks(novasTarefas)
     setCachedData("dashboard_tasks", novasTarefas)
-    clearCache("agenda_resumo")
 
     try {
       await atualizarTarefaApi(id, { status: novoStatus })
+      clearCache("agenda_resumo")
       if (novoStatus === "CONCLUIDA") {
         toast.success("Tarefa concluída!")
       } else {
         toast.info("Tarefa reaberta")
       }
-      await carregarDados({ silent: true })
+      await carregarDados()
     } catch (err) {
       console.error("Erro ao alterar status da tarefa:", err)
       toast.error("Erro ao atualizar status da tarefa.")
-      await carregarDados()
+      const atuais = getCachedData<Task[]>("dashboard_tasks") ?? novasTarefas
+      const restauradas = atuais.map((t) => t.id === id ? alvo : t)
+      setTasks(restauradas)
+      setCachedData("dashboard_tasks", restauradas)
+      throw err
     }
   }
 
   async function deleteTask(id: string) {
+    const previousTasks = tasks
     const novasTarefas = tasks.filter((t) => t.id !== id)
     setTasks(novasTarefas)
     setCachedData("dashboard_tasks", novasTarefas)
-    clearCache("agenda_resumo")
 
     try {
       await deletarTarefaApi(id)
+      clearCache("agenda_resumo")
       toast.success("Tarefa excluída!")
-      await carregarDados({ silent: true })
+      await carregarDados()
     } catch (err) {
       console.error("Erro ao excluir tarefa:", err)
       toast.error("Erro ao excluir tarefa.")
-      await carregarDados()
+      const currentTasks = getCachedData<Task[]>("dashboard_tasks") ?? novasTarefas
+      const previousTask = previousTasks.find(task => task.id === id)
+      const restored = [...currentTasks]
+      if (previousTask && !restored.some(task => task.id === id)) restored.splice(previousTasks.findIndex(task => task.id === id), 0, previousTask)
+      setTasks(restored)
+      setCachedData("dashboard_tasks", restored)
+      throw err
     }
   }
 
@@ -317,7 +342,8 @@ export function PriorityDashboard() {
         })
         toast.success("Tarefa criada com sucesso!")
       }
-      await carregarDados({ silent: true })
+      clearCache("agenda_resumo")
+      await carregarDados()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erro ao salvar tarefa."
       toast.error(msg)
@@ -351,7 +377,7 @@ export function PriorityDashboard() {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="page-title">
                   Tarefas
                 </h1>
                 <span
@@ -365,24 +391,25 @@ export function PriorityDashboard() {
                 </span>
 
                 {metrics.overdue > 0 && (
-                  <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-xs font-bold text-rose-400">
+                  <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-400">
                     {metrics.overdue} {metrics.overdue === 1 ? "atrasada" : "atrasadas"}
                   </span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
-                Fila de prioridade por inteligência de prazos e contexto
+                Organize seus prazos e conclua uma tarefa de cada vez.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Lupa de busca posicionada no topo */}
-            <div className="relative flex-1 sm:w-56 sm:flex-initial">
+            <div className="relative min-w-40 flex-1 sm:w-56 sm:flex-initial">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label="Buscar tarefas"
                 placeholder="Buscar tarefa..."
                 className="w-full h-9 rounded-xl border border-border bg-card pl-9 pr-3 text-xs font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary"
               />
@@ -406,68 +433,30 @@ export function PriorityDashboard() {
         </header>
 
         {errorMessage && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-xs font-medium text-destructive">
+          <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-xs font-medium text-destructive">
             {errorMessage}
           </div>
         )}
 
-        {/* Linha de Filtros Dividida 50% / 50% Perfeitamente Simétrica */}
-        <div className="grid grid-cols-2 gap-2.5 w-full">
-          {/* Metade 1: Filtro de Contexto / Área (50%) */}
-          <Select
-            value={contextFilter}
-            onValueChange={(v) => setContextFilter(v as ContextFilter)}
-          >
-            <SelectTrigger className="w-full h-9 px-3 text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground rounded-xl shadow-none">
-              <div className="flex items-center gap-1.5 truncate">
-                <Tag className="size-3.5 text-primary shrink-0" />
-                <span className="truncate">
-                  {contextFilter === "TODOS"
-                    ? "Contextos: Todos"
-                    : contextFilter === "ACADEMICO"
-                    ? "Acadêmico"
-                    : contextFilter === "PROFISSIONAL"
-                    ? "Profissional"
-                    : "Pessoal"}
-                </span>
-              </div>
-            </SelectTrigger>
-            <SelectContent className="border-border bg-popover text-popover-foreground">
-              <SelectGroup>
-                <SelectItem value="TODOS">Contextos: Todos</SelectItem>
-                <SelectItem value="ACADEMICO">Acadêmico</SelectItem>
-                <SelectItem value="PROFISSIONAL">Profissional</SelectItem>
-                <SelectItem value="PESSOAL">Pessoal</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-
-          {/* Metade 2: Filtro de Status (50%) */}
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v as StatusFilter)}
-          >
-            <SelectTrigger className="w-full h-9 px-3 text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground rounded-xl shadow-none">
-              <div className="flex items-center gap-1.5 truncate">
-                <Filter className="size-3.5 text-primary shrink-0" />
-                <span className="truncate">
-                  {statusFilter === "TODAS"
-                    ? "Status: Todos"
-                    : statusFilter === "PENDENTE"
-                    ? "Pendentes"
-                    : "Concluídas"}
-                </span>
-              </div>
-            </SelectTrigger>
-            <SelectContent className="border-border bg-popover text-popover-foreground">
-              <SelectGroup>
-                <SelectItem value="TODAS">Status: Todos</SelectItem>
-                <SelectItem value="PENDENTE">Pendentes</SelectItem>
-                <SelectItem value="CONCLUIDA">Concluídas</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="space-y-1 text-sm text-muted-foreground">Contexto
+            <select aria-label="Contexto" value={contextFilter} onChange={e => setContextFilter(e.target.value as ContextFilter)} className="block w-full rounded-xl border border-input bg-card px-3 text-foreground">
+              <option value="TODOS">Todos os contextos</option><option value="ACADEMICO">Acadêmico</option><option value="PROFISSIONAL">Profissional</option><option value="PESSOAL">Pessoal</option>
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-muted-foreground">Status
+            <select aria-label="Status" value={statusFilter} onChange={e => setStatusFilter(e.target.value as StatusFilter)} className="block w-full rounded-xl border border-input bg-card px-3 text-foreground">
+              <option value="TODAS">Todos os status</option><option value="PENDENTE">Pendentes</option><option value="CONCLUIDA">Concluídas</option>
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-muted-foreground">Prazo
+            <select aria-label="Prazo" value={deadlineFilter} onChange={e => setDeadlineFilter(e.target.value)} className="block w-full rounded-xl border border-input bg-card px-3 text-foreground">
+              <option value="TODOS">Todos os prazos</option><option value="SEM_PRAZO">Sem prazo</option>
+            </select>
+          </label>
         </div>
+        <p className="text-xs text-muted-foreground">Prioridade: pontuações maiores aparecem primeiro. A pontuação considera os prazos e o contexto.</p>
+        {hasMore && <p className="text-sm text-muted-foreground">Resumo, busca e filtros consideram apenas as tarefas carregadas. Carregue mais para consultar as demais.</p>}
 
         {/* Task queue */}
         <div className="flex flex-col gap-3">
@@ -478,13 +467,14 @@ export function PriorityDashboard() {
               <div className="h-20 w-full animate-pulse rounded-xl border border-border bg-card/40" />
             </div>
           ) : visibleTasks.length > 0 ? (
-            visibleTasks.map((task) => {
+            visibleTasks.map((task, index) => {
               const discObj = task.discipline ? disciplinasMap[task.discipline] : undefined
               const discLabel = discObj ? (discObj.sigla ? `${discObj.nome} (${discObj.sigla})` : discObj.nome) : undefined
 
               return (
                 <TaskCard
                   key={task.id}
+                  index={index}
                   task={task}
                   disciplineName={discLabel}
                   disciplineColor={discObj?.cor}
@@ -502,6 +492,9 @@ export function PriorityDashboard() {
             </div>
           )}
         </div>
+        {hasMore && <Button variant="outline" onClick={() => void loadMore()} disabled={isLoadingMore || isSyncing} aria-busy={isLoadingMore}>
+          {isLoadingMore ? "Carregando tarefas..." : "Carregar mais tarefas"}
+        </Button>}
       </div>
 
       {/* Popup / Bottom Sheet de Detalhes da Tarefa com Confirmação em 2 Toques para Concluir e Excluir */}
