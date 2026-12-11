@@ -157,3 +157,53 @@ async def test_importacao_exige_conferencia_atualizada(client):
         "/api/v1/backup/importar", json=backup, headers={"If-Match": preview["token"]}
     )
     assert response.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_backup_bloqueia_estado_mesclado_inconsistente_de_faltas(client):
+    disc = await disciplina(client)
+    await client.post(
+        "/api/v1/faltas/",
+        json={"disciplina_id": disc["id"], "data": "2026-10-28"},
+    )
+    backup_antigo = (await client.get("/api/v1/backup/")).json()
+
+    await client.post(
+        f"/api/v1/disciplinas/{disc['id']}/cancelamentos",
+        json={"data": "2026-10-28"},
+    )
+    await client.post(
+        "/api/v1/faltas/",
+        json={"disciplina_id": disc["id"], "data": "2026-11-04"},
+    )
+
+    preview = (
+        await client.post("/api/v1/backup/conferir", json=backup_antigo)
+    ).json()
+    assert any("cancelada" in c for c in preview["conflitos"])
+    assert any("excede o total" in c for c in preview["conflitos"])
+
+    result = await client.post(
+        "/api/v1/backup/importar",
+        json=backup_antigo,
+        headers={"If-Match": preview["token"]},
+    )
+    assert result.status_code == 409
+    assert (await client.get("/api/v1/backup/")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_preview_detecta_feriado_duplicado_por_indice_unico(client):
+    from app.models import Feriado
+    from tests.conftest import TestAsyncSessionLocal
+
+    async with TestAsyncSessionLocal() as db:
+        db.add(Feriado(data=date(2026, 11, 2), nome="Finados"))
+        await db.commit()
+
+    backup = (await client.get("/api/v1/backup/")).json()
+    backup["dados"]["feriados"][0]["id"] = str(uuid.uuid4())
+    preview = (await client.post("/api/v1/backup/conferir", json=backup)).json()
+    assert any(
+        "feriados: registro duplicado em data" in c for c in preview["conflitos"]
+    )

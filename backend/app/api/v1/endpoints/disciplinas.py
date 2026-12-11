@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.endpoints.faltas import bloquear_disciplina, encontrar_falta
 from app.db.session import get_db
 from app.models.aula_cancelada import AulaCancelada
 from app.models.disciplina import Disciplina
@@ -23,6 +22,7 @@ from app.schemas.disciplina import (
     ResumoAulasResponse,
 )
 from app.services.disciplinas_service import calcular_resumo_aulas
+from app.services.faltas_service import bloquear_disciplina, encontrar_falta
 
 router = APIRouter()
 

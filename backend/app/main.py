@@ -4,12 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-import app.models.aula_cancelada  # noqa: F401
-import app.models.avaliacao  # noqa: F401
-import app.models.disciplina  # noqa: F401
-import app.models.feriado  # noqa: F401
-import app.models.semestre  # noqa: F401
-import app.models.tarefa  # noqa: F401
+import app.models  # noqa: F401
 from app.api.v1.router import api_router
 from app.core.config import Settings, settings
 from app.db.base import Base

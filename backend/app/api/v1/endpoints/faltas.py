@@ -11,30 +11,9 @@ from app.models.disciplina import Disciplina
 from app.models.falta_aula import FaltaAula
 from app.models.semestre import Semestre
 from app.schemas.falta_aula import FaltaCreate, FaltaResponse, FaltaResultado
+from app.services.faltas_service import bloquear_disciplina, encontrar_falta
 
 router = APIRouter()
-
-
-async def bloquear_disciplina(db: AsyncSession, disciplina_id: uuid.UUID):
-    disc = await db.scalar(
-        select(Disciplina)
-        .where(
-            Disciplina.id == disciplina_id,
-        )
-        .with_for_update()
-    )
-    if disc is None:
-        raise HTTPException(404, "Disciplina não encontrada.")
-    return disc
-
-
-async def encontrar_falta(db, disciplina_id, data):
-    return await db.scalar(
-        select(FaltaAula).where(
-            FaltaAula.disciplina_id == disciplina_id,
-            FaltaAula.data == data,
-        )
-    )
 
 
 def resultado(disc, falta):

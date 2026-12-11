@@ -82,10 +82,16 @@ def planejar(backup, atuais):
                 adicionar[nome].append(values)
         novos[nome] = len(adicionar[nome])
         existentes[nome] = len(registros) - novos[nome]
-        for constraint in model.__table__.constraints:
-            if not isinstance(constraint, UniqueConstraint):
-                continue
-            keys = [column.name for column in constraint.columns]
+        grupos_unicos = [
+            [column.name for column in constraint.columns]
+            for constraint in model.__table__.constraints
+            if isinstance(constraint, UniqueConstraint)
+        ] + [
+            [column.name for column in index.columns]
+            for index in model.__table__.indexes
+            if index.unique
+        ]
+        for keys in grupos_unicos:
             seen = set()
             values_to_check = [
                 {key: getattr(row, key) for key in keys} for row in atuais[nome]
@@ -109,6 +115,38 @@ def planejar(backup, atuais):
                             422,
                             f"Vínculo ausente em {nome}: {coluna.name}.",
                         )
+
+    canceladas_finais = {
+        (row.disciplina_id, row.data) for row in atuais["cancelamentos"]
+    } | {
+        (values["disciplina_id"], values["data"])
+        for values in adicionar["cancelamentos"]
+    }
+    faltas_finais = [
+        {"disciplina_id": row.disciplina_id, "data": row.data, "horas": row.horas}
+        for row in atuais["faltas"]
+    ] + adicionar["faltas"]
+    horas_por_disciplina: dict[object, int] = {}
+    for falta in faltas_finais:
+        if (falta["disciplina_id"], falta["data"]) in canceladas_finais:
+            conflitos.append(
+                f"faltas: aula em {falta['data']} está cancelada para a disciplina "
+                f"{falta['disciplina_id']}"
+            )
+        horas_por_disciplina[falta["disciplina_id"]] = (
+            horas_por_disciplina.get(falta["disciplina_id"], 0) + falta["horas"]
+        )
+
+    disciplinas_finais = [
+        {"id": row.id, "faltas_atuais_horas": row.faltas_atuais_horas}
+        for row in atuais["disciplinas"]
+    ] + adicionar["disciplinas"]
+    for disc in disciplinas_finais:
+        if horas_por_disciplina.get(disc["id"], 0) > disc["faltas_atuais_horas"]:
+            conflitos.append(
+                "faltas: soma das faltas por aula excede o total da disciplina "
+                f"{disc['id']}"
+            )
 
     # Uma alteração após a conferência exige nova leitura.
     snapshot = {
