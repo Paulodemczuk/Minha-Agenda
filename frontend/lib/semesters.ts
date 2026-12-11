@@ -71,21 +71,15 @@ export const STATUS_META: Record<
 
 let inFlightSemestersPromise: Promise<Semester[]> | null = null
 
-export async function fetchSemestersCached(forceRefresh = false): Promise<Semester[]> {
+export async function fetchSemestersCached(forceRefresh = false, strict = false): Promise<Semester[]> {
   if (!forceRefresh) {
     const cached = getCachedData<Semester[]>("semestres_list")
     if (cached && isCacheFresh("semestres_list")) return cached
   }
 
-  if (inFlightSemestersPromise) return inFlightSemestersPromise
-
-  inFlightSemestersPromise = (async () => {
-    try {
+  if (!inFlightSemestersPromise) inFlightSemestersPromise = (async () => {
       const res = await fetch(`${getApiBase()}/semestres/`)
-      if (!res.ok) {
-        const cached = getCachedData<Semester[]>("semestres_list")
-        return cached || []
-      }
+      if (!res.ok) throw new Error("Não foi possível consultar os semestres. Tente novamente.")
       const data = await res.json()
       const mapped: Semester[] = data.map((s: any) => ({
         id: s.id,
@@ -95,15 +89,11 @@ export async function fetchSemestersCached(forceRefresh = false): Promise<Semest
       }))
       setCachedData("semestres_list", mapped)
       return mapped
-    } catch (err) {
-      console.error("Erro ao carregar semestres:", err)
-      const cached = getCachedData<Semester[]>("semestres_list")
-      return cached || []
-    } finally {
-      inFlightSemestersPromise = null
-    }
   })()
-
-  return inFlightSemestersPromise
+  try { return await inFlightSemestersPromise }
+  catch (err) {
+    if (strict) throw err
+    return getCachedData<Semester[]>("semestres_list") || []
+  } finally { inFlightSemestersPromise = null }
 }
 

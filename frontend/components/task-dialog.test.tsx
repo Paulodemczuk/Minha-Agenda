@@ -1,9 +1,26 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { expect, test, vi } from "vitest"
+import { afterEach, expect, test, vi } from "vitest"
 import { TaskDialog } from "./task-dialog"
 import { FloatingActionButton } from "./floating-action-button"
 
 vi.mock("@/lib/tasks-api", () => ({ fetchDisciplinasDoSemestreAtivoApi: async () => [] }))
+afterEach(() => localStorage.clear())
+
+test("rascunho de nova tarefa sobrevive ao fechamento e sai após salvar", async () => {
+  const props = { open: true, onOpenChange: vi.fn(), onSave: vi.fn() }
+  const first = render(<TaskDialog {...props} />)
+  fireEvent.change(screen.getByLabelText(/Título/), { target: { value: "Trabalho final" } })
+  fireEvent.change(screen.getByLabelText("Descrição"), { target: { value: "Detalhes importantes" } })
+  first.unmount()
+  const second = render(<TaskDialog {...props} />)
+  expect((screen.getByLabelText(/Título/) as HTMLInputElement).value).toBe("Trabalho final")
+  expect((screen.getByLabelText("Descrição") as HTMLTextAreaElement).value).toBe("Detalhes importantes")
+  fireEvent.click(screen.getByRole("button", { name: "Salvar Tarefa" }))
+  await waitFor(() => expect(props.onOpenChange).toHaveBeenCalledWith(false))
+  second.unmount()
+  render(<TaskDialog {...props} />)
+  expect((screen.getByLabelText(/Título/) as HTMLInputElement).value).toBe("")
+})
 
 test("criação tem diálogo nomeado e Escape solicita fechamento", async () => {
   const onOpenChange = vi.fn()

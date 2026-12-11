@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 
-export function ThemeSelect() {
+const ThemeContext = createContext<{ theme: string | null; setTheme: (theme: string) => void }>({ theme: null, setTheme: () => {} })
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<string | null>(null)
   useEffect(() => {
     try {
@@ -31,6 +33,11 @@ export function ThemeSelect() {
     return () => media.removeEventListener("change", updateBrowserColor)
   }, [theme])
 
+  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>
+}
+
+export function ThemeSelect() {
+  const { theme, setTheme } = useContext(ThemeContext)
   return <label className="flex items-center gap-2 text-sm text-muted-foreground">
     <span>Tema</span>
     <select aria-label="Tema" value={theme ?? "system"} onChange={event => {

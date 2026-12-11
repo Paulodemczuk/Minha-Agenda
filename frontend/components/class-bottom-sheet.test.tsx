@@ -5,6 +5,21 @@ import type { ScheduleClass } from "@/lib/schedule"
 
 const cls: ScheduleClass = { id: "class-1", disciplineId: "disc-1", acronym: "MAT", name: "Matemática", room: "Sala 1", color: "#123456", day: "SEG", dateStr: "2026-10-19", startSlot: 0, span: 2, remainingClasses: 5, status: "normal" }
 
+test("uma aula restante usa singular", () => {
+  render(<ClassBottomSheet cls={{ ...cls, remainingClasses: 1 }} onClose={vi.fn()} />)
+  expect(screen.getByText("Resta 1 aula")).toBeTruthy()
+})
+
+test("desfazer falta exige confirmação e usa a aula selecionada", async () => {
+  const onUndoAbsence = vi.fn()
+  const marked = { ...cls, hasAbsenceRegistered: true }
+  render(<ClassBottomSheet cls={marked} onClose={vi.fn()} onUndoAbsence={onUndoAbsence} />)
+  fireEvent.click(screen.getByRole("button", { name: "Desfazer Falta" }))
+  expect(onUndoAbsence).not.toHaveBeenCalled()
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Confirmar desfazer falta?" })))
+  expect(onUndoAbsence).toHaveBeenCalledExactlyOnceWith(marked)
+})
+
 test.each(["absence", "cancel", "restore"] as const)("%s aguarda confirmação do servidor e bloqueia ações concorrentes", async (action) => {
   let finish!: () => void
   const callback = vi.fn(() => new Promise<void>((resolve) => { finish = resolve }))

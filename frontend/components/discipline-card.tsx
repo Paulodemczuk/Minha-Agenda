@@ -203,7 +203,7 @@ export function DisciplineCard({
           )}
         >
           <Plus className="size-4" aria-hidden="true" />
-          {confirmingAbsence ? "Confirmar Falta?" : "Registrar Falta"}
+          {confirmingAbsence ? "Confirmar falta de hoje?" : "Registrar falta hoje"}
         </button>
       </div>
 

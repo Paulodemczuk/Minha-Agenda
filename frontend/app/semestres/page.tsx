@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useAppResume } from "@/lib/use-app-resume"
 import { CalendarDays, Plus, Search } from "lucide-react"
 import {
   cleanErrorMessage,
@@ -54,6 +55,7 @@ export default function SemestresPage() {
     setError(null)
     setModalOpen(true)
   }
+  useAppResume(() => { if (!loading) void fetchSemesters(true) })
 
   const openEdit = (semester: Semester) => {
     setEditing(semester)

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, test, vi } from "vitest"
-import { ThemeSelect } from "./theme-select"
+import { ThemeProvider, ThemeSelect } from "./theme-select"
 
 afterEach(() => { localStorage.clear(); document.documentElement.classList.remove("light", "dark"); document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.remove()); vi.restoreAllMocks() })
 
@@ -8,7 +8,7 @@ test("cor do navegador segue preferência manual e mudanças do sistema", () => 
   let onChange = () => {}
   const media = { matches: true, addEventListener: (_: string, callback: () => void) => { onChange = callback }, removeEventListener: vi.fn() }
   vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList)
-  render(<ThemeSelect />)
+  render(<ThemeProvider><ThemeSelect /></ThemeProvider>)
   const color = () => document.querySelector('meta[name="theme-color"]')?.getAttribute("content")
   expect(color()).toBe("#18181b")
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "light" } })
@@ -21,7 +21,7 @@ test("cor do navegador segue preferência manual e mudanças do sistema", () => 
 })
 
 test("tema explícito prevalece e sistema remove a preferência explícita", () => {
-  render(<ThemeSelect />)
+  render(<ThemeProvider><ThemeSelect /></ThemeProvider>)
   const select = screen.getByRole("combobox", { name: "Tema" })
   fireEvent.change(select, { target: { value: "light" } })
   expect(document.documentElement.classList.contains("light")).toBe(true)
@@ -34,9 +34,9 @@ test("tema explícito prevalece e sistema remove a preferência explícita", () 
 })
 
 test("restaura a preferência ao remontar o controle", () => {
-  const first = render(<ThemeSelect />)
+  const first = render(<ThemeProvider><ThemeSelect /></ThemeProvider>)
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "light" } })
   first.unmount()
-  render(<ThemeSelect />)
+  render(<ThemeProvider><ThemeSelect /></ThemeProvider>)
   expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("light")
 })

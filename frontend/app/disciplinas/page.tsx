@@ -15,6 +15,7 @@ import { API_BASE, getApiBase } from "@/lib/api-config"
 import { clearCache, getCachedData, setCachedData } from "@/lib/api-cache"
 import { getTodayLocalDateString } from "@/lib/tasks"
 import { toast } from "sonner"
+import { useAppResume } from "@/lib/use-app-resume"
 
 function getActiveSemesterId(sems: Semester[]): string {
   if (!sems || sems.length === 0) return ""
@@ -160,17 +161,15 @@ export default function DisciplinasPage() {
 
   // Ação visual com Double-Tap limpo de Registrar Falta (+ horas por encontro)
   const handleRegisterAbsence = async (discipline: Discipline) => {
-    const hPerClass = discipline.hoursPerClass > 0 ? discipline.hoursPerClass : 2
-    const newAbsences = discipline.absences + hPerClass
-
     try {
-      const res = await fetch(`${getApiBase()}/disciplinas/${discipline.id}`, {
-        method: "PUT",
+      const res = await fetch(`${getApiBase()}/faltas/`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
+        body: JSON.stringify({ disciplina_id: discipline.id, data: getTodayLocalDateString() }),
       })
 
       if (res.ok) {
+        const { faltas_atuais_horas: newAbsences } = await res.json()
         // Limpeza de cache O(1) ultraleve: roda apenas nesta acao pontual sem afetar performance
         clearCache("disciplines")
         clearCache("disciplinas_map")
@@ -179,7 +178,7 @@ export default function DisciplinasPage() {
         setDisciplines((prev) =>
           prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
         )
-        toast.success(`Falta registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
+        toast.success(`Falta de hoje registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
       } else {
         toast.error("Erro ao registrar falta.")
       }
@@ -240,7 +239,7 @@ export default function DisciplinasPage() {
       carga_horaria: values.workload,
       horas_por_encontro: values.hoursPerClass,
       limite_faltas_horas: values.absenceLimit,
-      faltas_atuais_horas: values.absences,
+      ...(!isEdit || values.absences !== editing!.absences ? { faltas_atuais_horas: values.absences } : {}),
     })
 
     try {
@@ -283,6 +282,7 @@ export default function DisciplinasPage() {
   )
 
   const selectedSemester = semesters.find((s) => s.id === selectedSemesterId)
+  useAppResume(() => { if (!loading && !submitting) void fetchDisciplines(selectedSemesterId) })
 
   return (
     <main className="min-h-dvh w-full overflow-x-hidden bg-background">

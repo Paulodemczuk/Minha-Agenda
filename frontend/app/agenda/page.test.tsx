@@ -8,6 +8,20 @@ import { fetchTarefasApi } from "@/lib/tasks-api"
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock("@/lib/tasks-api", () => ({ fetchTarefasApi: vi.fn(async () => []), fetchDisciplinasMapApi: async () => ({ d1: { id: "d1", nome: "Cálculo", cor: "#8b5cf6" } }) }))
 
+test.each([false, true])("virada do dia acompanha Hoje e preserva data manual=%s", async manual => {
+  clearCache()
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date(2026, 9, 28, 23, 59, 30))
+  vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ aulas_hoje: [], tarefas_vincendas: [] })))
+  try {
+    await act(async () => { render(<AgendaPage />) })
+    const input = screen.getByLabelText("Escolher dia da agenda") as HTMLInputElement
+    if (manual) await act(async () => fireEvent.change(input, { target: { value: "2026-10-20" } }))
+    await act(async () => vi.advanceTimersByTime(60_000))
+    expect(input.value).toBe(manual ? "2026-10-20" : "2026-10-29")
+  } finally { vi.useRealTimers(); vi.unstubAllGlobals() }
+})
+
 test("lista da Agenda exibe nome e cor da disciplina sem abrir detalhes", async () => {
   clearCache()
   const today = getTodayLocalDateString()

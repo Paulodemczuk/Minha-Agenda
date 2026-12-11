@@ -11,11 +11,12 @@ import {
   Clock,
   GraduationCap,
   LayoutDashboard,
+  Settings,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AcademicNavSheet } from "@/components/academic-nav-sheet"
 import { FloatingActionButton } from "@/components/floating-action-button"
-import { ThemeSelect } from "@/components/theme-select"
+import { ThemeProvider } from "@/components/theme-select"
 
 const MOBILE_ITEMS = [
   { label: "Agenda", href: "/", icon: CalendarDays },
@@ -72,7 +73,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/disciplinas/")
 
   return (
-    <div className="app-shell flex min-h-dvh w-full bg-background text-foreground">
+    <ThemeProvider><div className="app-shell flex min-h-dvh w-full bg-background text-foreground">
       <a href="#app-content" className="shell-touch fixed left-4 top-4 z-50 -translate-y-32 rounded-xl bg-foreground px-4 py-3 text-background focus:translate-y-0">Pular para o conteúdo</a>
       {/* Sidebar Fixa no Desktop (MD em diante) */}
       <aside className="hidden md:flex w-64 flex-col border-r border-border bg-card/80 backdrop-blur-md shrink-0 sticky top-0 h-screen p-4 justify-between">
@@ -150,6 +151,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
 
         {/* Rodapé da Sidebar */}
         <div className="border-t border-border/60 pt-3 px-2">
+          <Link href="/configuracoes" aria-current={pathname === "/configuracoes" ? "page" : undefined} className="shell-touch mb-3 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-muted-foreground hover:bg-muted"><Settings className="size-4" aria-hidden="true" />Configurações</Link>
           <p className="text-xs text-muted-foreground/60 text-center">
             Minha Agenda v1.0
           </p>
@@ -162,7 +164,7 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
             <Calendar className="size-5 text-muted-foreground" aria-hidden="true" />
             <span className="text-sm font-semibold tracking-tight">Minha Agenda</span>
           </div>
-          <ThemeSelect />
+          <Link href="/configuracoes" aria-label="Abrir configurações" aria-current={pathname === "/configuracoes" ? "page" : undefined} className="shell-touch flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><Settings className="size-5" aria-hidden="true" /></Link>
         </header>
         <div id="app-content" tabIndex={-1} className="outline-none">
           {children}
@@ -203,6 +205,6 @@ export function AppNavigation({ children }: { children: React.ReactNode }) {
         isOpen={isAcademicSheetOpen}
         onClose={() => setIsAcademicSheetOpen(false)}
       />
-    </div>
+    </div></ThemeProvider>
   )
 }

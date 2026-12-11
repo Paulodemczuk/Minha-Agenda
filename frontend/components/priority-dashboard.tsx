@@ -34,6 +34,7 @@ import {
 } from "@/lib/tasks-api"
 import { clearCache, getCachedData, setCachedData, useCacheInvalidation, useCacheStore } from "@/lib/api-cache"
 import { toast } from "sonner"
+import { useAppResume } from "@/lib/use-app-resume"
 
 type ContextFilter = "TODOS" | TaskContext
 type StatusFilter = "TODAS" | "PENDENTE" | "CONCLUIDA"
@@ -133,6 +134,7 @@ export function PriorityDashboard() {
 
   const revalidateTasks = React.useCallback(() => { void carregarDados() }, [carregarDados])
   useCacheInvalidation("dashboard_tasks", revalidateTasks)
+  useAppResume(() => { if (!isSyncing) void carregarDados() })
 
   async function loadMore() {
     if (loadingMore.current || isSyncing) return

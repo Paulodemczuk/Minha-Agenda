@@ -33,6 +33,17 @@ export type TaskDraft = {
 }
 
 const CONTEXTS: TaskContext[] = ["PESSOAL", "ACADEMICO", "PROFISSIONAL"]
+const DRAFT_KEY = "minha_agenda_task_draft_v1"
+
+function recoverDraft(): TaskDraft {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null")
+    if (draft && !draft.id && typeof draft.title === "string" && typeof draft.description === "string"
+      && CONTEXTS.includes(draft.context) && Number.isInteger(draft.effort) && draft.effort >= 1 && draft.effort <= 5
+      && typeof draft.deadline === "string" && (!draft.discipline_id || typeof draft.discipline_id === "string")) return draft
+  } catch { /* Form remains usable when storage is blocked or corrupt. */ }
+  return emptyDraft()
+}
 
 const CONTEXT_PILL: Record<TaskContext, string> = {
   PROFISSIONAL: "data-[on=true]:border-indigo-500/40 data-[on=true]:bg-indigo-500/15 data-[on=true]:text-indigo-400",
@@ -102,7 +113,7 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
         discipline_id: editingDraft.discipline_id,
       })
     } else {
-      setDraft(emptyDraft())
+      setDraft(recoverDraft())
     }
     setTitleError(null)
 
@@ -113,7 +124,11 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
 
   function update<K extends keyof TaskDraft>(key: K, value: TaskDraft[K]) {
     if (key === "title" && titleError) setTitleError(null)
-    setDraft((d) => ({ ...d, [key]: value }))
+    const next = { ...draft, [key]: value }
+    setDraft(next)
+    if (!editingDraft) {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)) } catch { /* Keep the current form usable. */ }
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -128,6 +143,9 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
     try {
       setSubmitting(true)
       await onSave(draft)
+      if (!editingDraft) {
+        try { localStorage.removeItem(DRAFT_KEY) } catch { /* Saving on the server succeeded. */ }
+      }
       onOpenChange(false)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erro ao salvar tarefa."
@@ -142,6 +160,10 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
       title={editingDraft ? "Editar Tarefa" : "Nova Tarefa"}
       description="Organize o que precisa fazer e escolha um prazo.">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {!editingDraft && (draft.title || draft.description) && <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>Rascunho neste dispositivo.</span>
+            <button type="button" disabled={submitting} className="shell-touch min-h-11 underline" onClick={() => { setDraft(emptyDraft()); try { localStorage.removeItem(DRAFT_KEY) } catch { /* Clear this session. */ } }}>Descartar rascunho</button>
+          </div>}
           {/* Campo Título com Mensagem de Erro Visual */}
           <div className="flex flex-col gap-2">
             <Label htmlFor="title" className="text-foreground">
