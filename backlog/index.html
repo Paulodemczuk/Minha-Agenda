@@ -1,0 +1,1456 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Especificacoes, arquitetura, contratos de API e modelagem do ecossistema Minha Agenda.">
+      
+      
+        <meta name="author" content="Paulo">
+      
+      
+      
+        <link rel="prev" href="../roadmap/">
+      
+      
+        <link rel="next" href="../decisoes_arquitetura/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Backlog - Minha Agenda - Documentacao Tecnica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#backlog-de-engenharia-minha-agenda" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-header__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minha Agenda - Documentacao Tecnica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Backlog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../roadmap/" class="md-tabs__link">
+          
+  
+  
+  Visao Geral
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../decisoes_arquitetura/" class="md-tabs__link">
+          
+  
+  
+  Arquitetura & Decisoes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../requisitos/" class="md-tabs__link">
+          
+  
+  
+  Especificacoes & Design
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-nav__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Minha Agenda - Documentacao Tecnica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visao Geral
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Visao Geral
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-1-fundacao-academica-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 1: Fundação Acadêmica [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 1: Fundação Acadêmica [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us01-gerenciamento-de-semestres-letivos-rf-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US01 - Gerenciamento de Semestres Letivos (RF-001)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us02-disciplinas-grade-semanal-e-controle-de-faltas-rf-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US02 - Disciplinas, Grade Semanal e Controle de Faltas (RF-002)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-2-motor-de-priorizacao-de-tarefas-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us03-tarefas-e-score-de-urgencia-rf-003-rf-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US03 - Tarefas e Score de Urgência (RF-003 / RF-004)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-3-avaliacoes-provas-mencao-unb-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 3: Avaliações, Provas &amp; Menção UnB [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 3: Avaliações, Provas &amp; Menção UnB [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us04-avaliacoes-e-simulador-de-mencao-rf-005-rf-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US04 - Avaliações e Simulador de Menção (RF-005 / RF-006)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-4-agenda-unificada-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 4: Agenda Unificada [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 4: Agenda Unificada [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us05-agenda-diaria-e-semanal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US05 - Agenda Diária e Semanal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-5-pwa-performance-temas-confiabilidade-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 5: PWA, Performance, Temas &amp; Confiabilidade [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 5: PWA, Performance, Temas &amp; Confiabilidade [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us06-pwa-instalavel-e-navegacao-mobile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US06 - PWA Instalável e Navegação Mobile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us07-cache-sincrono-fuso-horario-e-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US07 - Cache Síncrono, Fuso Horário e Temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us08-configuracoes-e-backup-transacional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US08 - Configurações e Backup Transacional
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backlog-futuro-fase-12-planejado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backlog Futuro (Fase 12+) [PLANEJADO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backlog Futuro (Fase 12+) [PLANEJADO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us09-gerenciamento-de-projetos-e-sprints-rf-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US09 - Gerenciamento de Projetos e Sprints (RF-007)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us10-kanban-corporativo-rf-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US10 - Kanban Corporativo (RF-008)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us11-notificacoes-web-push-e-offline-completo-rnf-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US11 - Notificações Web Push e Offline Completo (RNF-005)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura & Decisoes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Arquitetura & Decisoes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisoes_arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisoes Arquiteturais (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Especificacoes & Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Especificacoes & Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos do Sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modelagem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelagem de Dados (DER)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_contratos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contratos de API REST
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../confiabilidade_configuracoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuracoes e Confiabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-1-fundacao-academica-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 1: Fundação Acadêmica [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 1: Fundação Acadêmica [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us01-gerenciamento-de-semestres-letivos-rf-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US01 - Gerenciamento de Semestres Letivos (RF-001)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us02-disciplinas-grade-semanal-e-controle-de-faltas-rf-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US02 - Disciplinas, Grade Semanal e Controle de Faltas (RF-002)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-2-motor-de-priorizacao-de-tarefas-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us03-tarefas-e-score-de-urgencia-rf-003-rf-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US03 - Tarefas e Score de Urgência (RF-003 / RF-004)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-3-avaliacoes-provas-mencao-unb-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 3: Avaliações, Provas &amp; Menção UnB [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 3: Avaliações, Provas &amp; Menção UnB [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us04-avaliacoes-e-simulador-de-mencao-rf-005-rf-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US04 - Avaliações e Simulador de Menção (RF-005 / RF-006)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-4-agenda-unificada-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 4: Agenda Unificada [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 4: Agenda Unificada [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us05-agenda-diaria-e-semanal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US05 - Agenda Diária e Semanal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modulo-5-pwa-performance-temas-confiabilidade-concluido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Módulo 5: PWA, Performance, Temas &amp; Confiabilidade [CONCLUÍDO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Módulo 5: PWA, Performance, Temas &amp; Confiabilidade [CONCLUÍDO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us06-pwa-instalavel-e-navegacao-mobile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US06 - PWA Instalável e Navegação Mobile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us07-cache-sincrono-fuso-horario-e-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US07 - Cache Síncrono, Fuso Horário e Temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us08-configuracoes-e-backup-transacional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US08 - Configurações e Backup Transacional
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backlog-futuro-fase-12-planejado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backlog Futuro (Fase 12+) [PLANEJADO]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Backlog Futuro (Fase 12+) [PLANEJADO]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#us09-gerenciamento-de-projetos-e-sprints-rf-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US09 - Gerenciamento de Projetos e Sprints (RF-007)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us10-kanban-corporativo-rf-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US10 - Kanban Corporativo (RF-008)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#us11-notificacoes-web-push-e-offline-completo-rnf-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        US11 - Notificações Web Push e Offline Completo (RNF-005)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="backlog-de-engenharia-minha-agenda">Backlog de Engenharia - Minha Agenda<a class="headerlink" href="#backlog-de-engenharia-minha-agenda" title="Permanent link">&para;</a></h1>
+<p>Este documento consolida as histórias de usuário entregues e o backlog planejado para as próximas evoluções do ecossistema.</p>
+<hr />
+<h2 id="modulo-1-fundacao-academica-concluido">Módulo 1: Fundação Acadêmica [CONCLUÍDO]<a class="headerlink" href="#modulo-1-fundacao-academica-concluido" title="Permanent link">&para;</a></h2>
+<h3 id="us01-gerenciamento-de-semestres-letivos-rf-001">US01 - Gerenciamento de Semestres Letivos (RF-001)<a class="headerlink" href="#us01-gerenciamento-de-semestres-letivos-rf-001" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Entidade <code>Semestre</code> no PostgreSQL com migração Alembic.</li>
+<li>[x] Schemas Pydantic v2, rotas CRUD (<code>/api/v1/semestres</code>), validação de sobreposição de datas e testes Pytest.</li>
+<li>[x] Tela <code>/semestres</code> com listagem, busca, destaque do semestre ativo e formulário modal.</li>
+</ul>
+<h3 id="us02-disciplinas-grade-semanal-e-controle-de-faltas-rf-002">US02 - Disciplinas, Grade Semanal e Controle de Faltas (RF-002)<a class="headerlink" href="#us02-disciplinas-grade-semanal-e-controle-de-faltas-rf-002" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Entidades <code>Disciplina</code>, <code>AulaCancelada</code>, <code>Feriado</code> e <code>FaltaAula</code> com migrações Alembic.</li>
+<li>[x] Rotas CRUD de disciplinas, cálculo de limite de faltas, validação de choque de horários, endpoints bulk de cancelamentos e sincronização de feriados.</li>
+<li>[x] Registro idempotente de faltas por data (<code>/api/v1/faltas</code>) com bloqueio transacional e estorno automático ao cancelar aula.</li>
+<li>[x] Telas <code>/disciplinas</code> e <code>/horarios</code> com grade semanal responsiva e painel de ações por aula.</li>
+</ul>
+<hr />
+<h2 id="modulo-2-motor-de-priorizacao-de-tarefas-concluido">Módulo 2: Motor de Priorização de Tarefas [CONCLUÍDO]<a class="headerlink" href="#modulo-2-motor-de-priorizacao-de-tarefas-concluido" title="Permanent link">&para;</a></h2>
+<h3 id="us03-tarefas-e-score-de-urgencia-rf-003-rf-004">US03 - Tarefas e Score de Urgência (RF-003 / RF-004)<a class="headerlink" href="#us03-tarefas-e-score-de-urgencia-rf-003-rf-004" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Entidade <code>Tarefa</code> no PostgreSQL com migração Alembic e restrição de esforço (<code>1</code> a <code>5</code>).</li>
+<li>[x] Algoritmo de Score de Urgência (<code>(C * E) / sqrt(D)</code> para futuras, com multiplicadores para hoje e atrasadas) e ordenação dinâmica em <code>/api/v1/tarefas</code>.</li>
+<li>[x] Tela <code>/tarefas</code> com paginação (<code>limit</code>/<code>offset</code>), filtros por contexto/status, atualização otimista com rollback, confirmação em 2 toques e preservação de rascunho local.</li>
+</ul>
+<hr />
+<h2 id="modulo-3-avaliacoes-provas-mencao-unb-concluido">Módulo 3: Avaliações, Provas &amp; Menção UnB [CONCLUÍDO]<a class="headerlink" href="#modulo-3-avaliacoes-provas-mencao-unb-concluido" title="Permanent link">&para;</a></h2>
+<h3 id="us04-avaliacoes-e-simulador-de-mencao-rf-005-rf-006">US04 - Avaliações e Simulador de Menção (RF-005 / RF-006)<a class="headerlink" href="#us04-avaliacoes-e-simulador-de-mencao-rf-005-rf-006" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Entidade <code>Avaliacao</code> no PostgreSQL com migração Alembic.</li>
+<li>[x] Rotas CRUD de avaliações, serviço <code>mencao_service.py</code> (escala <code>SS</code>, <code>MS</code>, <code>MM</code>, <code>MI</code>, <code>II</code>, <code>SR</code>) e endpoint bulk <code>/api/v1/disciplinas/resumo-mencao/bulk</code>.</li>
+<li>[x] Telas <code>/avaliacoes</code> e <code>/disciplinas/[id]/avaliacoes</code> com lançamento de notas, média ponderada e simulador de nota necessária.</li>
+</ul>
+<hr />
+<h2 id="modulo-4-agenda-unificada-concluido">Módulo 4: Agenda Unificada [CONCLUÍDO]<a class="headerlink" href="#modulo-4-agenda-unificada-concluido" title="Permanent link">&para;</a></h2>
+<h3 id="us05-agenda-diaria-e-semanal">US05 - Agenda Diária e Semanal<a class="headerlink" href="#us05-agenda-diaria-e-semanal" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Endpoint consolidado <code>/api/v1/agenda/resumo</code> integrando aulas da semana, provas vinculadas, cancelamentos, faltas registradas e tarefas priorizadas.</li>
+<li>[x] Tela <code>/agenda</code> com seletor de dias, seções separadas para atrasadas/hoje/amanhã, destaque de próxima aula e acompanhamento automático na virada do dia.</li>
+</ul>
+<hr />
+<h2 id="modulo-5-pwa-performance-temas-confiabilidade-concluido">Módulo 5: PWA, Performance, Temas &amp; Confiabilidade [CONCLUÍDO]<a class="headerlink" href="#modulo-5-pwa-performance-temas-confiabilidade-concluido" title="Permanent link">&para;</a></h2>
+<h3 id="us06-pwa-instalavel-e-navegacao-mobile">US06 - PWA Instalável e Navegação Mobile<a class="headerlink" href="#us06-pwa-instalavel-e-navegacao-mobile" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Manifesto nativo (<code>app/manifest.ts</code>), ícones PWA e Service Worker (<code>public/sw.js</code>).</li>
+<li>[x] Navegação adaptativa (sidebar desktop + bottom navigation mobile) e gavetas acessíveis com Base UI.</li>
+</ul>
+<h3 id="us07-cache-sincrono-fuso-horario-e-temas">US07 - Cache Síncrono, Fuso Horário e Temas<a class="headerlink" href="#us07-cache-sincrono-fuso-horario-e-temas" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Padronização temporal com <code>ZoneInfo("America/Sao_Paulo")</code> no backend e utilitários de data local no frontend.</li>
+<li>[x] Cache híbrido (<code>Map</code> + <code>localStorage</code>) com <code>useSyncExternalStore</code>, TTL, invalidação reativa e suporte a temas Claro/Escuro/Sistema.</li>
+</ul>
+<h3 id="us08-configuracoes-e-backup-transacional">US08 - Configurações e Backup Transacional<a class="headerlink" href="#us08-configuracoes-e-backup-transacional" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Endpoints <code>/api/v1/backup/</code> (exportação <code>REPEATABLE READ</code>, conferência prévia e importação aditiva protegida por <code>If-Match</code>).</li>
+<li>[x] Página <code>/configuracoes</code> centralizando aparência e backup/recuperação JSON.</li>
+<li>[x] Pipelines de CI no GitHub Actions para Backend, Frontend e Documentação.</li>
+</ul>
+<hr />
+<h2 id="backlog-futuro-fase-12-planejado">Backlog Futuro (Fase 12+) [PLANEJADO]<a class="headerlink" href="#backlog-futuro-fase-12-planejado" title="Permanent link">&para;</a></h2>
+<h3 id="us09-gerenciamento-de-projetos-e-sprints-rf-007">US09 - Gerenciamento de Projetos e Sprints (RF-007)<a class="headerlink" href="#us09-gerenciamento-de-projetos-e-sprints-rf-007" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] Entidades <code>Projeto</code> e <code>Sprint</code>, geração automática de sprints encadeadas e vínculo com tarefas.</li>
+</ul>
+<h3 id="us10-kanban-corporativo-rf-008">US10 - Kanban Corporativo (RF-008)<a class="headerlink" href="#us10-kanban-corporativo-rf-008" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] Board interativo por colunas de status (<code>TO_DO</code>, <code>IN_PROGRESS</code>, <code>IN_REVIEW</code>, <code>DONE</code>) integrado ao motor de priorização.</li>
+</ul>
+<h3 id="us11-notificacoes-web-push-e-offline-completo-rnf-005">US11 - Notificações Web Push e Offline Completo (RNF-005)<a class="headerlink" href="#us11-notificacoes-web-push-e-offline-completo-rnf-005" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] Disparo de notificações via worker Arq + Redis para prazos críticos e alerta de limite de faltas.</li>
+<li>[ ] Suporte offline completo com fila persistente de mutações e resolução de conflitos.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

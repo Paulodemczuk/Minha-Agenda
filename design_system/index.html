@@ -1,0 +1,1488 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Especificacoes, arquitetura, contratos de API e modelagem do ecossistema Minha Agenda.">
+      
+      
+        <meta name="author" content="Paulo">
+      
+      
+      
+        <link rel="prev" href="../confiabilidade_configuracoes/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Design System - Minha Agenda - Documentacao Tecnica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#design-system-manual-da-marca-minha-agenda" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-header__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minha Agenda - Documentacao Tecnica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design System
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../roadmap/" class="md-tabs__link">
+          
+  
+  
+  Visao Geral
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../decisoes_arquitetura/" class="md-tabs__link">
+          
+  
+  
+  Arquitetura & Decisoes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../requisitos/" class="md-tabs__link">
+          
+  
+  
+  Especificacoes & Design
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-nav__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Minha Agenda - Documentacao Tecnica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visao Geral
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Visao Geral
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura & Decisoes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Arquitetura & Decisoes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisoes_arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisoes Arquiteturais (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Especificacoes & Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Especificacoes & Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos do Sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modelagem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelagem de Dados (DER)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_contratos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contratos de API REST
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../confiabilidade_configuracoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuracoes e Confiabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fundamentos-visuais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fundamentos Visuais
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fundamentos Visuais">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tema-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tema Base
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raios-de-curvatura-border-radius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Raios de Curvatura (Border Radius)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tipografia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tipografia
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-paleta-de-cores-de-contexto-e-disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Paleta de Cores de Contexto e Disciplinas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Paleta de Cores de Contexto e Disciplinas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cores-de-contexto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cores de Contexto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#paleta-de-disciplinas-academicas-unb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paleta de Disciplinas Acadêmicas (UnB)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-cores-de-status-e-urgencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cores de Status e Urgência
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-estrutura-de-layout-de-paginas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Estrutura de Layout de Páginas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-padroes-de-interacao-e-ux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Padrões de Interação e UX
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Padrões de Interação e UX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#confirmacao-em-2-toques-double-tap-pattern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confirmação em 2 Toques (Double-Tap Pattern)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#atualizacao-otimista-optimistic-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atualização Otimista (Optimistic UI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regra-hibrida-de-auto-omissao-de-tarefas-concluidas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regra Híbrida de Auto-Omissão de Tarefas Concluídas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-formularios-e-modais-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Formulários e Modais (Dialog)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-preparacao-para-temas-customizados-theme-switcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Preparação para Temas Customizados (Theme Switcher)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Preparação para Temas Customizados (Theme Switcher)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contrato-para-evolucao-de-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contrato para evolução de temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-fundamentos-visuais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fundamentos Visuais
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fundamentos Visuais">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tema-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tema Base
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#raios-de-curvatura-border-radius" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Raios de Curvatura (Border Radius)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tipografia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tipografia
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-paleta-de-cores-de-contexto-e-disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Paleta de Cores de Contexto e Disciplinas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Paleta de Cores de Contexto e Disciplinas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cores-de-contexto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cores de Contexto
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#paleta-de-disciplinas-academicas-unb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paleta de Disciplinas Acadêmicas (UnB)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-cores-de-status-e-urgencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cores de Status e Urgência
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-estrutura-de-layout-de-paginas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Estrutura de Layout de Páginas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-padroes-de-interacao-e-ux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Padrões de Interação e UX
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Padrões de Interação e UX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#confirmacao-em-2-toques-double-tap-pattern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confirmação em 2 Toques (Double-Tap Pattern)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#atualizacao-otimista-optimistic-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atualização Otimista (Optimistic UI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regra-hibrida-de-auto-omissao-de-tarefas-concluidas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regra Híbrida de Auto-Omissão de Tarefas Concluídas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-formularios-e-modais-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Formulários e Modais (Dialog)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-preparacao-para-temas-customizados-theme-switcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Preparação para Temas Customizados (Theme Switcher)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Preparação para Temas Customizados (Theme Switcher)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contrato-para-evolucao-de-temas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contrato para evolução de temas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="design-system-manual-da-marca-minha-agenda">Design System &amp; Manual da Marca - Minha Agenda<a class="headerlink" href="#design-system-manual-da-marca-minha-agenda" title="Permanent link">&para;</a></h1>
+<p>Este documento padroniza a linguagem visual, paleta de cores, componentes de UI, tipografia e padrões de interação de todo o ecossistema "Minha Agenda".</p>
+<hr />
+<h2 id="1-fundamentos-visuais">1. Fundamentos Visuais<a class="headerlink" href="#1-fundamentos-visuais" title="Permanent link">&para;</a></h2>
+<h3 id="tema-base">Tema Base<a class="headerlink" href="#tema-base" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Estilo Geral:</strong> Interface adaptável a claro, escuro e sistema, com superfícies e estados definidos por tokens semânticos em <code>globals.css</code>. Paletas futuras são independentes da luminosidade.</li>
+<li><strong>Fundo Principal (<code>Background</code>):</strong> <code>bg-background</code> (token semântico adaptável ao modo ativo).</li>
+<li><strong>Superfície dos Cards (<code>Card</code>):</strong> <code>bg-card</code> (token semântico com contraste dedicado em claro e escuro).</li>
+<li><strong>Bordas (<code>Border</code>):</strong> <code>border-border</code> (token semântico adaptável).</li>
+<li><strong>Bordas dos Cards:</strong></li>
+<li>Padrão: <code>border border-border bg-card</code></li>
+<li>Quadradinho/Checkbox: <code>border border-foreground/40 bg-background hover:border-foreground/80</code></li>
+<li>Hover do Card: <code>hover:border-border/80</code></li>
+</ul>
+<h3 id="raios-de-curvatura-border-radius">Raios de Curvatura (Border Radius)<a class="headerlink" href="#raios-de-curvatura-border-radius" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Cards Principais:</strong> <code>rounded-xl</code> (12px)</li>
+<li><strong>Modais e Diálogos:</strong> <code>rounded-2xl</code> (16px)</li>
+<li><strong>Botões e Campos de Entrada:</strong> <code>rounded-lg</code> (8px)</li>
+<li><strong>Badges e Pílulas:</strong> <code>rounded-full</code> (9999px)</li>
+</ul>
+<h3 id="tipografia">Tipografia<a class="headerlink" href="#tipografia" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Família de Fontes:</strong> Inter / Outfit (Sans-serif moderna e limpa).</li>
+<li><strong>Títulos de Página (<code>h1</code>):</strong> <code>text-2xl font-bold tracking-tight text-foreground sm:text-3xl</code></li>
+<li><strong>Subtítulos:</strong> <code>text-sm text-muted-foreground</code></li>
+<li><strong>Títulos de Cards (<code>h3</code>):</strong> <code>text-sm font-semibold text-foreground</code></li>
+<li><strong>Números e Contadores:</strong> <code>tabular-nums font-semibold</code></li>
+</ul>
+<hr />
+<h2 id="2-paleta-de-cores-de-contexto-e-disciplinas">2. Paleta de Cores de Contexto e Disciplinas<a class="headerlink" href="#2-paleta-de-cores-de-contexto-e-disciplinas" title="Permanent link">&para;</a></h2>
+<h3 id="cores-de-contexto">Cores de Contexto<a class="headerlink" href="#cores-de-contexto" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>PROFISSIONAL:</strong> Índigo / Violeta (<code>bg-indigo-500/10 text-indigo-400 border-indigo-500/20</code>)</li>
+<li><strong>ACADÊMICO:</strong> Esmeralda / Ciano (<code>bg-emerald-500/10 text-emerald-400 border-emerald-500/20</code>)</li>
+<li><strong>PESSOAL:</strong> Rosa / Âmbar (<code>bg-rose-500/10 text-rose-400 border-rose-500/20</code>)</li>
+</ul>
+<h3 id="paleta-de-disciplinas-academicas-unb">Paleta de Disciplinas Acadêmicas (UnB)<a class="headerlink" href="#paleta-de-disciplinas-academicas-unb" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Nome da Cor</th>
+<th style="text-align: left;">Valor Hexadecimal</th>
+<th style="text-align: left;">Estilo Badge Dinâmico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Verde UnB</strong></td>
+<td style="text-align: left;"><code>#006633</code></td>
+<td style="text-align: left;"><code>bg-[#006633]/20 text-[#006633] border-[#006633]/45</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Azul</strong></td>
+<td style="text-align: left;"><code>#3b82f6</code></td>
+<td style="text-align: left;"><code>bg-[#3b82f6]/20 text-[#3b82f6] border-[#3b82f6]/45</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Roxo</strong></td>
+<td style="text-align: left;"><code>#8b5cf6</code></td>
+<td style="text-align: left;"><code>bg-[#8b5cf6]/20 text-[#8b5cf6] border-[#8b5cf6]/45</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Âmbar</strong></td>
+<td style="text-align: left;"><code>#f59e0b</code></td>
+<td style="text-align: left;"><code>bg-[#f59e0b]/20 text-[#f59e0b] border-[#f59e0b]/45</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rosa</strong></td>
+<td style="text-align: left;"><code>#ec4899</code></td>
+<td style="text-align: left;"><code>bg-[#ec4899]/20 text-[#ec4899] border-[#ec4899]/45</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ciano</strong></td>
+<td style="text-align: left;"><code>#06b6d4</code></td>
+<td style="text-align: left;"><code>bg-[#06b6d4]/20 text-[#06b6d4] border-[#06b6d4]/45</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-cores-de-status-e-urgencia">3. Cores de Status e Urgência<a class="headerlink" href="#3-cores-de-status-e-urgencia" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Atrasada / Urgência Crítica (Score &gt; 30 ou Faltas no Limite):</strong></li>
+<li>Estilo: <code>bg-destructive/15 text-destructive border-destructive/30</code></li>
+<li>Ícone: Ícone de Chama (<code>Flame</code> com <code>className="size-3.5"</code>) ou Alerta (<code>AlertTriangle</code>)</li>
+<li><strong>Atenção / Urgência Média (Score 5 a 30):</strong></li>
+<li>Estilo: <code>bg-amber-500/15 text-amber-400 border-amber-500/30</code></li>
+<li><strong>Normal / Segura (Score &lt; 5):</strong></li>
+<li>Estilo: <code>bg-muted text-muted-foreground border-border/40</code></li>
+<li><strong>Concluída / Arquivada (Score 0.0):</strong></li>
+<li>Estilo: <code>bg-muted/50 text-muted-foreground border-border/30 line-through opacity-60</code></li>
+</ul>
+<hr />
+<h2 id="4-estrutura-de-layout-de-paginas">4. Estrutura de Layout de Páginas<a class="headerlink" href="#4-estrutura-de-layout-de-paginas" title="Permanent link">&para;</a></h2>
+<p>Toda tela do Minha Agenda segue o mesmo esqueleto responsivo:</p>
+<ol>
+<li><strong>Cabeçalho (<code>Header</code>):</strong></li>
+<li>Lado Esquerdo: Ícone da página + Título <code>h1</code> + Contador Badge + Subtítulo descritivo.</li>
+<li>Lado Direito: Botão primário com ícone (<code>+ Novo...</code>).</li>
+<li><strong>Barra de Métricas (<code>Summary Bar</code>):</strong></li>
+<li>Grade de 4 cards estatísticos (<code>grid grid-cols-2 lg:grid-cols-4 gap-3</code>).</li>
+<li>Cada card possui ícone com anel de destaque + número grande em <code>tabular-nums</code> + legenda.</li>
+<li><strong>Barra de Ferramentas (<code>Toolbar</code>):</strong></li>
+<li>Abas de contexto à esquerda (<code>TabsList className="bg-card border border-border"</code>).</li>
+<li>Campo de busca rápida + Seletor de status à direita.</li>
+<li><strong>Fila de Cards (<code>List Queue</code>):</strong></li>
+<li>Lista vertical encadeada com espaçamento <code>gap-3</code>.</li>
+</ol>
+<hr />
+<h2 id="5-padroes-de-interacao-e-ux">5. Padrões de Interação e UX<a class="headerlink" href="#5-padroes-de-interacao-e-ux" title="Permanent link">&para;</a></h2>
+<h3 id="confirmacao-em-2-toques-double-tap-pattern">Confirmação em 2 Toques (Double-Tap Pattern)<a class="headerlink" href="#confirmacao-em-2-toques-double-tap-pattern" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Aplicado a todas as ações críticas (exclusão de itens, registro de faltas, conclusão de tarefas).</li>
+<li><strong>1º Toque:</strong> Ativa o estado de confirmação por 3 segundos com feedback visual em tempo real (0 deslocamento de layout).</li>
+<li><strong>2º Toque:</strong> Executa a ação.</li>
+</ul>
+<h3 id="atualizacao-otimista-optimistic-ui">Atualização Otimista (Optimistic UI)<a class="headerlink" href="#atualizacao-otimista-optimistic-ui" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Tarefas podem atualizar o estado local antes da resposta, com bloqueio de ações concorrentes e rollback local se a API rejeitar. Sucesso só é confirmado após a gravação.</li>
+<li>Ações de aula aguardam a resposta antes de confirmar a mudança. Falhas parciais de cancelamento/reembolso ficam explícitas e preservam a falta não devolvida.</li>
+<li>Revalidação mantém os itens na tela e indica consulta em andamento; paginação não concorre com a atualização da lista.</li>
+</ul>
+<h3 id="regra-hibrida-de-auto-omissao-de-tarefas-concluidas">Regra Híbrida de Auto-Omissão de Tarefas Concluídas<a class="headerlink" href="#regra-hibrida-de-auto-omissao-de-tarefas-concluidas" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Mantém visíveis na visão "Todas" apenas tarefas concluídas cuja data de entrega seja hoje/futura OU que foram concluídas no dia de hoje.</li>
+<li>Omite automaticamente tarefas concluídas antigas para evitar poluição visual.</li>
+</ul>
+<hr />
+<h2 id="6-formularios-e-modais-dialog">6. Formulários e Modais (<code>Dialog</code>)<a class="headerlink" href="#6-formularios-e-modais-dialog" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Backdrop:</strong> <code>bg-black/80 backdrop-blur-sm</code></li>
+<li><strong>Contêiner:</strong> <code>border-border bg-card text-card-foreground sm:max-w-md rounded-xl p-6</code></li>
+<li><strong>Campos Obrigatórios:</strong> Marcados com asterisco vermelho <code>&lt;span className="text-destructive"&gt;*&lt;/span&gt;</code>.</li>
+<li><strong>Mensagens de Erro:</strong> Exibidas diretamente abaixo do campo em texto vermelho <code>&lt;span className="text-xs text-destructive font-medium"&gt;</code>.</li>
+<li><strong>Rodapé:</strong> Botão <em>"Cancelar"</em> estilo outline à esquerda / botão de ação estilo primário à direita.</li>
+</ul>
+<hr />
+<h2 id="7-preparacao-para-temas-customizados-theme-switcher">7. Preparação para Temas Customizados (Theme Switcher)<a class="headerlink" href="#7-preparacao-para-temas-customizados-theme-switcher" title="Permanent link">&para;</a></h2>
+<p>O Minha Agenda foi desenhado utilizando <strong>Variáveis CSS Nativas (<code>OKLCH</code>)</strong> importadas no <code>globals.css</code>:
+* <code>--background</code> / <code>--foreground</code>
+* <code>--card</code> / <code>--card-foreground</code>
+* <code>--popover</code> / <code>--popover-foreground</code>
+* <code>--primary</code> / <code>--primary-foreground</code>
+* <code>--secondary</code> / <code>--secondary-foreground</code>
+* <code>--muted</code> / <code>--muted-foreground</code>
+* <code>--accent</code> / <code>--accent-foreground</code>
+* <code>--destructive</code> / <code>--border</code> / <code>--input</code> / <code>--ring</code></p>
+<h3 id="contrato-para-evolucao-de-temas">Contrato para evolução de temas<a class="headerlink" href="#contrato-para-evolucao-de-temas" title="Permanent link">&para;</a></h3>
+<p>Luminosidade e paleta são escolhas independentes. <code>agenda-theme</code> armazena somente <code>light</code>, <code>dark</code> ou <code>system</code>; as classes <code>.light</code>/<code>.dark</code> controlam luminosidade. Uma futura paleta poderá usar <code>data-palette</code> no elemento <code>html</code>, com suas variantes clara e escura e o fallback de <code>prefers-color-scheme</code>. Não reutilizar <code>agenda-theme</code> para nomes de paletas.</p>
+<p>Os componentes devem consumir tokens semânticos, sem escolher cores por nome ou usar <code>dark:text-*</code> para corrigir contraste. A navegação ativa usa <code>sidebar-accent</code>, <code>sidebar-accent-foreground</code> e <code>sidebar-border</code>. Status usam <code>success</code>/<code>warning</code> para texto e borda; fundos sólidos usam o respectivo <code>success-foreground</code>/<code>warning-foreground</code>. Ambos os pares possuem valores claros e escuros em <code>globals.css</code>.</p>
+<p><code>--browser-theme-color</code> controla a cor da interface do navegador. O seletor sincroniza a meta <code>theme-color</code> com a preferência manual ou mudanças do sistema. A aplicação inicial da classe continua no <code>head</code>, antes da hidratação, para evitar flash de luminosidade.</p>
+<p>Ainda há cores fixas de contexto e disciplina em telas existentes. Migrá-las quando essas áreas forem modificadas; não presumir que toda a aplicação já aceita qualquer paleta. Critério de aceite de uma nova paleta: alterar tokens sem editar os componentes migrados, verificar contraste de texto/foco/seleção/estados em ambos os modos e manter cores de disciplinas legíveis como dados do usuário.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

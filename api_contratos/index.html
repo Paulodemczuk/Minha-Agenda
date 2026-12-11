@@ -1,0 +1,2051 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Especificacoes, arquitetura, contratos de API e modelagem do ecossistema Minha Agenda.">
+      
+      
+        <meta name="author" content="Paulo">
+      
+      
+      
+        <link rel="prev" href="../modelagem/">
+      
+      
+        <link rel="next" href="../confiabilidade_configuracoes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Contratos de API REST - Minha Agenda - Documentacao Tecnica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#especificacao-de-contratos-de-api-fastapi-minha-agenda" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-header__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minha Agenda - Documentacao Tecnica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Contratos de API REST
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../roadmap/" class="md-tabs__link">
+          
+  
+  
+  Visao Geral
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../decisoes_arquitetura/" class="md-tabs__link">
+          
+  
+  
+  Arquitetura & Decisoes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../requisitos/" class="md-tabs__link">
+          
+  
+  
+  Especificacoes & Design
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-nav__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Minha Agenda - Documentacao Tecnica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visao Geral
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Visao Geral
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura & Decisoes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Arquitetura & Decisoes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisoes_arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisoes Arquiteturais (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Especificacoes & Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Especificacoes & Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requisitos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos do Sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modelagem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelagem de Dados (DER)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contratos de API REST
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contratos de API REST
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#controle-de-versao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controle de Versão
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mapa-de-endpoints-implementados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mapa de Endpoints Implementados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#padronizacao-e-arquitetura-da-api-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Padronização e Arquitetura da API REST
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-modulo-academico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Módulo Acadêmico
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Módulo Acadêmico">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-semestres-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Semestres (/api/v1/semestres)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A. Semestres (/api/v1/semestres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/semestres
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/semestres
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-disciplinas-apiv1disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Disciplinas (/api/v1/disciplinas)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. Disciplinas (/api/v1/disciplinas)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/disciplinas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-modulo-compromissos-eventos-rf-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Módulo Compromissos (Eventos - RF-009)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Módulo Compromissos (Eventos - RF-009)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1compromissos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/compromissos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-modulo-tarefas-to-do-priorizacao-rf-003-rf-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Módulo Tarefas (To-Do &amp; Priorização - RF-003, RF-004)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Módulo Tarefas (To-Do &amp; Priorização - RF-003, RF-004)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/tarefas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1tarefasdashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/tarefas/dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-apiv1tarefasidstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/v1/tarefas/{id}/status
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-modulo-profissional-projetos-bulk-sprints-rf-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Módulo Profissional (Projetos &amp; Bulk Sprints - RF-007)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Módulo Profissional (Projetos &amp; Bulk Sprints - RF-007)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1projetos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/projetos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-modulo-dashboard-diaria-e-calendario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Módulo Dashboard Diária e Calendário
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Módulo Dashboard Diária e Calendário">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1dashboardsemanal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/dashboard/semanal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-modulo-de-avaliacoes-provas-mencao-unb-apiv1avaliacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Módulo de Avaliações, Provas &amp; Menção UnB (/api/v1/avaliacoes)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Módulo de Avaliações, Provas &amp; Menção UnB (/api/v1/avaliacoes)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1avaliacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/avaliacoes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1avaliacoesdisciplinadisciplina_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/avaliacoes/disciplina/{disciplina_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-modulo-de-agenda-central-operacional-apiv1agenda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Módulo de Agenda &amp; Central Operacional (/api/v1/agenda)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Módulo de Agenda &amp; Central Operacional (/api/v1/agenda)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1agendaresumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/agenda/resumo
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../confiabilidade_configuracoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuracoes e Confiabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#controle-de-versao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controle de Versão
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mapa-de-endpoints-implementados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mapa de Endpoints Implementados
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#padronizacao-e-arquitetura-da-api-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Padronização e Arquitetura da API REST
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-modulo-academico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Módulo Acadêmico
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Módulo Acadêmico">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-semestres-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Semestres (/api/v1/semestres)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A. Semestres (/api/v1/semestres)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/semestres
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1semestres" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/semestres
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-disciplinas-apiv1disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Disciplinas (/api/v1/disciplinas)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. Disciplinas (/api/v1/disciplinas)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1disciplinas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/disciplinas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-modulo-compromissos-eventos-rf-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Módulo Compromissos (Eventos - RF-009)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Módulo Compromissos (Eventos - RF-009)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1compromissos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/compromissos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-modulo-tarefas-to-do-priorizacao-rf-003-rf-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Módulo Tarefas (To-Do &amp; Priorização - RF-003, RF-004)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Módulo Tarefas (To-Do &amp; Priorização - RF-003, RF-004)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/tarefas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1tarefasdashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/tarefas/dashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-apiv1tarefasidstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/v1/tarefas/{id}/status
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-modulo-profissional-projetos-bulk-sprints-rf-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Módulo Profissional (Projetos &amp; Bulk Sprints - RF-007)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Módulo Profissional (Projetos &amp; Bulk Sprints - RF-007)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1projetos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/projetos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-modulo-dashboard-diaria-e-calendario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Módulo Dashboard Diária e Calendário
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Módulo Dashboard Diária e Calendário">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1dashboardsemanal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/dashboard/semanal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-modulo-de-avaliacoes-provas-mencao-unb-apiv1avaliacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Módulo de Avaliações, Provas &amp; Menção UnB (/api/v1/avaliacoes)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Módulo de Avaliações, Provas &amp; Menção UnB (/api/v1/avaliacoes)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1avaliacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/v1/avaliacoes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1avaliacoesdisciplinadisciplina_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/avaliacoes/disciplina/{disciplina_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-modulo-de-agenda-central-operacional-apiv1agenda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Módulo de Agenda &amp; Central Operacional (/api/v1/agenda)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Módulo de Agenda &amp; Central Operacional (/api/v1/agenda)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1agendaresumo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/v1/agenda/resumo
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="especificacao-de-contratos-de-api-fastapi-minha-agenda">Especificação de Contratos de API (FastAPI) - Minha Agenda<a class="headerlink" href="#especificacao-de-contratos-de-api-fastapi-minha-agenda" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Nota:</strong> Este documento especifica as rotas HTTP, payloads de requisição/resposta (Schemas Pydantic v2) e códigos de status da API backend do ecossistema Minha Agenda.</p>
+</blockquote>
+<hr />
+<h2 id="controle-de-versao">Controle de Versão<a class="headerlink" href="#controle-de-versao" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Autor</strong></td>
+<td>Paulo</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Ativo</td>
+</tr>
+<tr>
+<td><strong>Versão</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr>
+<td><strong>Última Atualização</strong></td>
+<td>2026-12-11</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Fonte da verdade em tempo de execução:</strong> com a API rodando localmente (<code>ENVIRONMENT=development</code>), a especificação OpenAPI completa e interativa está disponível em <code>http://localhost:8000/docs</code>.</p>
+</blockquote>
+<hr />
+<h2 id="mapa-de-endpoints-implementados">Mapa de Endpoints Implementados<a class="headerlink" href="#mapa-de-endpoints-implementados" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Prefixo / Rotas Principais</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Health</strong></td>
+<td><code>GET /health</code></td>
+<td>Status operacional da API e ambiente</td>
+</tr>
+<tr>
+<td><strong>Semestres</strong></td>
+<td><code>GET/POST /api/v1/semestres/</code>, <code>GET/PUT/DELETE /api/v1/semestres/{id}</code></td>
+<td>CRUD de semestres letivos com validação de sobreposição</td>
+</tr>
+<tr>
+<td><strong>Disciplinas</strong></td>
+<td><code>GET/POST /api/v1/disciplinas/</code>, <code>GET/PUT/DELETE /api/v1/disciplinas/{id}</code></td>
+<td>CRUD de disciplinas, horários UnB e controle de faltas</td>
+</tr>
+<tr>
+<td><strong>Cancelamentos</strong></td>
+<td><code>GET/POST /api/v1/disciplinas/{id}/cancelamentos</code>, <code>DELETE .../{cancelamento_id}</code>, <code>GET /api/v1/disciplinas/cancelamentos/bulk</code></td>
+<td>Cancelamento/restauração de aulas com estorno automático de falta</td>
+</tr>
+<tr>
+<td><strong>Avaliações e Menções</strong></td>
+<td><code>GET/POST /api/v1/disciplinas/{id}/avaliacoes</code>, <code>PUT/DELETE /api/v1/avaliacoes/{id}</code>, <code>GET /api/v1/disciplinas/{id}/resumo-mencao</code>, <code>GET /api/v1/disciplinas/resumo-mencao/bulk</code></td>
+<td>Gestão de notas, cálculo de média ponderada, menção UnB e simulador</td>
+</tr>
+<tr>
+<td><strong>Faltas por Aula</strong></td>
+<td><code>GET/POST /api/v1/faltas/</code>, <code>DELETE /api/v1/faltas/{disciplina_id}/{data}</code></td>
+<td>Registro e estorno idempotente de faltas por data</td>
+</tr>
+<tr>
+<td><strong>Feriados</strong></td>
+<td><code>GET /api/v1/feriados/</code>, <code>POST /api/v1/feriados/sincronizar/{ano}</code></td>
+<td>Listagem e sincronização de feriados nacionais</td>
+</tr>
+<tr>
+<td><strong>Tarefas</strong></td>
+<td><code>GET/POST /api/v1/tarefas/</code>, <code>GET/PUT/DELETE /api/v1/tarefas/{id}</code></td>
+<td>CRUD paginado com ordenação dinâmica por Score de Urgência</td>
+</tr>
+<tr>
+<td><strong>Agenda Unificada</strong></td>
+<td><code>GET /api/v1/agenda/resumo</code></td>
+<td>Resumo consolidado diário e semanal (aulas, provas, faltas e tarefas)</td>
+</tr>
+<tr>
+<td><strong>Backup</strong></td>
+<td><code>GET /api/v1/backup/</code>, <code>POST /api/v1/backup/conferir</code>, <code>POST /api/v1/backup/importar</code></td>
+<td>Exportação <code>REPEATABLE READ</code>, conferência de conflitos e importação via <code>If-Match</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(Os detalhes dos endpoints de <code>/faltas</code> e <code>/backup</code> também estão descritos em <a href="../confiabilidade_configuracoes/">Configurações e Confiabilidade</a>. Os módulos de Compromissos e Projetos/Sprints descritos mais abaixo são especificações de referência para fases futuras.)</em></p>
+<hr />
+<h2 id="padronizacao-e-arquitetura-da-api-rest">Padronização e Arquitetura da API REST<a class="headerlink" href="#padronizacao-e-arquitetura-da-api-rest" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Prefixo Global das Rotas:</strong> <code>/api/v1</code></li>
+<li><strong>Formato de Dados:</strong> <code>application/json</code> (nomenclatura em <code>snake_case</code>).</li>
+<li><strong>Verbos HTTP Utilizados:</strong></li>
+<li><code>GET</code>: Leitura e listagem de recursos.</li>
+<li><code>POST</code>: Criação de novos recursos.</li>
+<li><code>PUT</code> / <code>PATCH</code>: Atualização total ou parcial de recursos.</li>
+<li><code>DELETE</code>: Remoção de recursos.</li>
+<li><strong>Códigos de Status HTTP Padrão:</strong></li>
+<li><code>200 OK</code>: Requisição processada com sucesso.</li>
+<li><code>201 Created</code>: Novo recurso criado com sucesso.</li>
+<li><code>204 No Content</code>: Recurso deletado com sucesso (sem corpo de resposta).</li>
+<li><code>400 Bad Request</code>: Erro de regra de negócio (ex: data final anterior à data inicial).</li>
+<li><code>404 Not Found</code>: Recurso não encontrado pelo ID.</li>
+<li><code>422 Unprocessable Entity</code>: Falha na validação do schema Pydantic.</li>
+</ol>
+<hr />
+<h2 id="1-modulo-academico">1. Módulo Acadêmico<a class="headerlink" href="#1-modulo-academico" title="Permanent link">&para;</a></h2>
+<h3 id="a-semestres-apiv1semestres">A. Semestres (<code>/api/v1/semestres</code>)<a class="headerlink" href="#a-semestres-apiv1semestres" title="Permanent link">&para;</a></h3>
+<h4 id="post-apiv1semestres"><code>POST /api/v1/semestres</code><a class="headerlink" href="#post-apiv1semestres" title="Permanent link">&para;</a></h4>
+<p>Cria um novo semestre letivo (RF-001).</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (SemestreCreateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026.1"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-09"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-15"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code> - SemestreResponseSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"550e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026.1"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-03-09"</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-15"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Respostas de Erro:</strong></p>
+</li>
+<li><code>400 Bad Request</code>: <code>"A data de fim do semestre deve ser posterior à data de início."</code></li>
+<li><code>409 Conflict</code>: <code>"Já existe um semestre cadastrado com esse nome."</code></li>
+</ul>
+<hr />
+<h4 id="get-apiv1semestres"><code>GET /api/v1/semestres</code><a class="headerlink" href="#get-apiv1semestres" title="Permanent link">&para;</a></h4>
+<p>Lista todos os semestres cadastrados.</p>
+<ul>
+<li><strong>Resposta de Sucesso (<code>200 OK</code>):</strong> Lista de <code>SemestreResponseSchema</code>.</li>
+</ul>
+<hr />
+<h3 id="b-disciplinas-apiv1disciplinas">B. Disciplinas (<code>/api/v1/disciplinas</code>)<a class="headerlink" href="#b-disciplinas-apiv1disciplinas" title="Permanent link">&para;</a></h3>
+<h4 id="post-apiv1disciplinas"><code>POST /api/v1/disciplinas</code><a class="headerlink" href="#post-apiv1disciplinas" title="Permanent link">&para;</a></h4>
+<p>Cadastra uma nova disciplina no semestre (RF-002).</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (DisciplinaCreateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"semestre_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"550e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cálculo 1"</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"creditos"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">"horas_por_encontro"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">"sala"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAT 09"</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">"horarios"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"dia_semana"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"dia_semana"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code> - DisciplinaResponseSchema):</strong>
+Retorna a disciplina com os cálculos computados pelo backend:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"semestre_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"550e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cálculo 1"</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">"creditos"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">"horas_por_encontro"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">"sala"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAT 09"</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nt">"faltas_acumuladas_horas"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nt">"limite_faltas_horas"</span><span class="p">:</span><span class="w"> </span><span class="mf">15.0</span><span class="p">,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="nt">"dias_faltas_permitidos"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="nt">"dias_faltas_restantes"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="nt">"horarios"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"dia_semana"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"dia_semana"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ATIVA"</span><span class="p">,</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="nt">"warning_choque_horario"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Aviso de Choque de Horário (RF-002 - Regra 5):</strong>
+Se houver choque de horário com outra disciplina do mesmo semestre, o backend aceita o salvamento, mas retorna no campo <code>warning_choque_horario</code> a mensagem de alerta.</p>
+</li>
+</ul>
+<hr />
+<h2 id="2-modulo-compromissos-eventos-rf-009">2. Módulo Compromissos (Eventos - RF-009)<a class="headerlink" href="#2-modulo-compromissos-eventos-rf-009" title="Permanent link">&para;</a></h2>
+<h3 id="post-apiv1compromissos"><code>POST /api/v1/compromissos</code><a class="headerlink" href="#post-apiv1compromissos" title="Permanent link">&para;</a></h3>
+<p>Agenda um novo compromisso.</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (CompromissoCreateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Reunião de Alinhamento"</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alinhamento semanal de metas"</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"data_hora_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10T14:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"data_hora_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10T15:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">"is_all_day"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">"local_link"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://meet.google.com/abc-defg-hij"</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROFISSIONAL"</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nt">"projeto_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"770e8400-e29b-41d4-a716-446655440999"</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">"confirmar_sobreposicao"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"990e8400-e29b-41d4-a716-446655440888"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Reunião de Alinhamento"</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alinhamento semanal de metas"</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">"data_hora_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10T14:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">"data_hora_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10T15:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">"is_all_day"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nt">"local_link"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://meet.google.com/abc-defg-hij"</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROFISSIONAL"</span><span class="p">,</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nt">"projeto_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"770e8400-e29b-41d4-a716-446655440999"</span><span class="p">,</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Aviso Suave de Choque de Horários (<code>409 Conflict</code> com <code>warning</code>):</strong>
+Se houver outro compromisso no mesmo horário e <code>confirmar_sobreposicao</code> for <code>false</code>, o backend retorna erro <code>409</code> avisando sobre a colisão:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CHOQUE_DE_HORARIO"</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">"mensagem"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Existe um compromisso colidente nesse horário: 'Consulta Médica' (14:00 - 15:00)."</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">"requer_confirmacao"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">}</span>
+</code></pre></div>
+Se o usuário reenviar a requisição com <code>"confirmar_sobreposicao": true</code>, o backend persiste o agendamento com status <code>201 Created</code>.</p>
+</li>
+</ul>
+<hr />
+<h2 id="3-modulo-tarefas-to-do-priorizacao-rf-003-rf-004">3. Módulo Tarefas (To-Do &amp; Priorização - RF-003, RF-004)<a class="headerlink" href="#3-modulo-tarefas-to-do-priorizacao-rf-003-rf-004" title="Permanent link">&para;</a></h2>
+<h3 id="post-apiv1tarefas"><code>POST /api/v1/tarefas</code><a class="headerlink" href="#post-apiv1tarefas" title="Permanent link">&para;</a></h3>
+<p>Cria uma nova tarefa.</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (TarefaCreateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Entregar Relatório de Estágio"</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Preencher formulário de atividades"</span><span class="p">,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROFISSIONAL"</span><span class="p">,</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">"esforco"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nt">"data_limite"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="nt">"projeto_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"770e8400-e29b-41d4-a716-446655440999"</span><span class="p">,</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">"sprint_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440777"</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code> - TarefaResponseSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"110e8400-e29b-41d4-a716-446655440111"</span><span class="p">,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Entregar Relatório de Estágio"</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Preencher formulário de atividades"</span><span class="p">,</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROFISSIONAL"</span><span class="p">,</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nt">"esforco"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="nt">"data_limite"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="nt">"data_limite_efetiva"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-14"</span><span class="p">,</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">"score_urgencia"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.02</span><span class="p">,</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span><span class="nt">"projeto_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"770e8400-e29b-41d4-a716-446655440999"</span><span class="p">,</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="nt">"sprint_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440777"</span><span class="p">,</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TO_DO"</span><span class="p">,</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span><span class="p">,</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span><span class="nt">"updated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T18:00:00Z"</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="p">}</span>
+</code></pre></div>
+<em>(Nota: O campo <code>data_limite_efetiva</code> é calculado dinamicamente no backend via COALESCE a partir da <code>data_fim</code> da Sprint vinculada, e o <code>score_urgencia</code> é gerado pelo algoritmo do RF-004).</em></p>
+</li>
+</ul>
+<hr />
+<h3 id="get-apiv1tarefasdashboard"><code>GET /api/v1/tarefas/dashboard</code><a class="headerlink" href="#get-apiv1tarefasdashboard" title="Permanent link">&para;</a></h3>
+<p>Retorna a lista de tarefas pendentes ordenadas pelo Score de Urgência (do maior para o menor).</p>
+<ul>
+<li><strong>Parâmetros de Query (Opcionais):</strong> <code>?contexto=PROFISSIONAL</code> (Filtra por contexto).</li>
+<li><strong>Resposta de Sucesso (<code>200 OK</code>):</strong> Lista ordenada de <code>TarefaResponseSchema</code>.</li>
+</ul>
+<hr />
+<h3 id="patch-apiv1tarefasidstatus"><code>PATCH /api/v1/tarefas/{id}/status</code><a class="headerlink" href="#patch-apiv1tarefasidstatus" title="Permanent link">&para;</a></h3>
+<p>Atualiza o status de uma tarefa.</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (TarefaStatusUpdateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DONE"</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>200 OK</code>):</strong> Objeto <code>TarefaResponseSchema</code> atualizado.</p>
+</li>
+</ul>
+<hr />
+<h2 id="4-modulo-profissional-projetos-bulk-sprints-rf-007">4. Módulo Profissional (Projetos &amp; Bulk Sprints - RF-007)<a class="headerlink" href="#4-modulo-profissional-projetos-bulk-sprints-rf-007" title="Permanent link">&para;</a></h2>
+<h3 id="post-apiv1projetos"><code>POST /api/v1/projetos</code><a class="headerlink" href="#post-apiv1projetos" title="Permanent link">&para;</a></h3>
+<p>Cria um projeto e gera automaticamente as Sprints em lote de forma encadeada.</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (ProjetoCreateSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Refatoração do Backend"</span><span class="p">,</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Migração para FastAPI e SQLAlchemy 2.0"</span><span class="p">,</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-01"</span><span class="p">,</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">"duracao_sprint_dias"</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">"quantidade_sprints"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code> - ProjetoComSprintsResponseSchema):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"770e8400-e29b-41d4-a716-446655440999"</span><span class="p">,</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Refatoração do Backend"</span><span class="p">,</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="nt">"descricao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Migração para FastAPI e SQLAlchemy 2.0"</span><span class="p">,</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-01"</span><span class="p">,</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span><span class="nt">"duracao_sprint_dias"</span><span class="p">:</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span><span class="nt">"quantidade_sprints"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACTIVE"</span><span class="p">,</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span><span class="nt">"sprints"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s1-id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Sprint 1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-15"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACTIVE"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s2-id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Sprint 2"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-16"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-30"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PLANNED"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3-id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Sprint 3"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-31"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-14"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PLANNED"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s4-id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Sprint 4"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-15"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-29"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PLANNED"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+</ul>
+<hr />
+<h2 id="5-modulo-dashboard-diaria-e-calendario">5. Módulo Dashboard Diária e Calendário<a class="headerlink" href="#5-modulo-dashboard-diaria-e-calendario" title="Permanent link">&para;</a></h2>
+<h3 id="get-apiv1dashboardsemanal"><code>GET /api/v1/dashboard/semanal</code><a class="headerlink" href="#get-apiv1dashboardsemanal" title="Permanent link">&para;</a></h3>
+<p>Retorna a visão unificada de 7 dias (aulas ativas, compromissos, feriados e tarefas urgentes).</p>
+<ul>
+<li><strong>Parâmetros de Query:</strong> <code>?data_referencia=2026-08-10</code></li>
+<li><strong>Resposta de Sucesso (<code>200 OK</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">{</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nt">"data_referencia"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10"</span><span class="p">,</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nt">"dias"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">      </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-10"</span><span class="p">,</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">      </span><span class="nt">"dia_semana"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">      </span><span class="nt">"feriado"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">      </span><span class="nt">"aulas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1b2..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cálculo 1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sala"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAT 09"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cancelada"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">      </span><span class="p">],</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">      </span><span class="nt">"compromissos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"990e..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Reunião de Alinhamento"</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"horario_fim"</span><span class="p">:</span><span class="w"> </span><span class="s2">"15:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"is_all_day"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">      </span><span class="p">],</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">      </span><span class="nt">"tarefas_vencendo"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"110e..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Entregar Relatório"</span><span class="p">,</span><span class="w"> </span><span class="nt">"score_urgencia"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.02</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="w">      </span><span class="p">]</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="p">}</span>
+</code></pre></div></li>
+</ul>
+<hr />
+<h2 id="6-modulo-de-avaliacoes-provas-mencao-unb-apiv1avaliacoes">6. Módulo de Avaliações, Provas &amp; Menção UnB (<code>/api/v1/avaliacoes</code>)<a class="headerlink" href="#6-modulo-de-avaliacoes-provas-mencao-unb-apiv1avaliacoes" title="Permanent link">&para;</a></h2>
+<h3 id="post-apiv1avaliacoes"><code>POST /api/v1/avaliacoes</code><a class="headerlink" href="#post-apiv1avaliacoes" title="Permanent link">&para;</a></h3>
+<p>Cadastra uma nova avaliação/prova vinculada a uma disciplina.</p>
+<ul>
+<li>
+<p><strong>Payload de Entrada (<code>AvaliacaoCreateSchema</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prova 1 (P1)"</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">"data_avaliacao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-25"</span><span class="p">,</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="nt">"peso"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span><span class="nt">"nota_obtida"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>201 Created</code> - <code>AvaliacaoResponseSchema</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"990e8400-e29b-41d4-a716-446655440123"</span><span class="p">,</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prova 1 (P1)"</span><span class="p">,</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">  </span><span class="nt">"data_avaliacao"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-25"</span><span class="p">,</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">  </span><span class="nt">"peso"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">  </span><span class="nt">"nota_obtida"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PENDENTE"</span><span class="p">,</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">  </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-03T22:50:00Z"</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+</ul>
+<h3 id="get-apiv1avaliacoesdisciplinadisciplina_id"><code>GET /api/v1/avaliacoes/disciplina/{disciplina_id}</code><a class="headerlink" href="#get-apiv1avaliacoesdisciplinadisciplina_id" title="Permanent link">&para;</a></h3>
+<p>Retorna todas as avaliações de uma disciplina com o resumo computado de Média Ponderada Parcial e Menção Esperada (UnB).</p>
+<ul>
+<li><strong>Resposta de Sucesso (<code>200 OK</code> - <code>ResumoAvaliacoesResponseSchema</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">"media_parcial"</span><span class="p">:</span><span class="w"> </span><span class="mf">8.5</span><span class="p">,</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="nt">"mencao_estimada"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MS"</span><span class="p">,</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="nt">"avaliacoes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prova 1 (P1)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"peso"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"nota_obtida"</span><span class="p">:</span><span class="w"> </span><span class="mf">8.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CONCLUIDA"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2"</span><span class="p">,</span><span class="w"> </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prova 2 (P2)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"peso"</span><span class="p">:</span><span class="w"> </span><span class="mf">6.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"nota_obtida"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PENDENTE"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="p">}</span>
+</code></pre></div></li>
+</ul>
+<hr />
+<h2 id="7-modulo-de-agenda-central-operacional-apiv1agenda">7. Módulo de Agenda &amp; Central Operacional (<code>/api/v1/agenda</code>)<a class="headerlink" href="#7-modulo-de-agenda-central-operacional-apiv1agenda" title="Permanent link">&para;</a></h2>
+<h3 id="get-apiv1agendaresumo"><code>GET /api/v1/agenda/resumo</code><a class="headerlink" href="#get-apiv1agendaresumo" title="Permanent link">&para;</a></h3>
+<p>Retorna a agenda consolidada contendo as aulas do dia/semana (com injeção de provas e nota alvo recomendada) e as tarefas pendentes a vencer hoje e amanhã.</p>
+<ul>
+<li><strong>Parâmetros de Query Opcionais:</strong></li>
+<li>
+<p><code>data_referencia</code> (date, ex: <code>2026-08-05</code>): Data base de consulta. Padrão: data atual do servidor.</p>
+</li>
+<li>
+<p><strong>Resposta de Sucesso (<code>200 OK</code> - <code>AgendaResumoSchema</code>):</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="p">{</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="nt">"data_referencia"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-05"</span><span class="p">,</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nt">"aulas_hoje"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">      </span><span class="nt">"disciplina_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"880e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">      </span><span class="nt">"disciplina_nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cálculo 1"</span><span class="p">,</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">      </span><span class="nt">"sala"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAT 09"</span><span class="p">,</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">      </span><span class="nt">"horario_inicio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"14:00"</span><span class="p">,</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="w">      </span><span class="nt">"tem_prova"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="w">      </span><span class="nt">"prova_info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"990e8400-e29b-41d4-a716-446655440123"</span><span class="p">,</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">        </span><span class="nt">"nome"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prova 1 (P1)"</span><span class="p">,</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">        </span><span class="nt">"peso"</span><span class="p">:</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">        </span><span class="nt">"nota_alvo_ms"</span><span class="p">:</span><span class="w"> </span><span class="mf">7.0</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="w">  </span><span class="nt">"tarefas_vincendas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"110e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="w">      </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Lista de Exercícios 3"</span><span class="p">,</span>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="w">      </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACADEMICO"</span><span class="p">,</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a><span class="w">      </span><span class="nt">"data_limite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-05"</span><span class="p">,</span>
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a><span class="w">      </span><span class="nt">"score_urgencia"</span><span class="p">:</span><span class="w"> </span><span class="mf">16.5</span><span class="p">,</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="w">      </span><span class="nt">"vence_hoje"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"220e8400-e29b-41d4-a716-446655440000"</span><span class="p">,</span>
+<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a><span class="w">      </span><span class="nt">"titulo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Relatório de Física"</span><span class="p">,</span>
+<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="w">      </span><span class="nt">"contexto"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACADEMICO"</span><span class="p">,</span>
+<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a><span class="w">      </span><span class="nt">"data_limite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-06"</span><span class="p">,</span>
+<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a><span class="w">      </span><span class="nt">"score_urgencia"</span><span class="p">:</span><span class="w"> </span><span class="mf">9.2</span><span class="p">,</span>
+<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="w">      </span><span class="nt">"vence_hoje"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a><span class="p">}</span>
+</code></pre></div></p>
+</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

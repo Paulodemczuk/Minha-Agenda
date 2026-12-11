@@ -1,0 +1,2865 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Especificacoes, arquitetura, contratos de API e modelagem do ecossistema Minha Agenda.">
+      
+      
+        <meta name="author" content="Paulo">
+      
+      
+      
+        <link rel="prev" href="../arquitetura_backend/">
+      
+      
+        <link rel="next" href="../modelagem/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Requisitos do Sistema - Minha Agenda - Documentacao Tecnica</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#especificacao-de-requisitos-minha-agenda" class="md-skip">
+          Ir para o conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-header__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minha Agenda - Documentacao Tecnica
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Requisitos do Sistema
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Alternar para modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Alternar para modo escuro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando a pesquisa
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../roadmap/" class="md-tabs__link">
+          
+  
+  
+  Visao Geral
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../decisoes_arquitetura/" class="md-tabs__link">
+          
+  
+  
+  Arquitetura & Decisoes
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Especificacoes & Design
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Minha Agenda - Documentacao Tecnica" class="md-nav__button md-logo" aria-label="Minha Agenda - Documentacao Tecnica" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Minha Agenda - Documentacao Tecnica
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visao Geral
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Visao Geral
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura & Decisoes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Arquitetura & Decisoes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisoes_arquitetura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisoes Arquiteturais (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquitetura_backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arquitetura Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Especificacoes & Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Especificacoes & Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos do Sistema
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos do Sistema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#controle-de-versao-e-documento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controle de Versão e Documento
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#visao-geral-do-ecossistema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visão Geral do Ecossistema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requisitos-funcionais-rf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos Funcionais (RF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requisitos Funcionais (RF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-fundacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fundação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fundação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-001-gerenciamento-de-semestres-letivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-001 - Gerenciamento de Semestres Letivos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-001 - Gerenciamento de Semestres Letivos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-semestre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Semestre:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-002-gerenciamento-de-disciplinas-e-controle-de-faltas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-002 - Gerenciamento de Disciplinas e Controle de Faltas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-002 - Gerenciamento de Disciplinas e Controle de Faltas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-disciplina-tabela-unica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Disciplina (Tabela Única):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-009-gerenciamento-de-compromissos-eventos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-009 - Gerenciamento de Compromissos (Eventos)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-009 - Gerenciamento de Compromissos (Eventos)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-compromisso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Compromisso:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-modulo-tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Módulo Tarefas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Módulo Tarefas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-003-gerenciamento-geral-de-tarefas-to-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-003 - Gerenciamento Geral de Tarefas (To-Do)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-003 - Gerenciamento Geral de Tarefas (To-Do)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-tarefa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Tarefa:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-004-algoritmo-de-priorizacao-dinamica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-004 - Algoritmo de Priorização Dinâmica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-004 - Algoritmo de Priorização Dinâmica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-modulo-academico-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Módulo Acadêmico Completo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Módulo Acadêmico Completo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-005-gerenciamento-de-avaliacoes-e-notas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-005 - Gerenciamento de Avaliações e Notas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-005 - Gerenciamento de Avaliações e Notas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-avaliacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Avaliação:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-006-calculo-preditivo-de-mencao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-006 - Cálculo Preditivo de Menção
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-006 - Cálculo Preditivo de Menção">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-modulo-profissional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Módulo Profissional
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Módulo Profissional">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-007-gerenciamento-de-projetos-e-sprints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-007 - Gerenciamento de Projetos e Sprints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-007 - Gerenciamento de Projetos e Sprints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entidade-projeto-campos-de-entrada-no-cadastro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entidade Projeto (Campos de Entrada no Cadastro):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entidade-sprint-gerada-automaticamente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entidade Sprint (Gerada Automaticamente):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-008-kanban-corporativo-status-de-tarefas-prioridade-baixa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio-evolucao-futura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio (Evolução Futura):
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jornada-do-usuario-e-requisitos-de-interface-uiux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jornada do Usuário e Requisitos de Interface (UI/UX)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Jornada do Usuário e Requisitos de Interface (UI/UX)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-painel-principal-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Painel Principal (Dashboard)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-fluxo-de-criacao-rapida-de-tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Fluxo de Criação Rápida de Tarefas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-cancelamento-de-aula-e-feriados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cancelamento de Aula e Feriados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-gestao-de-notificacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Gestão de Notificações
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-formatacao-de-data-e-hora-internacionalizacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Formatação de Data e Hora (Internacionalização)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requisitos-nao-funcionais-rnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos Não-Funcionais (RNF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requisitos Não-Funcionais (RNF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rnf-001-latencia-e-performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-001 - Latência e Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-002-desacoplamento-arquitetural-clientes-burros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-002 - Desacoplamento Arquitetural (Clientes "Burros")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-003-portabilidade-pwa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-003 - Portabilidade PWA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-004-camada-de-persistencia-separada-clean-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-004 - Camada de Persistência Separada (Clean Architecture)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-005-processamento-em-segundo-plano-background-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-005 - Processamento em Segundo Plano (Background Tasks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-006-isolamento-de-ambiente-dockerization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-006 - Isolamento de Ambiente (Dockerization)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-007-governanca-de-codigo-e-integracao-continua-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-007 - Governança de Código e Integração Contínua (CI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#premissas-e-mitigacoes-de-riscos-do-mvp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Premissas e Mitigações de Riscos do MVP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Premissas e Mitigações de Riscos do MVP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-ajustes-e-propagacao-de-datas-em-sprints-modulo-profissional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Ajustes e Propagação de Datas em Sprints (Módulo Profissional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-normalizacao-de-pesos-das-avaliacoes-modulo-academico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Normalização de Pesos das Avaliações (Módulo Acadêmico)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roadmap-de-evolucao-futura-e-integracoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roadmap de Evolução Futura e Integrações
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Roadmap de Evolução Futura e Integrações">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-inteligencia-artificial-modulo-ia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Inteligência Artificial (Módulo IA)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-integracoes-de-calendario-externo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Integrações de Calendário Externo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-integracao-minhagradeunb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Integração MinhaGradeUnB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-backups-e-exportacao-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Backups e Exportação de Dados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modelagem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modelagem de Dados (DER)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_contratos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contratos de API REST
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../confiabilidade_configuracoes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuracoes e Confiabilidade
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#controle-de-versao-e-documento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controle de Versão e Documento
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#visao-geral-do-ecossistema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visão Geral do Ecossistema
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requisitos-funcionais-rf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos Funcionais (RF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requisitos Funcionais (RF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-fundacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Fundação
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Fundação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-001-gerenciamento-de-semestres-letivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-001 - Gerenciamento de Semestres Letivos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-001 - Gerenciamento de Semestres Letivos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-semestre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Semestre:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-002-gerenciamento-de-disciplinas-e-controle-de-faltas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-002 - Gerenciamento de Disciplinas e Controle de Faltas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-002 - Gerenciamento de Disciplinas e Controle de Faltas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-disciplina-tabela-unica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Disciplina (Tabela Única):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-009-gerenciamento-de-compromissos-eventos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-009 - Gerenciamento de Compromissos (Eventos)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-009 - Gerenciamento de Compromissos (Eventos)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-compromisso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Compromisso:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cenarios-de-comportamento_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cenários de Comportamento:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-modulo-tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Módulo Tarefas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Módulo Tarefas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-003-gerenciamento-geral-de-tarefas-to-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-003 - Gerenciamento Geral de Tarefas (To-Do)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-003 - Gerenciamento Geral de Tarefas (To-Do)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-tarefa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Tarefa:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-004-algoritmo-de-priorizacao-dinamica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-004 - Algoritmo de Priorização Dinâmica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-004 - Algoritmo de Priorização Dinâmica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-modulo-academico-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Módulo Acadêmico Completo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Módulo Acadêmico Completo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-005-gerenciamento-de-avaliacoes-e-notas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-005 - Gerenciamento de Avaliações e Notas
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-005 - Gerenciamento de Avaliações e Notas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#campos-da-entidade-avaliacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Campos da Entidade Avaliação:
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-006-calculo-preditivo-de-mencao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-006 - Cálculo Preditivo de Menção
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-006 - Cálculo Preditivo de Menção">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-modulo-profissional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Módulo Profissional
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Módulo Profissional">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rf-007-gerenciamento-de-projetos-e-sprints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-007 - Gerenciamento de Projetos e Sprints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-007 - Gerenciamento de Projetos e Sprints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entidade-projeto-campos-de-entrada-no-cadastro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entidade Projeto (Campos de Entrada no Cadastro):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entidade-sprint-gerada-automaticamente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entidade Sprint (Gerada Automaticamente):
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rf-008-kanban-corporativo-status-de-tarefas-prioridade-baixa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regras-de-negocio-evolucao-futura" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regras de Negócio (Evolução Futura):
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jornada-do-usuario-e-requisitos-de-interface-uiux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jornada do Usuário e Requisitos de Interface (UI/UX)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Jornada do Usuário e Requisitos de Interface (UI/UX)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-painel-principal-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Painel Principal (Dashboard)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-fluxo-de-criacao-rapida-de-tarefas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Fluxo de Criação Rápida de Tarefas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-cancelamento-de-aula-e-feriados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Cancelamento de Aula e Feriados
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-gestao-de-notificacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Gestão de Notificações
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-formatacao-de-data-e-hora-internacionalizacao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Formatação de Data e Hora (Internacionalização)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requisitos-nao-funcionais-rnf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos Não-Funcionais (RNF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Requisitos Não-Funcionais (RNF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rnf-001-latencia-e-performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-001 - Latência e Performance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-002-desacoplamento-arquitetural-clientes-burros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-002 - Desacoplamento Arquitetural (Clientes "Burros")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-003-portabilidade-pwa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-003 - Portabilidade PWA
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-004-camada-de-persistencia-separada-clean-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-004 - Camada de Persistência Separada (Clean Architecture)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-005-processamento-em-segundo-plano-background-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-005 - Processamento em Segundo Plano (Background Tasks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-006-isolamento-de-ambiente-dockerization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-006 - Isolamento de Ambiente (Dockerization)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rnf-007-governanca-de-codigo-e-integracao-continua-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNF-007 - Governança de Código e Integração Contínua (CI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#premissas-e-mitigacoes-de-riscos-do-mvp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Premissas e Mitigações de Riscos do MVP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Premissas e Mitigações de Riscos do MVP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-ajustes-e-propagacao-de-datas-em-sprints-modulo-profissional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Ajustes e Propagação de Datas em Sprints (Módulo Profissional)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-normalizacao-de-pesos-das-avaliacoes-modulo-academico" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Normalização de Pesos das Avaliações (Módulo Acadêmico)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roadmap-de-evolucao-futura-e-integracoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roadmap de Evolução Futura e Integrações
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Roadmap de Evolução Futura e Integrações">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-inteligencia-artificial-modulo-ia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Inteligência Artificial (Módulo IA)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-integracoes-de-calendario-externo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Integrações de Calendário Externo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-integracao-minhagradeunb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Integração MinhaGradeUnB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-backups-e-exportacao-de-dados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Backups e Exportação de Dados
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="especificacao-de-requisitos-minha-agenda">Especificação de Requisitos - Minha Agenda<a class="headerlink" href="#especificacao-de-requisitos-minha-agenda" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Nota:</strong> Este documento serve como a especificação formal de produto (PRD) e guia de desenvolvimento do ecossistema Minha Agenda. Ele mapeia o escopo, as regras de negócio e as dependências funcionais das entregas.</p>
+</blockquote>
+<hr />
+<h2 id="controle-de-versao-e-documento">Controle de Versão e Documento<a class="headerlink" href="#controle-de-versao-e-documento" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Autor</strong></td>
+<td>Paulo</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Em Desenvolvimento</td>
+</tr>
+<tr>
+<td><strong>Versão</strong></td>
+<td>1.0.0</td>
+</tr>
+<tr>
+<td><strong>Última Atualização</strong></td>
+<td>2026-07-07</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="visao-geral-do-ecossistema">Visão Geral do Ecossistema<a class="headerlink" href="#visao-geral-do-ecossistema" title="Permanent link">&para;</a></h2>
+<p>O Minha Agenda é uma aplicação voltada para centralizar o calendário de compromissos, prazos acadêmicos e metas de projetos profissionais em um painel diário priorizado. O sistema deve operar sob uma arquitetura desacoplada onde toda a lógica matemática e de cálculo reside no Backend (API FastAPI), enquanto o Frontend Web (Next.js) e o Frontend Mobile (React Native) atuam apenas como interfaces de visualização e entrada de dados.</p>
+<hr />
+<h2 id="requisitos-funcionais-rf">Requisitos Funcionais (RF)<a class="headerlink" href="#requisitos-funcionais-rf" title="Permanent link">&para;</a></h2>
+<h3 id="1-fundacao">1. Fundação<a class="headerlink" href="#1-fundacao" title="Permanent link">&para;</a></h3>
+<h4 id="rf-001-gerenciamento-de-semestres-letivos">RF-001 - Gerenciamento de Semestres Letivos<a class="headerlink" href="#rf-001-gerenciamento-de-semestres-letivos" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Acadêmico</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário planejar e registrar os períodos letivos da universidade para organizar suas disciplinas e prazos.</li>
+<li><strong>Pré-requisitos:</strong> Nenhum.</li>
+</ul>
+<h5 id="campos-da-entidade-semestre">Campos da Entidade Semestre:<a class="headerlink" href="#campos-da-entidade-semestre" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária gerada pelo sistema.</li>
+<li><strong>Nome/Período:</strong> Texto descritivo (ex: "2026.1", "2026.2"). Deve ser único.</li>
+<li><strong>Data de Início:</strong> Data em que as aulas começam.</li>
+<li><strong>Data de Fim:</strong> Data de encerramento do semestre.</li>
+</ul>
+<h5 id="regras-de-negocio">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio" title="Permanent link">&para;</a></h5>
+<ol>
+<li>A data de início deve ser anterior à data de fim.</li>
+<li>Não deve ser permitido cadastrar dois semestres com períodos de datas sobrepostos.</li>
+<li>Não deve ser permitido excluir um semestre que possua disciplinas vinculadas (integridade referencial).</li>
+</ol>
+<h5 id="cenarios-de-comportamento">Cenários de Comportamento:<a class="headerlink" href="#cenarios-de-comportamento" title="Permanent link">&para;</a></h5>
+<p>Cenário: Cadastro de semestre com sucesso
+  Dado que o usuário deseja cadastrar o semestre "2026.1"
+  E define a data de início como "2026-03-09"
+  E define a data de fim como "2026-07-15"
+  Quando o usuário confirmar a criação
+  Então o sistema deve salvar o semestre no banco de dados
+  E retornar uma confirmação de sucesso.</p>
+<p>Cenário: Erro ao tentar cadastrar semestre com data de fim anterior à data de início
+  Dado que o usuário tenta cadastrar o semestre "2026.1"
+  E define a data de início como "2026-07-15"
+  E define a data de fim como "2026-03-09"
+  Quando o usuário confirmar a criação
+  Então o sistema deve rejeitar a criação
+  E exibir a mensagem: "A data de fim do semestre deve ser posterior à data de início."</p>
+<hr />
+<h4 id="rf-002-gerenciamento-de-disciplinas-e-controle-de-faltas">RF-002 - Gerenciamento de Disciplinas e Controle de Faltas<a class="headerlink" href="#rf-002-gerenciamento-de-disciplinas-e-controle-de-faltas" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Acadêmico</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário cadastrar disciplinas vinculadas ao semestre ativo, definindo os créditos, a sala de aula e os horários das aulas na semana para calcular limites de falta, emitir avisos de choque de horário e gerenciar as presenças automáticas.</li>
+<li><strong>Pré-requisitos:</strong> RF-001 (precisa do Semestre ativo cadastrado).</li>
+</ul>
+<h5 id="campos-da-entidade-disciplina-tabela-unica">Campos da Entidade Disciplina (Tabela Única):<a class="headerlink" href="#campos-da-entidade-disciplina-tabela-unica" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária.</li>
+<li><strong>ID do Semestre:</strong> Chave estrangeira ligando ao semestre ativo.</li>
+<li><strong>Nome:</strong> Nome da matéria (ex: "Cálculo 1").</li>
+<li><strong>Créditos:</strong> Total de créditos (ex: 4).</li>
+<li><strong>Horas por Encontro:</strong> Horas de aula por dia de encontro (ex: 2 para a maioria, 4 para laboratórios).</li>
+<li><strong>Sala:</strong> Texto livre (ex: "Terças no PAT 09 / Quintas no SG-11").</li>
+<li><strong>Faltas Acumuladas (Horas):</strong> Contador de horas de faltas (inicia em 0).</li>
+<li><strong>Horarios (JSON):</strong> Lista de encontros armazenando dia da semana em inteiro numérico (0=Domingo, 1=Segunda, etc.) e horário (ex: <code>[{"dia_semana": 2, "horario_inicio": "14:00"}, {"dia_semana": 4, "horario_inicio": "14:00"}]</code>). O frontend é responsável por converter a exibição para texto.</li>
+<li><strong>Status:</strong> Status da disciplina (Ativa, Concluída, Trancada).</li>
+</ul>
+<h5 id="regras-de-negocio_1">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_1" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Cálculo do Limite de Faltas (Horas):</strong></li>
+<li>Limite de Faltas (Horas) = Créditos * 15 * 0.25</li>
+<li><strong>Cálculo de Dias de Falta Permitidos (Exibição Inicial):</strong></li>
+<li>Se o resto da divisão de Limite de Faltas (Horas) por Horas por Encontro for igual a zero:<ul>
+<li>Dias Permitidos = (Limite de Faltas (Horas) / Horas por Encontro) - 1</li>
+</ul>
+</li>
+<li>Caso contrário:<ul>
+<li>Dias Permitidos = Parte Inteira de (Limite de Faltas (Horas) / Horas por Encontro)</li>
+</ul>
+</li>
+<li><strong>Cálculo de Dias de Falta Restantes:</strong></li>
+<li>Horas Restantes = Limite de Faltas (Horas) - Faltas Acumuladas (Horas)</li>
+<li>Se Horas Restantes for menor ou igual a zero:<ul>
+<li>Dias Restantes = 0</li>
+</ul>
+</li>
+<li>Senão se o resto da divisão de Horas Restantes por Horas por Encontro for igual a zero:<ul>
+<li>Dias Restantes = (Horas Restantes / Horas por Encontro) - 1</li>
+</ul>
+</li>
+<li>Senão:<ul>
+<li>Dias Restantes = Parte Inteira de (Horas Restantes / Horas por Encontro)</li>
+</ul>
+</li>
+<li><strong>Presença por Omissão (Default):</strong></li>
+<li>O sistema assume presença automática de 100% nas aulas. O contador de faltas só incrementa se o usuário marcar ativamente a falta no dia da aula no calendário.</li>
+<li><strong>Aviso de Choque de Horários:</strong></li>
+<li>Ao cadastrar/editar uma disciplina, o backend deve verificar se há sobreposição de dia e horário com outra disciplina do mesmo semestre letivo (considerando o <code>horario_inicio</code> e as <code>Horas por Encontro</code>).</li>
+<li>Caso haja choque, o backend retorna um aviso de erro suave (warning) com a mensagem de colisão, mas a gravação é permitida se o usuário confirmar a operação.</li>
+<li><strong>Mapeamento de Tarefas no Calendário:</strong></li>
+<li>Tarefas associadas à disciplina que possuem data de vencimento (Deadline) são plotadas no calendário da Dashboard no dia do vencimento.</li>
+</ol>
+<blockquote>
+<p><strong>Nota de Evolução Futura:</strong> Se no futuro houver necessidade de suportar disciplinas com encontros de durações diferentes na mesma semana (ex: aula de 2 horas na terça e de 4 horas na quinta), a estrutura deverá ser refatorada. O campo <code>Horas por Encontro</code> será removido da entidade <code>Disciplina</code> e migrado para uma nova tabela associativa <code>HorarioDisciplina</code>, que mapeará cada dia da semana e sua respectiva carga horária.</p>
+</blockquote>
+<h5 id="cenarios-de-comportamento_1">Cenários de Comportamento:<a class="headerlink" href="#cenarios-de-comportamento_1" title="Permanent link">&para;</a></h5>
+<p>Cenário: Cadastro de matéria comum (4 créditos, encontros de 2h)
+  Dado que o usuário cadastra "Cálculo 1" com "4" créditos
+  E define "2" horas por encontro
+  Quando o sistema salvar os dados
+  Então deve calcular o limite de "15" horas de falta
+  E exibir "7 dias de falta permitidos" no início.</p>
+<p>Cenário: Cadastro de laboratório (2 créditos, encontros de 4h)
+  Dado que o usuário cadastra "Laboratório de Física" com "2" créditos
+  E define "4" horas por encontro
+  Quando o sistema salvar os dados
+  Então deve calcular o limite de "7.5" horas de falta
+  E exibir "1 dia de falta permitido" no início.</p>
+<p>Cenário: Atualização de dias restantes após registrar faltas
+  Dado que "Cálculo 1" tem 4 créditos, encontros de 2h e possui "4" horas de faltas registradas (2 faltas marcadas)
+  Quando o sistema calcular o status
+  Então as Horas Restantes devem ser "11" horas
+  E os Dias de Falta Restantes exibidos devem ser "5" dias.
+  (Cálculo: Como 11 não é divisível por 2 de forma exata, Dias Restantes = Parte Inteira de (11 / 2) = 5)</p>
+<hr />
+<h4 id="rf-009-gerenciamento-de-compromissos-eventos">RF-009 - Gerenciamento de Compromissos (Eventos)<a class="headerlink" href="#rf-009-gerenciamento-de-compromissos-eventos" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Fundação / Agenda</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário agendar compromissos com horário marcado ou de dia inteiro (ex: reuniões, consultas, provas, eventos) para visualização na timeline da Dashboard e no calendário, sem interferir no algoritmo de priorização de tarefas (RF-004).</li>
+<li><strong>Pré-requisitos:</strong> Nenhum (vínculos com Disciplinas ou Projetos são opcionais).</li>
+</ul>
+<h5 id="campos-da-entidade-compromisso">Campos da Entidade Compromisso:<a class="headerlink" href="#campos-da-entidade-compromisso" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária gerada pelo sistema.</li>
+<li><strong>Título:</strong> Texto curto descritivo (ex: "Reunião de Alinhamento", "Consulta Médica").</li>
+<li><strong>Descrição:</strong> Texto descritivo detalhado (opcional).</li>
+<li><strong>Data e Hora de Início:</strong> Data e hora de início (exibição em padrão brasileiro: <code>10/08/2026 14:00</code>).</li>
+<li><strong>Data e Hora de Fim:</strong> Data e hora de término (exibição em padrão brasileiro: <code>10/08/2026 15:00</code>).</li>
+<li><strong>Dia Inteiro (is_all_day):</strong> Booleano (padrão = false). Se verdadeiro, o sistema ignora o horário específico e exibe o evento no topo do dia.</li>
+<li><strong>Local / Link:</strong> Texto curto contendo local físico ou URL de reunião remota (opcional).</li>
+<li><strong>Contexto (Etiqueta):</strong> Pessoal, Acadêmico ou Profissional.</li>
+<li><strong>ID da Disciplina (Opcional):</strong> Vínculo com matéria se o contexto for Acadêmico (nullable).</li>
+<li><strong>ID do Projeto (Opcional):</strong> Vínculo com projeto se o contexto for Profissional (nullable).</li>
+</ul>
+<h5 id="regras-de-negocio_2">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_2" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Validação Temporal:</strong></li>
+<li>A <code>Data e Hora de Fim</code> deve ser estritamente posterior à <code>Data e Hora de Início</code>.</li>
+<li><strong>Aviso de Choque de Horários (Alerta Suave):</strong></li>
+<li>Ao cadastrar ou editar um compromisso que possua horário definido (<code>is_all_day = false</code>), o backend deve verificar se há sobreposição de horário com outro compromisso ativo no mesmo dia.</li>
+<li>Havendo choque, o backend retorna uma resposta de aviso (warning) detalhando os eventos colidentes, mas permite o salvamento se o usuário confirmar a operação.</li>
+<li><strong>Isolamento do Algoritmo de Priorização (RF-004):</strong></li>
+<li>Compromissos não possuem estimativa de esforço nem pontuação de urgência. Eles não entram na fila ordenada de tarefas da Dashboard, sendo exibidos exclusivamente na grade horária/timeline do dia de acordo com seu horário de início.</li>
+<li><strong>Comportamento no Calendário e Dashboard:</strong></li>
+<li>Compromissos agendados são plotados no calendário semanal e na visualização diária da Dashboard no respectivo dia de ocorrência.</li>
+</ol>
+<h5 id="cenarios-de-comportamento_2">Cenários de Comportamento:<a class="headerlink" href="#cenarios-de-comportamento_2" title="Permanent link">&para;</a></h5>
+<p>Cenário: Cadastro de compromisso com sucesso
+  Dado que o usuário deseja agendar "Reunião de Alinhamento"
+  E define o início como "10/08/2026 às 14:00" e fim como "10/08/2026 às 15:00"
+  Quando o usuário confirmar o cadastro
+  Então o sistema deve salvar o compromisso no banco de dados
+  E exibir o compromisso na timeline das 14:00 da Dashboard.</p>
+<p>Cenário: Erro ao tentar cadastrar compromisso com horário final anterior ao inicial
+  Dado que o usuário tenta agendar um compromisso
+  E define o início como "10/08/2026 às 15:00" e fim como "10/08/2026 às 14:00"
+  Quando o usuário confirmar a criação
+  Então o sistema deve rejeitar a criação
+  E exibir a mensagem: "A data e hora de término deve ser posterior à data e hora de início."</p>
+<p>Cenário: Aviso suave ao agendar compromisso com choque de horário
+  Dado que já existe um compromisso "Consulta Médica" das 14:00 às 15:00 no dia "10/08/2026"
+  Quando o usuário tenta cadastrar "Reunião de Equipe" das 14:30 às 15:30 no mesmo dia
+  Então o backend deve retornar um aviso de sobreposição com "Consulta Médica"
+  E solicitar confirmação do usuário para concluir o agendamento.</p>
+<hr />
+<h3 id="2-modulo-tarefas">2. Módulo Tarefas<a class="headerlink" href="#2-modulo-tarefas" title="Permanent link">&para;</a></h3>
+<h4 id="rf-003-gerenciamento-geral-de-tarefas-to-do">RF-003 - Gerenciamento Geral de Tarefas (To-Do)<a class="headerlink" href="#rf-003-gerenciamento-geral-de-tarefas-to-do" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Tarefas</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário criar, editar e excluir tarefas associadas aos seus contextos (Pessoal, UnB, Empresa) para alimentar o motor de priorização.</li>
+<li><strong>Pré-requisitos:</strong> Nenhum (as conexões com Disciplinas e Projetos são opcionais).</li>
+</ul>
+<h5 id="campos-da-entidade-tarefa">Campos da Entidade Tarefa:<a class="headerlink" href="#campos-da-entidade-tarefa" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária.</li>
+<li><strong>Título:</strong> Texto curto.</li>
+<li><strong>Descrição:</strong> Texto descritivo (opcional).</li>
+<li><strong>Contexto (Etiqueta):</strong> Pessoal, Acadêmico ou Profissional.</li>
+<li><strong>Esforço:</strong> Inteiro de 1 a 5 (padrão = 1).</li>
+<li><strong>Data Limite (Deadline):</strong> Data de vencimento da tarefa.</li>
+<li><strong>ID da Disciplina (Opcional):</strong> Vínculo com matéria se o contexto for Acadêmico (nullable).</li>
+<li><strong>ID do Projeto/Sprint (Opcional):</strong> Vínculo com projeto/sprint se o contexto for Profissional (nullable).</li>
+<li><strong>Status:</strong> </li>
+<li>Se contexto = Profissional: To Do, In Progress, In Review, Done (conforme RF-008).</li>
+<li>Se outros contextos: Pendente, Concluída.</li>
+</ul>
+<hr />
+<h4 id="rf-004-algoritmo-de-priorizacao-dinamica">RF-004 - Algoritmo de Priorização Dinâmica<a class="headerlink" href="#rf-004-algoritmo-de-priorizacao-dinamica" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Tarefas</li>
+<li><strong>Objetivo:</strong> Ordenar a fila de tarefas diárias calculando o Score de Urgência de forma configurável e evidenciando as pendências mais críticas.</li>
+<li><strong>Pré-requisitos:</strong> RF-003 (as tarefas precisam estar cadastradas para sofrerem priorização).</li>
+</ul>
+<h5 id="regras-de-negocio_3">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_3" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Configuração de Pesos de Contexto (C):</strong></li>
+<li>O sistema deve permitir ao usuário customizar o valor dos pesos de cada contexto nas configurações do aplicativo.</li>
+<li>Por padrão, a aplicação inicializa os seguintes valores de peso (default):<ul>
+<li>Profissional = 3</li>
+<li>Acadêmico = 2</li>
+<li>Pessoal = 1</li>
+</ul>
+</li>
+<li><strong>Cálculo do Score de Urgência:</strong></li>
+<li>O Score é calculado com base no prazo e na prioridade intrínseca da tarefa:<ul>
+<li><strong>Se a Data Limite for Nula/Vazia (Tarefa sem Prazo):</strong></li>
+<li>O sistema adota um valor de Dias Restantes Padrão (<code>D_padrao</code>) para o cálculo de urgência.</li>
+<li>Por padrão, a aplicação inicializa <code>D_padrao = 14</code> dias (customizável pelo usuário nas configurações do app).</li>
+<li>O cálculo do Score para essas tarefas passa a ser: <code>Score = (C * Esforço) / D_padrao</code>.</li>
+<li><strong>Se a Data Limite estiver preenchida:</strong></li>
+<li>O sistema calcula a diferença em dias: <code>D = Data Limite - Data Atual</code>.</li>
+<li>Se D menor que 0 (atrasada): <code>Score = (C * Esforço) * (10 + valor_absoluto(D))</code></li>
+<li>Se D igual a 0 (vence hoje): <code>Score = (C * Esforço) * 5</code></li>
+<li>Se D maior que 0 (futura): <code>Score = (C * Esforço) / raiz_quadrada(D)</code>
+   <em>(Nota: O uso da raiz quadrada no divisor D amortece o impacto de prazos longos, evitando que tarefas de alto esforço fiquem excessivamente desvalorizadas na priorização da Dashboard quando o prazo ainda está distante).</em></li>
+</ul>
+</li>
+<li><strong>Ordenação da Fila:</strong></li>
+<li>A Dashboard deve exibir as tarefas não concluídas ordenadas do maior <code>Score</code> para o menor.</li>
+</ol>
+<hr />
+<h3 id="3-modulo-academico-completo">3. Módulo Acadêmico Completo<a class="headerlink" href="#3-modulo-academico-completo" title="Permanent link">&para;</a></h3>
+<h4 id="rf-005-gerenciamento-de-avaliacoes-e-notas">RF-005 - Gerenciamento de Avaliações e Notas<a class="headerlink" href="#rf-005-gerenciamento-de-avaliacoes-e-notas" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Acadêmico</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário cadastrar a estrutura de provas, projetos e trabalhos de cada disciplina (pesos, datas) e lançar as notas obtidas para computar a média parcial acumulada e a menção correspondente.</li>
+<li><strong>Pré-requisitos:</strong> RF-002 (a avaliação deve pertencer a uma disciplina existente).</li>
+</ul>
+<h5 id="campos-da-entidade-avaliacao">Campos da Entidade Avaliação:<a class="headerlink" href="#campos-da-entidade-avaliacao" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária.</li>
+<li><strong>ID da Disciplina:</strong> Vínculo obrigatório com a disciplina correspondente.</li>
+<li><strong>Nome:</strong> Nome descritivo (ex: "Prova 1").</li>
+<li><strong>Peso:</strong> O peso da nota no cálculo final (ex: 2.0).</li>
+<li><strong>Nota Obtida:</strong> Valor decimal de 0.0 a 10.0 (inicia como nulo/vazio).</li>
+<li><strong>Data da Avaliação:</strong> Data limite de entrega ou aplicação (para exibição no calendário).</li>
+<li><strong>Status:</strong> Pendente (sem nota) ou Concluída (com nota).</li>
+</ul>
+<h5 id="regras-de-negocio_4">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_4" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Validação da Nota e Peso:</strong> Nota deve estar entre 0.0 e 10.0. Caso o usuário não preencha o campo "Peso", o sistema deve assumir automaticamente o valor padrão <code>1.0</code> (evitando erro de divisão por zero).</li>
+<li><strong>Cálculo da Média Parcial e Menção Parcial:</strong></li>
+<li>Média Parcial = Soma (Nota Obtida * Peso) / Soma (Pesos das Avaliações com Status Concluída).</li>
+<li>O sistema converte a Média Parcial na Menção Parcial correspondente (SS, MS, MM, MI, II, SR) usando a escala padrão da UnB.</li>
+<li>Se nenhuma avaliação foi concluída, a Média Parcial é 0.0 e a Menção Parcial é "SR".</li>
+</ol>
+<hr />
+<h4 id="rf-006-calculo-preditivo-de-mencao">RF-006 - Cálculo Preditivo de Menção<a class="headerlink" href="#rf-006-calculo-preditivo-de-mencao" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Acadêmico</li>
+<li><strong>Objetivo:</strong> Calcular dinamicamente a nota mínima necessária nas avaliações pendentes para alcançar a menção alvo definida na disciplina.</li>
+<li><strong>Pré-requisitos:</strong> RF-005 (as avaliações precisam existir e a média parcial deve estar calculada).</li>
+</ul>
+<h5 id="regras-de-negocio_5">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_5" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Definição da Nota Alvo da Disciplina:</strong></li>
+<li>O sistema mapeia o valor mínimo da Menção Alvo definida na disciplina (SS = 9.0, MS = 7.0, MM = 5.0, MI = 3.0, II = 0.1).</li>
+<li><strong>Cálculo da Nota Necessária (Avaliação Única Pendente):</strong></li>
+<li>Se restar apenas uma avaliação pendente, a nota necessária para alcançar a menção alvo é calculada por:<ul>
+<li>Nota Necessária = ( (Nota Alvo * Soma de Todos os Pesos) - Soma(Nota Obtida * Peso das Concluídas) ) / Peso da Pendente</li>
+</ul>
+</li>
+<li><strong>Múltiplas Avaliações Pendentes:</strong></li>
+<li>Se houver mais de uma avaliação pendente, o sistema deve assumir que o usuário precisa tirar a mesma nota em todas elas (média aritmética necessária) para atingir o objetivo, dividindo a pontuação restante de forma igualitária entre os pesos das pendentes.</li>
+<li><strong>Tratamento de Notas Inalcançáveis:</strong></li>
+<li>Se a nota calculada necessária for maior que 10.0, a interface deve exibir a mensagem "Inalcançável" (ou indicar alerta visual para ajuste de meta).</li>
+<li>Se a nota necessária calculada for menor ou igual a 0.0, a interface deve exibir "Garantido".</li>
+</ol>
+<hr />
+<h3 id="4-modulo-profissional">4. Módulo Profissional<a class="headerlink" href="#4-modulo-profissional" title="Permanent link">&para;</a></h3>
+<h4 id="rf-007-gerenciamento-de-projetos-e-sprints">RF-007 - Gerenciamento de Projetos e Sprints<a class="headerlink" href="#rf-007-gerenciamento-de-projetos-e-sprints" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Profissional</li>
+<li><strong>Objetivo:</strong> Permitir ao usuário cadastrar seus projetos corporativos e gerar automaticamente toda a estrutura de sprints sequenciais para o planejamento de tarefas.</li>
+<li><strong>Pré-requisitos:</strong> Nenhum.</li>
+</ul>
+<h5 id="entidade-projeto-campos-de-entrada-no-cadastro">Entidade Projeto (Campos de Entrada no Cadastro):<a class="headerlink" href="#entidade-projeto-campos-de-entrada-no-cadastro" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária.</li>
+<li><strong>Nome:</strong> Nome do projeto (ex: "Refatoração da API").</li>
+<li><strong>Descrição:</strong> Descrição livre (opcional).</li>
+<li><strong>Data de Início:</strong> Data em que a primeira sprint do projeto deve começar.</li>
+<li><strong>Duração da Sprint:</strong> Opção selecionável (1 semana [7 dias] ou 2 semanas [14 dias]).</li>
+<li><strong>Quantidade de Sprints:</strong> Número total de sprints planejadas para o projeto (ex: 4).</li>
+<li><strong>Status:</strong> Active, Completed, Archived.</li>
+</ul>
+<h5 id="entidade-sprint-gerada-automaticamente">Entidade Sprint (Gerada Automaticamente):<a class="headerlink" href="#entidade-sprint-gerada-automaticamente" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>Identificador (ID):</strong> Chave primária.</li>
+<li><strong>ID do Projeto:</strong> Chave estrangeira vinculando ao projeto correspondente.</li>
+<li><strong>Nome:</strong> Nome gerado automaticamente (ex: "Sprint 1", "Sprint 2").</li>
+<li><strong>Data de Início:</strong> Calculada dinamicamente com base na data de fim da sprint anterior.</li>
+<li><strong>Data de Fim:</strong> Calculada dinamicamente: Data de Início + Duração Escolhida.</li>
+<li><strong>Status:</strong> Active (apenas uma por projeto pode estar ativa), Planned, Closed.</li>
+</ul>
+<h5 id="regras-de-negocio_6">Regras de Negócio:<a class="headerlink" href="#regras-de-negocio_6" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Geração Automatizada de Sprints (Bulk Insert):</strong></li>
+<li>Ao salvar um novo projeto, o backend deve gerar automaticamente a quantidade solicitada de sprints de forma encadeada (a Sprint N+1 inicia no dia seguinte ao término da Sprint N).</li>
+<li><strong>Deadline Automático de Tarefas (Abordagem Dinâmica):</strong></li>
+<li>Toda tarefa associada a uma Sprint que não tenha uma data limite preenchida pelo usuário terá o seu prazo limite calculado dinamicamente pelo backend. O campo data_limite da tabela de tarefas permanece nulo no banco de dados.</li>
+<li>Ao buscar as tarefas (para a Dashboard ou relatórios), o backend executa uma junção (JOIN) com a tabela de Sprints e assume a data de fim da sprint associada se o prazo da tarefa for nulo (equivalente a COALESCE(tarefa.data_limite, sprint.data_fim)).</li>
+<li>Isso garante consistência de dados: se a data de fim de uma Sprint for alterada no futuro, o deadline de todas as suas tarefas vinculadas sem prazo explícito é automaticamente atualizado em tempo de execução, sem necessidade de atualizações em lote ou em cascata no banco de dados.</li>
+<li><strong>Cálculo de Progresso da Sprint:</strong></li>
+<li>O progresso da sprint ativa do projeto é calculado com base na estimativa de Esforço (pontos de 1 a 5) das tarefas associadas a ela:<ul>
+<li>Progresso (%) = (Soma do Esforço das Tarefas com Status "Done") / (Soma do Esforço de Todas as Tarefas da Sprint) * 100</li>
+<li>Caso o usuário crie uma tarefa sem definir o esforço, o sistema assume esforço = 1.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h4 id="rf-008-kanban-corporativo-status-de-tarefas-prioridade-baixa">RF-008 - Kanban Corporativo (Status de Tarefas) - [Prioridade Baixa]<a class="headerlink" href="#rf-008-kanban-corporativo-status-de-tarefas-prioridade-baixa" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Módulo:</strong> Profissional</li>
+<li><strong>Objetivo:</strong> Implementar fluxos de trabalho avançados para as atividades da empresa, mapeando os estágios de desenvolvimento antes da conclusão.</li>
+<li><strong>Pré-requisitos:</strong> RF-007 e RF-003 (as tarefas corporativas herdam os status do Kanban e associam-se a sprints).</li>
+</ul>
+<h5 id="regras-de-negocio-evolucao-futura">Regras de Negócio (Evolução Futura):<a class="headerlink" href="#regras-de-negocio-evolucao-futura" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>Status Estendido em Inglês:</strong></li>
+<li>O fluxo de Kanban corporativo do Módulo Profissional utiliza os status em inglês: <code>To Do</code>, <code>In Progress</code>, <code>In Review</code> e <code>Done</code>.</li>
+<li>As tarefas gerais dos contextos "Acadêmico" e "Pessoal" utilizam a nomenclatura simplificada em português: <code>Pendente</code> e <code>Concluída</code>.</li>
+<li><strong>Associação Flexível:</strong></li>
+<li>Uma tarefa do contexto Profissional pode ser criada sem vínculo com nenhum Projeto ou Sprint (sendo tratada como uma atividade geral da empresa, como "Reunião de Alinhamento Semanal").</li>
+</ol>
+<hr />
+<h2 id="jornada-do-usuario-e-requisitos-de-interface-uiux">Jornada do Usuário e Requisitos de Interface (UI/UX)<a class="headerlink" href="#jornada-do-usuario-e-requisitos-de-interface-uiux" title="Permanent link">&para;</a></h2>
+<p>Esta seção mapeia os fluxos visuais e a usabilidade do ecossistema Minha Agenda no dia a dia, servindo de guia para o desenvolvimento do frontend Next.js e Mobile.</p>
+<h3 id="1-painel-principal-dashboard">1. Painel Principal (Dashboard)<a class="headerlink" href="#1-painel-principal-dashboard" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Visualização Semanal (Calendário):</strong></li>
+<li><strong>Desktop:</strong> Deve exibir uma barra contínua com 7 dias de calendário (o dia anterior, hoje e os próximos 5 dias).</li>
+<li><strong>Mobile:</strong> Deve exibir a mesma estrutura de 7 dias em um carrossel horizontal deslizável, centralizado no dia de "Hoje" por padrão.</li>
+<li>Cada dia da semana deve exibir um indicador visual sutil (ex: pontos coloridos) para sinalizar a existência de aulas ou tarefas agendadas.</li>
+<li><strong>Regra de Trancamento:</strong> Caso uma disciplina seja alterada para o status "Trancada", as suas respectivas aulas recorrentes devem sumir imediatamente da visualização do calendário e do "Resumo do Dia". A matéria trancada só deve ser visível na tela de estatísticas acadêmicas.</li>
+<li><strong>Resumo do Dia (Daily Briefing):</strong></li>
+<li>Uma seção focada que exibe uma visão unificada dos compromissos e tarefas urgentes que vencem ou devem ser realizadas hoje.</li>
+<li><strong>Indicador de Sprint (Módulo Profissional):</strong></li>
+<li>Exibição de um cabeçalho sutil e discreto no topo da Dashboard principal indicando o status da Sprint corporativa ativa (Ex: <code>Sprint Ativa: Sprint 42 (Restam 5 dias | Progresso: 30%)</code>).</li>
+<li><strong>Filtros de Contexto:</strong></li>
+<li>A Dashboard deve dispor de controles visuais (ex: abas ou botões de filtro rápido) para alternar entre a exibição consolidada (todos os contextos) ou visualizar apenas um contexto isolado (ex: ver apenas compromissos/tarefas do "Acadêmico", "Profissional" ou "Pessoal").</li>
+<li><strong>Botão de Acesso Rápido:</strong></li>
+<li>Um botão fixo na tela inicial para criação instantânea de tarefas.</li>
+</ul>
+<h3 id="2-fluxo-de-criacao-rapida-de-tarefas">2. Fluxo de Criação Rápida de Tarefas<a class="headerlink" href="#2-fluxo-de-criacao-rapida-de-tarefas" title="Permanent link">&para;</a></h3>
+<p>Ao clicar em "Adicionar Tarefa", o fluxo de tela deve ser dinâmico:
+1. O usuário digita o título da tarefa.
+2. O usuário seleciona a etiqueta de contexto (Acadêmico, Profissional, Pessoal).
+3. <strong>Se contexto = Acadêmico:</strong> O formulário exibe um campo de seleção opcional (nullable) contendo as disciplinas ativas. O usuário pode deixar sem disciplina (para tarefas gerais da faculdade, como "Ir na SAA").
+4. <strong>Se contexto = Profissional:</strong> O formulário exibe um campo de seleção opcional (nullable) contendo os projetos ativos. O usuário pode deixar sem projeto (para tarefas gerais da empresa, como "Preencher folha de ponto").</p>
+<h3 id="3-cancelamento-de-aula-e-feriados">3. Cancelamento de Aula e Feriados<a class="headerlink" href="#3-cancelamento-de-aula-e-feriados" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Cancelamento de Aula:</strong></li>
+<li>O usuário pode clicar em uma aula específica no calendário semanal e selecionar "Marcar como cancelada".</li>
+<li>Visualmente, o bloco da aula daquele dia específico deve ficar semitransparente (estilo desabilitado).</li>
+<li>A aula cancelada não deve constar no "Resumo do Dia" de hoje, e o backend não deve contabilizar a falta nesse dia.</li>
+<li><strong>Feriados e Recessos:</strong></li>
+<li>O backend deve integrar-se com uma API de feriados para buscar recessos nacionais e do Distrito Federal (DF).</li>
+<li>Os feriados locais e nacionais devem ser plotados automaticamente no calendário semanal como dias de recesso (bloqueando ou sinalizando a ausência de aulas e expediente).</li>
+</ul>
+<h3 id="4-gestao-de-notificacoes">4. Gestão de Notificações<a class="headerlink" href="#4-gestao-de-notificacoes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Canal Primário:</strong> Push Notifications nativas de navegador (PWA). O envio deve ser gerido via <code>Arq</code> + <code>Redis</code>. Não haverá uso de Bots de Telegram ou e-mails, focando unicamente em Web Push para manter o escopo enxuto.</li>
+</ul>
+<h3 id="5-formatacao-de-data-e-hora-internacionalizacao">5. Formatação de Data e Hora (Internacionalização)<a class="headerlink" href="#5-formatacao-de-data-e-hora-internacionalizacao" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Formato de Data:</strong> </li>
+<li>Padrão compacto: <code>DD-MM</code> para exibições em calendários, listas móveis e cards resumidos.</li>
+<li>Padrão expandido: <code>DD-MM-YYYY</code> quando houver espaço na tela (ex: formulários, detalhe da tarefa).</li>
+<li><strong>Formato de Hora:</strong></li>
+<li>Deve utilizar estritamente o relógio de 24 horas (ex: <code>14:00</code> em vez de <code>2:00 PM</code>). Mapear isso em todas as entradas e saídas de hora da aplicação.</li>
+</ul>
+<hr />
+<h2 id="requisitos-nao-funcionais-rnf">Requisitos Não-Funcionais (RNF)<a class="headerlink" href="#requisitos-nao-funcionais-rnf" title="Permanent link">&para;</a></h2>
+<p>Os requisitos não-funcionais definem as restrições técnicas, de qualidade, segurança e governança de código do ecossistema Minha Agenda.</p>
+<h3 id="rnf-001-latencia-e-performance">RNF-001 - Latência e Performance<a class="headerlink" href="#rnf-001-latencia-e-performance" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Performance</li>
+<li><strong>Descrição:</strong> A API do backend desenvolvida em FastAPI deve responder em menos de 100ms para operações de leitura e gravação comuns em condições ideais de rede.</li>
+</ul>
+<h3 id="rnf-002-desacoplamento-arquitetural-clientes-burros">RNF-002 - Desacoplamento Arquitetural (Clientes "Burros")<a class="headerlink" href="#rnf-002-desacoplamento-arquitetural-clientes-burros" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Arquitetura</li>
+<li><strong>Descrição:</strong> 100% da lógica matemática (média final, menção preditiva, priorização de tarefas, prazos de sprints) deve residir no backend Python. Os clientes Frontend Web (Next.js) e Mobile (React Native) devem atuar puramente como renderizadores de dados, garantindo que qualquer alteração de lógica reflita instantaneamente nos dois clientes sem necessidade de atualizar os apps.</li>
+</ul>
+<h3 id="rnf-003-portabilidade-pwa">RNF-003 - Portabilidade PWA<a class="headerlink" href="#rnf-003-portabilidade-pwa" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Portabilidade</li>
+<li><strong>Descrição:</strong> O frontend web Next.js deve ser configurado como Progressive Web App (PWA), permitindo ser "instalado" na tela de início de dispositivos mobile (Android e iOS) para uso responsivo, simulando a experiência de um aplicativo nativo.</li>
+</ul>
+<h3 id="rnf-004-camada-de-persistencia-separada-clean-architecture">RNF-004 - Camada de Persistência Separada (Clean Architecture)<a class="headerlink" href="#rnf-004-camada-de-persistencia-separada-clean-architecture" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Manutenibilidade</li>
+<li><strong>Descrição:</strong> Em conformidade com a ADR-001, a camada de banco de dados do backend Python deve utilizar <strong>SQLAlchemy 2.0 (Type-Annotated)</strong> para mapeamento de tabelas e <strong>Pydantic v2</strong> para validação de dados de entrada/saída da API. Isso garante o isolamento da lógica do banco em relação às rotas HTTP.</li>
+</ul>
+<h3 id="rnf-005-processamento-em-segundo-plano-background-tasks">RNF-005 - Processamento em Segundo Plano (Background Tasks)<a class="headerlink" href="#rnf-005-processamento-em-segundo-plano-background-tasks" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Escalabilidade</li>
+<li><strong>Descrição:</strong> O processamento assíncrono (ex: agendamento de notificações push e leitura periódica de feriados via API) deve ser orquestrado por uma fila de tarefas utilizando <strong>Arq + Redis</strong> rodando em container Docker separado.</li>
+</ul>
+<h3 id="rnf-006-isolamento-de-ambiente-dockerization">RNF-006 - Isolamento de Ambiente (Dockerization)<a class="headerlink" href="#rnf-006-isolamento-de-ambiente-dockerization" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Confiabilidade</li>
+<li><strong>Descrição:</strong> Todo o ecossistema local (banco de dados PostgreSQL, cache/fila Redis e API Python) deve rodar isolado em containers Docker e ser orquestrado via <code>docker-compose</code>. Os volumes do PostgreSQL e Redis devem ser persistidos no host do usuário.</li>
+</ul>
+<h3 id="rnf-007-governanca-de-codigo-e-integracao-continua-ci">RNF-007 - Governança de Código e Integração Contínua (CI)<a class="headerlink" href="#rnf-007-governanca-de-codigo-e-integracao-continua-ci" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Categoria:</strong> Qualidade</li>
+<li><strong>Descrição:</strong> </li>
+<li>O repositório adotará o fluxo de ramificação <strong>GitFlow</strong>. Commits diretos na branch <code>main</code> devem ser bloqueados por regras do GitHub.</li>
+<li>O desenvolvimento ocorrerá em branches do tipo <code>feature/</code> e será integrado via Pull Requests (PRs).</li>
+<li>Uma pipeline do <strong>GitHub Actions (CI)</strong> deve rodar automaticamente em cada PR para validar testes automatizados e formatação de código antes de autorizar o merge.</li>
+</ul>
+<hr />
+<h2 id="premissas-e-mitigacoes-de-riscos-do-mvp">Premissas e Mitigações de Riscos do MVP<a class="headerlink" href="#premissas-e-mitigacoes-de-riscos-do-mvp" title="Permanent link">&para;</a></h2>
+<p>Esta seção documenta as simplificações deliberadas e tratamentos de exceção adotados para o MVP, visando manter o desenvolvimento ágil e evitar o excesso de complexidade técnica inicial.</p>
+<h3 id="1-ajustes-e-propagacao-de-datas-em-sprints-modulo-profissional">1. Ajustes e Propagação de Datas em Sprints (Módulo Profissional)<a class="headerlink" href="#1-ajustes-e-propagacao-de-datas-em-sprints-modulo-profissional" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Cenário:</strong> Se o usuário precisar alterar a data de início ou fim de uma Sprint em andamento após a geração automática em lote (Bulk Insert) do projeto.</li>
+<li><strong>Mitigação no MVP:</strong> O ajuste de calendário de uma Sprint específica pode ser feito de forma manual no frontend e persistido no backend. Graças ao cálculo dinâmico de deadlines (RF-007), as tarefas da Sprint herdarão o novo prazo de término de forma automática na Dashboard sem a necessidade de lógicas complexas de propagação em cascata na tabela de tarefas.</li>
+</ul>
+<h3 id="2-normalizacao-de-pesos-das-avaliacoes-modulo-academico">2. Normalização de Pesos das Avaliações (Módulo Acadêmico)<a class="headerlink" href="#2-normalizacao-de-pesos-das-avaliacoes-modulo-academico" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Cenário:</strong> Se a soma dos pesos das avaliações cadastradas em uma disciplina for diferente de 10 (ex: pesos distribuídos em escala de 100 pontos, ou professor que adiciona uma prova extra flutuante).</li>
+<li><strong>Mitigação no MVP:</strong> O backend calculará a média parcial e as notas necessárias normalizando a fração com base na soma real dos pesos cadastrados, em vez de assumir uma divisão fixa por 10. A nota final resultante sempre será normalizada para a escala clássica de 0.0 a 10.0 para determinação da menção UnB.</li>
+</ul>
+<hr />
+<h2 id="roadmap-de-evolucao-futura-e-integracoes">Roadmap de Evolução Futura e Integrações<a class="headerlink" href="#roadmap-de-evolucao-futura-e-integracoes" title="Permanent link">&para;</a></h2>
+<p>Esta seção lista os recursos e melhorias planejados para versões posteriores do ecossistema, garantindo que o design atual da aplicação permaneça escalável e preparado para evoluções.</p>
+<h3 id="1-inteligencia-artificial-modulo-ia">1. Inteligência Artificial (Módulo IA)<a class="headerlink" href="#1-inteligencia-artificial-modulo-ia" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Cadastro de Grade Automático:</strong> O sistema permitirá que o usuário faça upload de um arquivo PDF contendo o plano de ensino da disciplina da UnB. Uma IA extrairá automaticamente as avaliações, datas de provas, critérios de cálculo e pesos, efetuando o cadastro de forma transparente.</li>
+<li><strong>Agendamento Assistido:</strong> A IA analisará o seu ritmo de entregas e comportamento para sugerir blocos de estudo inteligentes na agenda.</li>
+</ul>
+<h3 id="2-integracoes-de-calendario-externo">2. Integrações de Calendário Externo<a class="headerlink" href="#2-integracoes-de-calendario-externo" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Feed iCal:</strong> Exposição de um endpoint no backend que gere um feed em formato padrão iCal, permitindo a sincronização das tarefas e compromissos da agenda com ferramentas de mercado (Google Calendar, Apple Calendar, Outlook).</li>
+</ul>
+<h3 id="3-integracao-minhagradeunb">3. Integração MinhaGradeUnB<a class="headerlink" href="#3-integracao-minhagradeunb" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Sincronização de Histórico:</strong> Integração com dados ou exportações da plataforma MinhaGradeUnB para preencher automaticamente disciplinas cursadas anteriormente e automatizar a grade recomendada para o semestre ativo.</li>
+</ul>
+<h3 id="4-backups-e-exportacao-de-dados">4. Backups e Exportação de Dados<a class="headerlink" href="#4-backups-e-exportacao-de-dados" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Portabilidade de Informações:</strong> Mecanismo simples de exportação da base de dados local do usuário em formato JSON, permitindo salvamento em iCloud ou download físico para evitar perda de histórico.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar ao topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
