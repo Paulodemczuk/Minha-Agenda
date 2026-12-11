@@ -57,7 +57,7 @@ flowchart LR
 
 * Docker e Docker Compose
 * Python 3.12+
-* Node.js 20+ e `pnpm` 9+
+* Node.js 24+ e `pnpm` 9+
 
 ### 1. Clonar o repositório e configurar variáveis de ambiente
 
