@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -21,6 +21,8 @@ import { clearCache, getCachedData, setCachedData, useCacheStore } from "@/lib/a
 import { getTodayLocalDateString } from "@/lib/tasks"
 import { fetchSemestersCached } from "@/lib/semesters"
 import { toast } from "sonner"
+import { useAppResume } from "@/lib/use-app-resume"
+import { setClassAbsence } from "@/lib/class-attendance"
 
 type MobileView = "day" | "week"
 
@@ -39,48 +41,12 @@ interface ApiCancelamento {
   motivo?: string
 }
 
-const LOCAL_STORAGE_ABSENCES_KEY = "minha_agenda_faltas_registradas"
-
-function getStoredRegisteredAbsences(): Set<string> {
-  if (typeof window === "undefined") return new Set()
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_ABSENCES_KEY)
-    if (!raw) return new Set()
-    return new Set(JSON.parse(raw))
-  } catch (e) {
-    return new Set()
-  }
-}
-
-function saveRegisteredAbsence(disciplineId: string, dateStr?: string) {
-  if (typeof window === "undefined" || !dateStr) return
-  try {
-    const current = getStoredRegisteredAbsences()
-    const key = `${disciplineId}-${dateStr}`
-    current.add(key)
-    localStorage.setItem(LOCAL_STORAGE_ABSENCES_KEY, JSON.stringify(Array.from(current)))
-  } catch (e) {
-    console.error("Erro ao salvar falta no localStorage:", e)
-  }
-}
-
-function removeRegisteredAbsence(disciplineId: string, dateStr?: string) {
-  if (typeof window === "undefined" || !dateStr) return
-  try {
-    const current = getStoredRegisteredAbsences()
-    const key = `${disciplineId}-${dateStr}`
-    current.delete(key)
-    localStorage.setItem(LOCAL_STORAGE_ABSENCES_KEY, JSON.stringify(Array.from(current)))
-  } catch (e) {
-    console.error("Erro ao remover falta do localStorage:", e)
-  }
-}
-
 export default function HorariosPage() {
   const router = useRouter()
   const [selected, setSelected] = useState<ScheduleClass | null>(null)
   const [mobileView, setMobileView] = useState<MobileView>("day")
   const [weekOffset, setWeekOffset] = useState<number>(0)
+  const [calendarDay, setCalendarDay] = useState(getTodayLocalDateString)
 
   const { dates: weekDates, rangeLabel, todayKey } = getWeekDatesForOffset(weekOffset)
 
@@ -109,7 +75,9 @@ export default function HorariosPage() {
   }
 
   const [classes, setClasses] = useState<ScheduleClass[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const loadVersion = useRef(0)
 
   // Estado do dia selecionado no seletor mobile (inicia no dia atual ou Segunda)
   const [selectedDayKey, setSelectedDayKey] = useState<WeekDay>(todayKey)
@@ -124,9 +92,14 @@ export default function HorariosPage() {
   const selectedDayLabel = WEEK_DAYS.find((d) => d.key === selectedDayKey)?.label ?? "Segunda"
 
   // 1. Recalcular dinamicamente qual semestre e disciplinas correspondem a semana exibida
-  const loadDataForWeek = async () => {
+  const loadDataForWeek = async (background = false) => {
+    const version = ++loadVersion.current
+    if (!background) setLoading(true)
+    setLoadError(null)
+    let hasCachedView = background
     try {
-      const list = await fetchSemestersCached()
+      const list = await fetchSemestersCached(false, true)
+      if (version !== loadVersion.current) return
       const semList: ApiSemester[] = list.map((s) => ({
         id: s.id,
         nome: s.name,
@@ -161,128 +134,105 @@ export default function HorariosPage() {
       const cachedClasses = getCachedData<ScheduleClass[]>(cacheKey)
 
       if (cachedClasses && cachedClasses.length > 0) {
+        hasCachedView = true
         setClasses(cachedClasses)
         setLoading(false)
-      } else {
+      } else if (!background) {
         setLoading(true)
       }
 
-      const registeredAbsenceSet = getStoredRegisteredAbsences()
+      const [resDisc, resCanc, resFaltas] = await Promise.all([
+        fetch(`${getApiBase()}/disciplinas/`),
+        fetch(
+          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem.id}`
+        ).catch(() => null),
+        fetch(`${getApiBase()}/faltas/?semestre_id=${currentSem.id}`),
+      ])
 
-      const resDisc = await fetch(`${getApiBase()}/disciplinas/`)
-      if (resDisc.ok) {
-        const dataDisc: ApiDisciplineItem[] = await resDisc.json()
-        const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
-
-        const parsedList: ScheduleClass[] = []
-
-        const resCanc = await fetch(
-          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem!.id}`
-        ).catch(() => null)
-        const cancList: ApiCancelamento[] =
-          resCanc && resCanc.ok ? await resCanc.json() : []
-        const cancMap = new Map(
-          cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
-        )
-
-        for (const d of filteredDisc) {
-          const items = parseApiDisciplineToSchedule(d, weekDates, {
-            data_inicio: currentSem!.data_inicio,
-            data_fim: currentSem!.data_fim,
-          })
-
-          items.forEach((item) => {
-            if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
-              item.status = "cancelada"
-              item.note = "Aula Cancelada"
-              item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
-            }
-            if (
-              item.dateStr &&
-              registeredAbsenceSet.has(`${item.disciplineId}-${item.dateStr}`)
-            ) {
-              item.hasAbsenceRegistered = true
-            }
-          })
-
-          parsedList.push(...items)
-        }
-
-        setClasses(parsedList)
-        setCachedData(cacheKey, parsedList)
-      } else {
-        setClasses([])
+      if (!resDisc.ok) {
+        throw new Error("Não foi possível carregar as aulas. Tente novamente.")
       }
+      if (!resFaltas.ok) {
+        throw new Error("Não foi possível consultar as faltas.")
+      }
+      if (!resCanc || !resCanc.ok) {
+        throw new Error("Não foi possível consultar os cancelamentos.")
+      }
+
+      const [dataDisc, cancList, faltasList]: [
+        ApiDisciplineItem[],
+        ApiCancelamento[],
+        { disciplina_id: string; data: string }[],
+      ] = await Promise.all([resDisc.json(), resCanc.json(), resFaltas.json()])
+      if (version !== loadVersion.current) return
+
+      const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
+      const parsedList: ScheduleClass[] = []
+      const faltasSet = new Set(faltasList.map((f) => `${f.disciplina_id}-${f.data}`))
+      const cancMap = new Map(
+        cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
+      )
+
+      for (const d of filteredDisc) {
+        const items = parseApiDisciplineToSchedule(d, weekDates, {
+          data_inicio: currentSem!.data_inicio,
+          data_fim: currentSem!.data_fim,
+        })
+
+        items.forEach((item) => {
+          if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
+            item.status = "cancelada"
+            item.note = "Aula Cancelada"
+            item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
+          }
+          if (
+            item.dateStr &&
+            faltasSet.has(`${item.disciplineId}-${item.dateStr}`)
+          ) {
+            item.hasAbsenceRegistered = true
+          }
+        })
+
+        parsedList.push(...items)
+      }
+
+      setClasses(parsedList)
+      setCachedData(cacheKey, parsedList)
     } catch (err) {
-      console.error("Erro ao carregar dados da grade de horários:", err)
-      setClasses([])
+      if (version === loadVersion.current && !hasCachedView) {
+        setLoadError(err instanceof Error ? err.message : "Não foi possível carregar a grade.")
+      }
     } finally {
-      setLoading(false)
+      if (version === loadVersion.current) setLoading(false)
     }
   }
 
   useEffect(() => {
     loadDataForWeek()
-  }, [weekOffset])
+    return () => { loadVersion.current += 1 }
+  }, [weekOffset, calendarDay])
+  useAppResume(({ today, dayChanged }) => {
+    if (dayChanged) setCalendarDay(today)
+    else if (!loading) void loadDataForWeek(classes.length > 0)
+  })
 
   // 3. Registrar Falta: grava no banco e persiste trava por data no localStorage
-  const handleRegisterAbsence = async (cls: ScheduleClass) => {
-    const disciplineId = cls.disciplineId || cls.id.split("-")[0]
-    try {
-      const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
-      if (!resDisc.ok) throw new Error("Não foi possível consultar as faltas. Tente novamente.")
-      if (resDisc.ok) {
-        const discData = await resDisc.json()
-        const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
-        const newAbsences = discData.faltas_atuais_horas + hPerClass
+  const updateAbsence = async (cls: ScheduleClass, remove = false) => {
+    const result = await setClassAbsence(cls, remove)
+    setClasses(prev => prev.map(item => item.disciplineId === cls.disciplineId
+      ? { ...item, remainingClasses: result.aulas_restantes,
+          hasAbsenceRegistered: item.dateStr === cls.dateStr ? !remove : item.hasAbsenceRegistered } : item))
+    setSelected(prev => prev && prev.id === cls.id
+      ? { ...prev, remainingClasses: result.aulas_restantes, hasAbsenceRegistered: !remove } : prev)
 
-        const resPut = await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
-        })
-
-        if (resPut.ok) {
-          if (cls.dateStr) {
-            saveRegisteredAbsence(disciplineId, cls.dateStr)
-          }
-
-          setClasses((prev) =>
-            prev.map((item) =>
-              item.id === cls.id
-                ? {
-                    ...item,
-                    remainingClasses: Math.max(0, item.remainingClasses - 1),
-                    hasAbsenceRegistered: true,
-                  }
-                : item.disciplineId === disciplineId
-                  ? { ...item, remainingClasses: Math.max(0, item.remainingClasses - 1) }
-                  : item
-            )
-          )
-          setSelected((prev) =>
-            prev && prev.id === cls.id
-              ? {
-                  ...prev,
-                  remainingClasses: Math.max(0, prev.remainingClasses - 1),
-                  hasAbsenceRegistered: true,
-                }
-              : prev
-          )
-          clearCache("agenda_resumo")
-          clearCache("schedule_classes")
-          clearCache("disciplinas")
-          toast.success(`Falta registrada em ${cls.acronym || cls.name}`)
-        } else {
-          throw new Error("Erro ao registrar falta. Tente novamente.")
-        }
-      }
-    } catch (err) {
-      throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
-    }
+    clearCache("agenda_resumo")
+    clearCache("schedule_classes")
+    clearCache("disciplines")
+    clearCache("disciplinas_map")
   }
+  const handleRegisterAbsence = (cls: ScheduleClass) => updateAbsence(cls)
+  const handleUndoAbsence = (cls: ScheduleClass) => updateAbsence(cls, true)
 
-  // 4. Cancelar Aula: cancela a aula com verificação estrita de resposta ok da API antes de reembolsar faltas
   const handleCancelClass = async (cls: ScheduleClass) => {
     const disciplineId = cls.disciplineId || cls.id.split("-")[0]
     const dateToCancel = cls.dateStr || getTodayLocalDateString()
@@ -298,29 +248,9 @@ export default function HorariosPage() {
         throw new Error("Erro ao registrar cancelamento de aula. Tente novamente.")
       }
 
-      const cancellationId = (await res.json()).id
-
-      let refundedAbsence = false
-      let refundFailed = false
-      if (cls.hasAbsenceRegistered) {
-        try {
-          const resDisc = await fetch(`${API_BASE}/disciplinas/${disciplineId}`)
-          if (!resDisc.ok) throw new Error("Falha ao consultar faltas")
-          const discData = await resDisc.json()
-          const hPerClass = discData.horas_por_encontro > 0 ? discData.horas_por_encontro : 2
-          const newAbsences = Math.max(0, discData.faltas_atuais_horas - hPerClass)
-          const resRefund = await fetch(`${API_BASE}/disciplinas/${disciplineId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ faltas_atuais_horas: newAbsences }),
-          })
-          if (!resRefund.ok) throw new Error("Falha ao devolver falta")
-          refundedAbsence = true
-          removeRegisteredAbsence(disciplineId, cls.dateStr)
-        } catch {
-          refundFailed = true
-        }
-      }
+      const cancellation = await res.json()
+      const cancellationId = cancellation.id
+      const refundedAbsence = (cancellation.faltas_devolvidas_horas ?? 0) > 0
 
       setClasses((prev) =>
         prev.map((c) => {
@@ -330,8 +260,8 @@ export default function HorariosPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
-              remainingClasses: refundedAbsence ? c.remainingClasses + 1 : c.remainingClasses,
+              hasAbsenceRegistered: false,
+              remainingClasses: cancellation.aulas_restantes ?? (refundedAbsence ? c.remainingClasses + 1 : c.remainingClasses),
             }
           }
           if (c.disciplineId === disciplineId && refundedAbsence) {
@@ -347,15 +277,15 @@ export default function HorariosPage() {
               status: "cancelada",
               note: "Aula Cancelada",
               cancellationId,
-              hasAbsenceRegistered: cls.hasAbsenceRegistered && !refundedAbsence,
-              remainingClasses: refundedAbsence ? prev.remainingClasses + 1 : prev.remainingClasses,
+              hasAbsenceRegistered: false,
+              remainingClasses: cancellation.aulas_restantes ?? (refundedAbsence ? prev.remainingClasses + 1 : prev.remainingClasses),
             }
           : prev
       )
       clearCache("agenda_resumo")
       clearCache("schedule_classes")
-      clearCache("disciplinas")
-      if (refundFailed) throw new Error("Aula cancelada, mas não foi possível devolver a falta. Confira as faltas na disciplina antes de ajustar manualmente.")
+      clearCache("disciplines")
+      clearCache("disciplinas_map")
       toast.success(`Aula de ${cls.acronym || cls.name} marcada como cancelada`)
     } catch (err) {
       throw err instanceof Error ? err : new Error("Não foi possível conectar ao servidor.")
@@ -399,7 +329,8 @@ export default function HorariosPage() {
           )
           clearCache("agenda_resumo")
           clearCache("schedule_classes")
-          clearCache("disciplinas")
+          clearCache("disciplines")
+      clearCache("disciplinas_map")
           toast.info(`Cancelamento de aula de ${cls.acronym || cls.name} revertido`)
         } else {
           throw new Error("Erro ao reverter cancelamento de aula. Tente novamente.")
@@ -446,7 +377,7 @@ export default function HorariosPage() {
                 Grade de aulas
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm mt-0.5">
-                {activeSemester
+                {loading ? "Carregando informações do semestre..." : loadError ? "Consulta indisponível" : activeSemester
                   ? `Horários das disciplinas · Semestre ${activeSemester.nome}`
                   : "Semestre: Recesso / Sem aulas"}
               </p>
@@ -552,8 +483,13 @@ export default function HorariosPage() {
         </header>
 
         {loading ? (
-          <div className="py-16 text-center text-sm text-muted-foreground">
+          <div role="status" className="py-16 text-center text-sm text-muted-foreground">
             Carregando grade de horários da UnB...
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="space-y-3 rounded-2xl border border-destructive/30 bg-card p-5">
+            <p>{loadError}</p>
+            <button type="button" className="shell-touch min-h-11 rounded-xl border border-border px-4" onClick={() => void loadDataForWeek()}>Tentar novamente</button>
           </div>
         ) : (
           <>
@@ -620,6 +556,7 @@ export default function HorariosPage() {
         cls={selected}
         onClose={() => setSelected(null)}
         onRegisterAbsence={handleRegisterAbsence}
+        onUndoAbsence={handleUndoAbsence}
         onCancelClass={handleCancelClass}
         onUncancelClass={handleUncancelClass}
         onViewDetails={handleViewDetails}

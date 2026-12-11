@@ -7,7 +7,10 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Minha Agenda | Gestão Acadêmica & Tarefas',
   description: 'Gerencie semestres, disciplinas, horários da UnB e priorização de tarefas com Score de Urgência',
-  generator: 'v0.app',
+  robots: {
+    index: false,
+    follow: false,
+  },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,

@@ -9,9 +9,30 @@
 | Campo | Descrição |
 | --- | --- |
 | **Autor** | Paulo |
-| **Status** | Em Construção |
-| **Versão** | 0.1.0 |
-| **Última Atualização** | 2026-07-28 |
+| **Status** | Ativo |
+| **Versão** | 1.0.0 |
+| **Última Atualização** | 2026-12-11 |
+
+> **Fonte da verdade em tempo de execução:** com a API rodando localmente (`ENVIRONMENT=development`), a especificação OpenAPI completa e interativa está disponível em `http://localhost:8000/docs`.
+
+---
+
+## Mapa de Endpoints Implementados
+
+| Recurso | Prefixo / Rotas Principais | Descrição |
+| --- | --- | --- |
+| **Health** | `GET /health` | Status operacional da API e ambiente |
+| **Semestres** | `GET/POST /api/v1/semestres/`, `GET/PUT/DELETE /api/v1/semestres/{id}` | CRUD de semestres letivos com validação de sobreposição |
+| **Disciplinas** | `GET/POST /api/v1/disciplinas/`, `GET/PUT/DELETE /api/v1/disciplinas/{id}` | CRUD de disciplinas, horários UnB e controle de faltas |
+| **Cancelamentos** | `GET/POST /api/v1/disciplinas/{id}/cancelamentos`, `DELETE .../{cancelamento_id}`, `GET /api/v1/disciplinas/cancelamentos/bulk` | Cancelamento/restauração de aulas com estorno automático de falta |
+| **Avaliações e Menções** | `GET/POST /api/v1/disciplinas/{id}/avaliacoes`, `PUT/DELETE /api/v1/avaliacoes/{id}`, `GET /api/v1/disciplinas/{id}/resumo-mencao`, `GET /api/v1/disciplinas/resumo-mencao/bulk` | Gestão de notas, cálculo de média ponderada, menção UnB e simulador |
+| **Faltas por Aula** | `GET/POST /api/v1/faltas/`, `DELETE /api/v1/faltas/{disciplina_id}/{data}` | Registro e estorno idempotente de faltas por data |
+| **Feriados** | `GET /api/v1/feriados/`, `POST /api/v1/feriados/sincronizar/{ano}` | Listagem e sincronização de feriados nacionais |
+| **Tarefas** | `GET/POST /api/v1/tarefas/`, `GET/PUT/DELETE /api/v1/tarefas/{id}` | CRUD paginado com ordenação dinâmica por Score de Urgência |
+| **Agenda Unificada** | `GET /api/v1/agenda/resumo` | Resumo consolidado diário e semanal (aulas, provas, faltas e tarefas) |
+| **Backup** | `GET /api/v1/backup/`, `POST /api/v1/backup/conferir`, `POST /api/v1/backup/importar` | Exportação `REPEATABLE READ`, conferência de conflitos e importação via `If-Match` |
+
+*(Os detalhes dos endpoints de `/faltas` e `/backup` também estão descritos em [Configurações e Confiabilidade](confiabilidade_configuracoes.md). Os módulos de Compromissos e Projetos/Sprints descritos mais abaixo são especificações de referência para fases futuras.)*
 
 ---
 

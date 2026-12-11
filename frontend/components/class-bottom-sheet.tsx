@@ -9,6 +9,7 @@ interface ClassBottomSheetProps {
   cls: ScheduleClass | null
   onClose: () => void
   onRegisterAbsence?: (cls: ScheduleClass) => Promise<void> | void
+  onUndoAbsence?: (cls: ScheduleClass) => Promise<void> | void
   onCancelClass?: (cls: ScheduleClass) => Promise<void> | void
   onUncancelClass?: (cls: ScheduleClass) => Promise<void> | void
   onViewDetails?: (cls: ScheduleClass) => void
@@ -20,6 +21,7 @@ export function ClassBottomSheet({
   cls,
   onClose,
   onRegisterAbsence,
+  onUndoAbsence,
   onCancelClass,
   onUncancelClass,
   onViewDetails,
@@ -27,6 +29,7 @@ export function ClassBottomSheet({
   const open = cls !== null
 
   const [absenceState, setAbsenceState] = useState<ActionState>("idle")
+  const [undoingAbsence, setUndoingAbsence] = useState(false)
   const [cancelState, setCancelState] = useState<ActionState>("idle")
   const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string>("")
 
@@ -89,12 +92,15 @@ export function ClassBottomSheet({
   }
 
   const handleAbsenceClick = async () => {
-    if (!cls || submitting.current || !onRegisterAbsence || cls.hasAbsenceRegistered || cls.status === "cancelada") return
+    if (!cls || submitting.current || cls.status === "cancelada") return
+    const action = cls.hasAbsenceRegistered ? onUndoAbsence : onRegisterAbsence
+    if (!action) return
     if (absenceState === "idle") {
       setAbsenceState("confirming")
       setCancelState("idle")
     } else if (absenceState === "confirming") {
-      await runAction(() => onRegisterAbsence(cls), setAbsenceState)
+      setUndoingAbsence(Boolean(cls.hasAbsenceRegistered))
+      await runAction(() => action(cls), setAbsenceState)
     }
   }
 
@@ -128,9 +134,7 @@ export function ClassBottomSheet({
                   className={`font-semibold transition-[transform,opacity] ${cls.remainingClasses <= 2 ? "text-destructive" : ""}`}
                   style={cls.remainingClasses <= 2 ? undefined : { color: cls.color }}
                 >
-                  {cls.status === "cancelada"
-                    ? `Restam ${cls.remainingClasses} aulas (Aula Cancelada)`
-                    : `Restam ${cls.remainingClasses} aulas`}
+                  {`${cls.remainingClasses === 1 ? "Resta 1 aula" : `Restam ${cls.remainingClasses} aulas`}${cls.status === "cancelada" ? " (Aula Cancelada)" : ""}`}
                 </span>
               </div>
             </div>
@@ -141,7 +145,7 @@ export function ClassBottomSheet({
               <button
                 type="button"
                 aria-busy={absenceState === "pending"}
-                disabled={pending || !onRegisterAbsence || cls.hasAbsenceRegistered || cls.status === "cancelada" || absenceState === "success"}
+                disabled={pending || !(cls.hasAbsenceRegistered ? onUndoAbsence : onRegisterAbsence) || cls.status === "cancelada" || absenceState === "success"}
                 onClick={handleAbsenceClick}
                 className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-[transform,opacity] ${
                   cls.status === "cancelada" || cls.hasAbsenceRegistered
@@ -153,25 +157,25 @@ export function ClassBottomSheet({
                         : "bg-primary text-primary-foreground hover:opacity-90"
                 }`}
               >
-                {absenceState === "pending" ? "Registrando falta…" : cls.status === "cancelada" ? (
+                {absenceState === "pending" ? (undoingAbsence ? "Desfazendo falta…" : "Registrando falta…") : cls.status === "cancelada" ? (
                   <>
                     <CalendarOff className="size-4" aria-hidden />
                     Aula Cancelada (Faltas Bloqueadas)
                   </>
-                ) : cls.hasAbsenceRegistered ? (
+                ) : cls.hasAbsenceRegistered && absenceState !== "confirming" ? (
                   <>
                     <Check className="size-4 text-success" aria-hidden />
-                    Falta Registrada nesta Aula
+                    {onUndoAbsence ? "Desfazer Falta" : "Falta Registrada nesta Aula"}
                   </>
                 ) : absenceState === "success" ? (
                   <>
                     <Check className="size-5" aria-hidden />
-                    Falta Registrada!
+                    {undoingAbsence ? "Falta desfeita!" : "Falta Registrada!"}
                   </>
                 ) : absenceState === "confirming" ? (
                   <>
                     <UserX className="size-4" aria-hidden />
-                    Confirmar Falta?
+                    {cls.hasAbsenceRegistered ? "Confirmar desfazer falta?" : "Confirmar Falta?"}
                   </>
                 ) : (
                   <>

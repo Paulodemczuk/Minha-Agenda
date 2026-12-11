@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.disciplina import Disciplina
+from app.models.falta_aula import FaltaAula
 from app.models.semestre import Semestre
 from app.models.tarefa import Tarefa
 from app.schemas.agenda import (
@@ -189,6 +190,11 @@ async def get_agenda_resumo(
         data_domingo_semana = data_referencia - timedelta(
             days=(data_referencia.weekday() + 1) % 7
         )
+        faltas = (await db.scalars(select(FaltaAula).where(
+            FaltaAula.data >= data_domingo_semana,
+            FaltaAula.data <= data_domingo_semana + timedelta(days=6),
+        ))).all()
+        faltas_por_data = {(f.disciplina_id, f.data) for f in faltas}
 
         DAY_OFFSET_MAP = {
             "DOM": 0,
@@ -256,6 +262,9 @@ async def get_agenda_resumo(
                             horas_por_encontro=disc.horas_por_encontro,
                             limite_faltas_horas=disc.limite_faltas_horas,
                             faltas_atuais_horas=disc.faltas_atuais_horas,
+                            falta_registrada=(
+                                disc.id, data_referencia
+                            ) in faltas_por_data,
                             aulas_restantes=aulas_restantes,
                             tem_prova=tem_prova,
                             prova_info=prova_info,
@@ -299,6 +308,7 @@ async def get_agenda_resumo(
                         horas_por_encontro=disc.horas_por_encontro,
                         limite_faltas_horas=disc.limite_faltas_horas,
                         faltas_atuais_horas=disc.faltas_atuais_horas,
+                        falta_registrada=(disc.id, date_aula_semana) in faltas_por_data,
                         aulas_restantes=aulas_restantes,
                         tem_prova=tem_prova_sem,
                         prova_info=prova_info_sem,

@@ -1,6 +1,6 @@
-# Arquitetura e Estrutura de Diretórios do Backend (Clean Architecture) - Minha Agenda
+# Arquitetura e Estrutura de Diretórios do Backend - Minha Agenda
 
-> **Nota:** Este documento especifica o padrão arquitetural e a organização física de arquivos do backend Python (FastAPI + SQLAlchemy 2.0 + Pydantic v2), em conformidade com as diretrizes de desacoplamento da ADR-002 e a tarefa MA-29.
+> **Nota:** Este documento descreve o padrão arquitetural e a organização real dos arquivos do backend Python (FastAPI + SQLAlchemy 2.0 + Pydantic v2), em conformidade com a ADR-002.
 
 ---
 
@@ -9,113 +9,124 @@
 | Campo | Descrição |
 | --- | --- |
 | **Autor** | Paulo |
-| **Status** | Em Construção |
-| **Versão** | 0.1.0 |
-| **Última Atualização** | 2026-07-28 |
+| **Status** | Ativo |
+| **Versão** | 1.0.0 |
+| **Última Atualização** | 2026-12-11 |
 
 ---
 
-## Princípios da Clean Architecture (Arquitetura Limpa)
+## Princípios Adotados no Backend
 
-A **Clean Architecture** (Arquitetura Limpa) visa isolar as **Regras de Negócio** (cálculo de priorização de tarefas, nota preditiva, cálculo de faltas) das ferramentas de infraestrutura e frameworks (FastAPI, PostgreSQL, Redis).
+A organização em camadas isola as **regras de negócio** (cálculo de priorização, menções da UnB, parsing de horários, consolidação da agenda) da camada HTTP (FastAPI) e da infraestrutura (PostgreSQL, Redis):
 
-### Os 4 Pilares Adotados no Backend:
-
-1. **Independência de Frameworks:** A lógica de cálculo do Score de Urgência não sabe que o FastAPI existe. Ela é composta por código Python puro e testável.
-2. **Independência de Banco de Dados:** A camada de serviços de domínio não executa queries diretas no PostgreSQL; ela utiliza abstrações de persistência (Repositories/SQLAlchemy ORM).
-3. **Testabilidade:** As regras matemáticas de cálculo de faltas e notas preditivas podem ser testadas via testes unitários instantâneos (pytest) sem necessidade de levantar banco de dados.
-4. **Contratos Fortes:** O fluxo de dados entre as camadas utiliza validação estrita via **Pydantic v2** (Schemas).
+1. **Separação de responsabilidades:** rotas em `app/api/v1/endpoints/` orquestram HTTP, transações e validações; regras matemáticas e de domínio ficam em `app/services/`.
+2. **Contratos fortes com Pydantic v2:** todos os payloads de entrada e saída são tipados em `app/schemas/`.
+3. **Persistência assíncrona:** SQLAlchemy 2.0 com `asyncpg`, modelos ORM em `app/models/` e versionamento de schema via Alembic.
+4. **Configuração segura por ambiente:** factory `create_app()` em `app/main.py` lê `Settings` (`app/core/config.py`) para controlar `CORS_ORIGINS` e desabilitar `/docs`, `/redoc` e `/openapi.json` quando `ENVIRONMENT=production`.
 
 ---
 
-## Árvore de Diretórios do Backend
+## Árvore Real de Diretórios do Backend
 
 ```text
 backend/
 ├── app/
-│   ├── api/                  # Camada de Apresentação (Controladores e Rotas HTTP)
-│   │   ├── v1/               # Versionamento da API
-│   │   │   ├── endpoints/    # Rotas divididas por recurso
-│   │   │   │   ├── semestres.py
-│   │   │   │   ├── disciplinas.py
-│   │   │   │   ├── avaliacoes.py
-│   │   │   │   ├── compromissos.py
-│   │   │   │   ├── tarefas.py
-│   │   │   │   ├── projetos.py
-│   │   │   │   └── dashboard.py
-│   │   │   └── router.py     # Roteador principal consolidando os endpoints
-│   ├── core/                 # Configurações Globais e Segurança
-│   │   ├── config.py         # Leitura de variáveis de ambiente (.env via pydantic-settings)
-│   │   ├── security.py       # Funções de hashing e tokens JWT (se aplicável)
-│   │   └── exceptions.py     # Exceções customizadas da aplicação
-│   ├── db/                   # Camada de Infraestrutura de Banco de Dados
-│   │   ├── session.py        # Configuração do Engine e SessionMaker do SQLAlchemy 2.0 (Assíncrono)
-│   │   └── base.py           # Importação consolidada de todas as entidades para o Alembic
-│   ├── models/               # Camada de Persistência (Modelos ORM SQLAlchemy 2.0)
-│   │   ├── semestre.py
-│   │   ├── disciplina.py
+│   ├── api/
+│   │   └── v1/
+│   │       ├── endpoints/
+│   │       │   ├── agenda.py           # Resumo consolidado da agenda diária/semanal
+│   │       │   ├── avaliacoes.py       # CRUD de avaliações e cálculo de menção
+│   │       │   ├── backup.py           # Exportação JSON, conferência e importação com If-Match
+│   │       │   ├── disciplinas.py      # CRUD de disciplinas, cancelamentos e endpoints bulk
+│   │       │   ├── faltas.py           # Registro e estorno idempotente de faltas por data
+│   │       │   ├── feriados.py         # Sincronização e listagem de feriados
+│   │       │   ├── semestres.py        # CRUD de semestres letivos
+│   │       │   └── tarefas.py          # CRUD de tarefas com ordenação por Score de Urgência
+│   │       └── router.py               # Roteador agregando todos os módulos em /api/v1
+│   ├── core/
+│   │   └── config.py                   # Variáveis de ambiente (pydantic-settings), CORS e URL asyncpg
+│   ├── db/
+│   │   ├── base.py                     # DeclarativeBase do SQLAlchemy 2.0
+│   │   └── session.py                  # Engine assíncrono, SessionMaker e dependency get_db
+│   ├── models/
+│   │   ├── __init__.py                 # Registro centralizado dos modelos para metadata/Alembic
+│   │   ├── aula_cancelada.py
 │   │   ├── avaliacao.py
-│   │   ├── compromisso.py
-│   │   ├── tarefa.py
-│   │   ├── projeto.py
-│   │   ├── sprint.py
+│   │   ├── disciplina.py
+│   │   ├── falta_aula.py
 │   │   ├── feriado.py
-│   │   └── aula_cancelada.py
-│   ├── schemas/              # Camada de Validação e DTOs (Data Transfer Objects com Pydantic v2)
-│   │   ├── semestre.py       # SemestreCreate, SemestreUpdate, SemestreResponse
-│   │   ├── disciplina.py
+│   │   ├── semestre.py
+│   │   └── tarefa.py
+│   ├── schemas/                        # Schemas Pydantic v2 (um módulo por recurso)
+│   │   ├── agenda.py
+│   │   ├── aula_cancelada.py
 │   │   ├── avaliacao.py
-│   │   ├── compromisso.py
-│   │   ├── tarefa.py
-│   │   ├── projeto.py
-│   │   └── dashboard.py
-│   ├── services/             # Camada de Regras de Negócio e Serviços de Domínio
-│   │   ├── priorizacao.py    # Algoritmo de Score de Urgência (RF-004)
-│   │   ├── faltas.py         # Cálculo de limite e conversão de faltas (RF-002)
-│   │   ├── notas.py          # Cálculo preditivo de menções (RF-005, RF-006)
-│   │   ├── compromissos.py   # Validação e checagem de choque de horário (RF-009)
-│   │   └── sprints.py        # Bulk insert e cálculo encadeado de sprints (RF-007)
-│   └── main.py               # Ponto de entrada do aplicativo FastAPI (Instanciação do app)
-├── alembic/                  # Ferramenta de Migração do Banco de Dados
-│   ├── versions/             # Scripts de migração gerados (.py)
-│   └── env.py                # Configuração do ambiente Alembic
-├── tests/                    # Suíte de Testes Automatizados (pytest)
-│   ├── unit/                 # Testes unitários puros das regras em app/services/
-│   ├── integration/          # Testes de integração com banco PostgreSQL
-│   └── api/                  # Testes das rotas HTTP (TestClient)
-├── .env.example              # Exemplo de variáveis de ambiente
-├── Dockerfile                # Configuração de container da API Python
-├── docker-compose.yml        # Orquestração local (API + PostgreSQL + Redis)
-├── pyproject.toml            # Gerenciador de dependências e ferramentas (Poetry/Ruff)
-└── README.md
+│   │   ├── backup.py
+│   │   ├── disciplina.py
+│   │   ├── falta_aula.py
+│   │   ├── feriado.py
+│   │   ├── semestre.py
+│   │   └── tarefa.py
+│   ├── services/                       # Regras de negócio e integrações externas
+│   │   ├── agenda_service.py           # Montagem do resumo diário/semanal em America/Sao_Paulo
+│   │   ├── disciplinas_service.py      # Parser de códigos UnB e detecção de choque de horários
+│   │   ├── faltas_service.py           # Bloqueio transacional e consulta compartilhada de faltas
+│   │   ├── feriados_service.py         # Integração com BrasilAPI para feriados
+│   │   ├── mencao_service.py           # Média ponderada, escala UnB e simulador de nota necessária
+│   │   └── priorizacao.py              # Algoritmo de Score de Urgência das tarefas
+│   ├── main.py                         # Factory create_app(), lifespan, CORS e rota /health
+│   └── worker.py                       # Estrutura do worker Arq (Redis) para tarefas assíncronas
+├── alembic/
+│   ├── versions/                       # Migrações versionadas do PostgreSQL
+│   └── env.py                          # Runner assíncrono do Alembic
+├── scripts/
+│   └── init-test-db.sql                # Script de inicialização de banco para Docker
+├── tests/                              # Suíte Pytest (unitários + integração com PostgreSQL)
+│   ├── conftest.py                     # Banco isolado *_test e cliente ASGI assíncrono
+│   ├── test_agenda.py
+│   ├── test_avaliacoes.py
+│   ├── test_backup.py
+│   ├── test_disciplinas.py
+│   ├── test_faltas.py
+│   ├── test_feriados.py
+│   ├── test_health.py
+│   ├── test_mencao_service.py
+│   ├── test_priorizacao.py
+│   ├── test_router.py
+│   ├── test_security_config.py
+│   ├── test_semestres.py
+│   ├── test_tarefas.py
+│   ├── test_tarefas_model.py
+│   ├── test_tarefas_schemas.py
+│   └── test_worker.py
+├── .env.example
+├── Dockerfile
+├── alembic.ini
+└── pyproject.toml
 ```
 
 ---
 
 ## Fluxo de Dados entre as Camadas
 
-Quando o cliente (Frontend) envia uma requisição HTTP, o ciclo de vida dos dados segue o fluxo unidirecional abaixo:
-
 ```text
-[Cliente Web / Mobile]
-         │  1. Envia Requisição JSON (ex: POST /api/v1/tarefas)
+[Cliente Frontend (Next.js PWA)]
+         │  1. Requisição HTTP JSON (ex: POST /api/v1/tarefas/)
          ▼
-[app/api/v1/endpoints/tarefas.py]
-         │  2. Valida o JSON de entrada usando [app/schemas/tarefa.py] (Pydantic v2)
+[app/api/v1/endpoints/*.py]
+         │  2. Validação de entrada via Pydantic v2 [app/schemas/*.py]
          ▼
-[app/services/priorizacao.py]
-         │  3. Executa a Lógica de Negócio (Calcula Score de Urgência e Deadline Efetivo)
+[app/services/*.py]
+         │  3. Execução de regras de negócio (Score, Menção UnB, Horários, Agenda)
          ▼
-[app/models/tarefa.py]
-         │  4. Converte o Schema para Modelo ORM SQLAlchemy 2.0 e persiste no [app/db/session.py]
+[app/models/*.py + app/db/session.py]
+         │  4. Persistência transacional assíncrona (SQLAlchemy 2.0 + asyncpg)
          ▼
-[PostgreSQL Database]
-         │  5. Retorna o registro salvo
+[PostgreSQL 16]
+         │  5. Registro salvo / consultado
          ▼
-[app/schemas/tarefa.py]
-         │  6. Serializa o resultado final em JSON (TarefaResponse)
+[app/schemas/*.py]
+         │  6. Serialização de resposta JSON
          ▼
-[Cliente Web / Mobile recebendo 201 Created]
+[Cliente recebe resposta HTTP]
 ```
-
----

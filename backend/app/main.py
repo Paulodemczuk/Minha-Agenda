@@ -4,14 +4,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-import app.models.aula_cancelada  # noqa: F401
-import app.models.avaliacao  # noqa: F401
-import app.models.disciplina  # noqa: F401
-import app.models.feriado  # noqa: F401
-import app.models.semestre  # noqa: F401
-import app.models.tarefa  # noqa: F401
+import app.models  # noqa: F401
 from app.api.v1.router import api_router
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.db.base import Base
 from app.db.session import engine
 
@@ -26,31 +21,45 @@ async def lifespan(app_instance: FastAPI):
     yield
 
 
+def create_app(app_settings: Settings = settings) -> FastAPI:
+    docs_url = None if app_settings.is_production else "/docs"
+    redoc_url = None if app_settings.is_production else "/redoc"
+    openapi_url = (
+        None
+        if app_settings.is_production
+        else f"{app_settings.API_V1_STR}/openapi.json"
+    )
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version=settings.VERSION,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    lifespan=lifespan,
-)
+    application = FastAPI(
+        title=app_settings.PROJECT_NAME,
+        version=app_settings.VERSION,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
+        lifespan=lifespan,
+    )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=app_settings.cors_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-app.include_router(api_router, prefix=settings.API_V1_STR)
+    application.include_router(api_router, prefix=app_settings.API_V1_STR)
+
+    @application.get("/health", tags=["Health"])
+    async def health_check():
+        """Verifica a integridade operacional da API."""
+        return {
+            "status": "ok",
+            "app": app_settings.PROJECT_NAME,
+            "version": app_settings.VERSION,
+            "environment": app_settings.ENVIRONMENT,
+        }
+
+    return application
 
 
-@app.get("/health", tags=["Health"])
-async def health_check():
-    """Verifica a integridade operacional da API."""
-    return {
-        "status": "ok",
-        "app": settings.PROJECT_NAME,
-        "version": settings.VERSION,
-        "environment": settings.ENVIRONMENT,
-    }
+app = create_app()

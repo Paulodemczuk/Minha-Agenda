@@ -3,12 +3,13 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.models.aula_cancelada import AulaCancelada
 from app.models.disciplina import Disciplina
+from app.models.falta_aula import FaltaAula
 from app.models.semestre import Semestre
 from app.schemas.aula_cancelada import (
     AulaCanceladaCreate,
@@ -21,6 +22,7 @@ from app.schemas.disciplina import (
     ResumoAulasResponse,
 )
 from app.services.disciplinas_service import calcular_resumo_aulas
+from app.services.faltas_service import bloquear_disciplina, encontrar_falta
 
 router = APIRouter()
 
@@ -375,9 +377,18 @@ async def editar_disciplina(
     db: AsyncSession = Depends(get_db),
 ) -> Disciplina:
     """Atualiza parcialmente os dados de uma disciplina existente."""
-    disciplina = await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+    disciplina = await bloquear_disciplina(db, disciplina_id)
 
     dados_atualizar = disciplina_in.model_dump(exclude_unset=True)
+    if "faltas_atuais_horas" in dados_atualizar:
+        registradas = await db.scalar(select(func.sum(FaltaAula.horas)).where(
+            FaltaAula.disciplina_id == disciplina_id,
+        )) or 0
+        total_informado = dados_atualizar["faltas_atuais_horas"]
+        if total_informado is None or total_informado < registradas:
+            raise HTTPException(
+                409, "Desfaça as faltas por aula antes de reduzir o total.",
+            )
 
     if "semestre_id" in dados_atualizar:
         await validar_semestre_existe(db, dados_atualizar["semestre_id"])
@@ -445,7 +456,7 @@ async def registrar_aula_cancelada(
     db: AsyncSession = Depends(get_db),
 ) -> AulaCancelada:
     """Registra uma exceção de aula cancelada em uma data específica."""
-    await encontrar_disciplina(db=db, disciplina_id=disciplina_id)
+    disciplina = await bloquear_disciplina(db, disciplina_id)
 
     query_duplicado = select(AulaCancelada).where(
         AulaCancelada.disciplina_id == disciplina_id,
@@ -463,9 +474,23 @@ async def registrar_aula_cancelada(
         data=cancelamento_in.data,
         motivo=cancelamento_in.motivo,
     )
+    falta = await encontrar_falta(db, disciplina_id, cancelamento_in.data)
+    horas_devolvidas = falta.horas if falta else 0
+    if falta:
+        disciplina.faltas_atuais_horas = max(
+            0, disciplina.faltas_atuais_horas - falta.horas,
+        )
+        await db.delete(falta)
     db.add(cancelamento)
     await db.commit()
     await db.refresh(cancelamento)
+    cancelamento.faltas_devolvidas_horas = horas_devolvidas
+    horas = max(1, disciplina.horas_por_encontro)
+    cancelamento.aulas_restantes = max(
+        0,
+        (disciplina.limite_faltas_horas // horas
+         - disciplina.faltas_atuais_horas // horas),
+    )
     return cancelamento
 
 

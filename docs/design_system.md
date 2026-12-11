@@ -7,10 +7,10 @@ Este documento padroniza a linguagem visual, paleta de cores, componentes de UI,
 ## 1. Fundamentos Visuais
 
 ### Tema Base
-* **Estilo Geral:** Interface adaptável a claro, escuro e sistema, com superfícies e estados definidos por tokens semânticos. Paletas futuras são independentes da luminosidade.
-* **Fundo Principal (`Background`):** `bg-background` (`slate-950` / `oklch(0.141 0.005 285.823)`).
-* **Superfície dos Cards (`Card`):** `bg-card` (`slate-900/90` / `oklch(0.21 0.006 285.885)`) com efeito vidro `backdrop-blur-md`.
-* **Bordas (`Border`):** `border-border` (`slate-800` / `oklch(0.274 0.006 286.033)`).
+* **Estilo Geral:** Interface adaptável a claro, escuro e sistema, com superfícies e estados definidos por tokens semânticos em `globals.css`. Paletas futuras são independentes da luminosidade.
+* **Fundo Principal (`Background`):** `bg-background` (token semântico adaptável ao modo ativo).
+* **Superfície dos Cards (`Card`):** `bg-card` (token semântico com contraste dedicado em claro e escuro).
+* **Bordas (`Border`):** `border-border` (token semântico adaptável).
 * **Bordas dos Cards:**
   * Padrão: `border border-border bg-card`
   * Quadradinho/Checkbox: `border border-foreground/40 bg-background hover:border-foreground/80`
@@ -54,7 +54,7 @@ Este documento padroniza a linguagem visual, paleta de cores, componentes de UI,
 
 * **Atrasada / Urgência Crítica (Score > 30 ou Faltas no Limite):**
   - Estilo: `bg-destructive/15 text-destructive border-destructive/30`
-  - Ícone: Ícone de Chama (`FlameclassName="size-3.5"`) ou Alerta (`AlertTriangle`)
+  - Ícone: Ícone de Chama (`Flame` com `className="size-3.5"`) ou Alerta (`AlertTriangle`)
 * **Atenção / Urgência Média (Score 5 a 30):**
   - Estilo: `bg-amber-500/15 text-amber-400 border-amber-500/30`
 * **Normal / Segura (Score < 5):**

@@ -24,6 +24,7 @@ export interface AgendaAulaItem {
   status?: string
   note?: string
   cancellation_id?: string
+  falta_registrada?: boolean
   tem_prova: boolean
   prova_info?: {
     id: string

@@ -13,6 +13,16 @@ vi.mock("@/lib/tasks-api", () => ({
 
 beforeEach(() => vi.resetAllMocks())
 
+test.each([0, 1, 2])("contador respeita singular e plural com %i pendentes", async count => {
+  clearCache()
+  vi.mocked(fetchTarefasApi).mockResolvedValue(Array.from({ length: count }, (_, index) => ({
+    id: String(index), titulo: `Tarefa ${index}`, contexto: "PESSOAL", esforco: 1,
+    status: "PENDENTE", created_at: "2026-10-22T12:00:00Z", updated_at: "2026-10-22T12:00:00Z",
+  })))
+  render(<PriorityDashboard />)
+  expect(await screen.findByText(`${count} ${count === 1 ? "pendente" : "pendentes"}`)).toBeTruthy()
+})
+
 test("exclusão rejeitada restaura a tarefa sem depender de nova consulta", async () => {
   clearCache()
   vi.mocked(fetchTarefasApi).mockReset().mockResolvedValueOnce([{

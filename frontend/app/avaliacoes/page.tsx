@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { fetchSemestersCached, getSemesterStatus, type Semester } from "@/lib/semesters"
+import { useAppResume } from "@/lib/use-app-resume"
 import type { Discipline } from "@/lib/disciplines"
 import {
   fetchResumoMencao,
@@ -293,6 +294,7 @@ export default function AvaliacoesPage() {
     setSelectedSemesterId(semId)
     loadDisciplinesAndResumos(semId)
   }
+  useAppResume(() => { if (!isLoading) void loadDisciplinesAndResumos(selectedSemesterId) })
 
   const activeSemId = selectedSemesterId || currentSemId
   const selectedSemester = semesters.find((s) => s.id === activeSemId)
