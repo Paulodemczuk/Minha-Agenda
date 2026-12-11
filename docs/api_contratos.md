@@ -24,7 +24,7 @@
 | **Health** | `GET /health` | Status operacional da API e ambiente |
 | **Semestres** | `GET/POST /api/v1/semestres/`, `GET/PUT/DELETE /api/v1/semestres/{id}` | CRUD de semestres letivos com validação de sobreposição |
 | **Disciplinas** | `GET/POST /api/v1/disciplinas/`, `GET/PUT/DELETE /api/v1/disciplinas/{id}` | CRUD de disciplinas, horários UnB e controle de faltas |
-| **Cancelamentos** | `GET/POST /api/v1/disciplinas/{id}/cancelamentos`, `DELETE .../{data}`, `GET /api/v1/disciplinas/cancelamentos/bulk` | Cancelamento/restauração de aulas com estorno automático de falta |
+| **Cancelamentos** | `GET/POST /api/v1/disciplinas/{id}/cancelamentos`, `DELETE .../{cancelamento_id}`, `GET /api/v1/disciplinas/cancelamentos/bulk` | Cancelamento/restauração de aulas com estorno automático de falta |
 | **Avaliações e Menções** | `GET/POST /api/v1/disciplinas/{id}/avaliacoes`, `PUT/DELETE /api/v1/avaliacoes/{id}`, `GET /api/v1/disciplinas/{id}/resumo-mencao`, `GET /api/v1/disciplinas/resumo-mencao/bulk` | Gestão de notas, cálculo de média ponderada, menção UnB e simulador |
 | **Faltas por Aula** | `GET/POST /api/v1/faltas/`, `DELETE /api/v1/faltas/{disciplina_id}/{data}` | Registro e estorno idempotente de faltas por data |
 | **Feriados** | `GET /api/v1/feriados/`, `POST /api/v1/feriados/sincronizar/{ano}` | Listagem e sincronização de feriados nacionais |

@@ -70,6 +70,7 @@ backend/
 │   ├── services/                       # Regras de negócio e integrações externas
 │   │   ├── agenda_service.py           # Montagem do resumo diário/semanal em America/Sao_Paulo
 │   │   ├── disciplinas_service.py      # Parser de códigos UnB e detecção de choque de horários
+│   │   ├── faltas_service.py           # Bloqueio transacional e consulta compartilhada de faltas
 │   │   ├── feriados_service.py         # Integração com BrasilAPI para feriados
 │   │   ├── mencao_service.py           # Média ponderada, escala UnB e simulador de nota necessária
 │   │   └── priorizacao.py              # Algoritmo de Score de Urgência das tarefas
