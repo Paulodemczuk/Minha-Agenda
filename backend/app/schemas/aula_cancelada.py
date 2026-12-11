@@ -14,6 +14,8 @@ class AulaCanceladaCreate(AulaCanceladaBase):
 
 
 class AulaCanceladaResponse(AulaCanceladaBase):
+    faltas_devolvidas_horas: int = 0
+    aulas_restantes: int | None = None
     id: uuid.UUID
     disciplina_id: uuid.UUID
     created_at: datetime

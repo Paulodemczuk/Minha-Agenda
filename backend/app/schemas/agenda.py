@@ -46,6 +46,7 @@ class AulaAgendaRead(BaseModel):
     horas_por_encontro: int = 2
     limite_faltas_horas: int = 7
     faltas_atuais_horas: int = 0
+    falta_registrada: bool = False
     aulas_restantes: int = 3
     status: str = "normal"
     note: str | None = None
