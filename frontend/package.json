@@ -1,12 +1,12 @@
 {
-  "name": "my-project",
+  "name": "minha-agenda-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

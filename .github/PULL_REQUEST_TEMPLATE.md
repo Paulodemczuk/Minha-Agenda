@@ -1,8 +1,8 @@
 ## Descrição das Alterações
 Descreva de forma clara e concisa o que foi implementado ou corrigido nesta solicitação.
 
-## Cartão do Jira Relacionado
-- Chave do Cartão: `[MA-XXX]`
+## Issue / Tarefa Relacionada
+- Referência (opcional): `Closes #<numero>`
 
 ## Tipo de Mudança
 - [ ] Nova funcionalidade (`feat`)
@@ -12,7 +12,7 @@ Descreva de forma clara e concisa o que foi implementado ou corrigido nesta soli
 - [ ] Infraestrutura / CI (`infra` / `ci`)
 
 ## Checklist de Qualidade (Definition of Done)
-- [ ] Código validado com `ruff check .` sem erros.
-- [ ] Suíte de testes automatizados (`pytest`) executada com 100% de aprovação.
+- [ ] Backend validado com `ruff check .` e `pytest` sem erros.
+- [ ] Frontend validado com `pnpm run lint`, `pnpm run test` e `pnpm run build`.
 - [ ] Testado localmente ou em ambiente conteinerizado (`docker compose`).
-- [ ] Documentação viva atualizada (se aplicável).
+- [ ] Documentação atualizada (se aplicável).
