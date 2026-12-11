@@ -77,7 +77,8 @@ export async function fetchSemestersCached(forceRefresh = false, strict = false)
     if (cached && isCacheFresh("semestres_list")) return cached
   }
 
-  if (!inFlightSemestersPromise) inFlightSemestersPromise = (async () => {
+  if (!inFlightSemestersPromise) {
+    const promise = (async () => {
       const res = await fetch(`${getApiBase()}/semestres/`)
       if (!res.ok) throw new Error("Não foi possível consultar os semestres. Tente novamente.")
       const data = await res.json()
@@ -89,11 +90,17 @@ export async function fetchSemestersCached(forceRefresh = false, strict = false)
       }))
       setCachedData("semestres_list", mapped)
       return mapped
-  })()
-  try { return await inFlightSemestersPromise }
-  catch (err) {
+    })().finally(() => {
+      if (inFlightSemestersPromise === promise) inFlightSemestersPromise = null
+    })
+    inFlightSemestersPromise = promise
+  }
+
+  try {
+    return await inFlightSemestersPromise
+  } catch (err) {
     if (strict) throw err
     return getCachedData<Semester[]>("semestres_list") || []
-  } finally { inFlightSemestersPromise = null }
+  }
 }
 

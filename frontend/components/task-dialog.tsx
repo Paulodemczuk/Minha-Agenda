@@ -124,11 +124,13 @@ export function TaskDialog({ open, onOpenChange, editingDraft, onSave }: TaskDia
 
   function update<K extends keyof TaskDraft>(key: K, value: TaskDraft[K]) {
     if (key === "title" && titleError) setTitleError(null)
-    const next = { ...draft, [key]: value }
-    setDraft(next)
-    if (!editingDraft) {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)) } catch { /* Keep the current form usable. */ }
-    }
+    setDraft((prev) => {
+      const next = { ...prev, [key]: value }
+      if (!editingDraft) {
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(next)) } catch { /* Keep the current form usable. */ }
+      }
+      return next
+    })
   }
 
   async function handleSubmit(e: React.FormEvent) {

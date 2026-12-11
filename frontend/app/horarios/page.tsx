@@ -92,10 +92,11 @@ export default function HorariosPage() {
   const selectedDayLabel = WEEK_DAYS.find((d) => d.key === selectedDayKey)?.label ?? "Segunda"
 
   // 1. Recalcular dinamicamente qual semestre e disciplinas correspondem a semana exibida
-  const loadDataForWeek = async () => {
+  const loadDataForWeek = async (background = false) => {
     const version = ++loadVersion.current
-    setLoading(true)
+    if (!background) setLoading(true)
     setLoadError(null)
+    let hasCachedView = background
     try {
       const list = await fetchSemestersCached(false, true)
       if (version !== loadVersion.current) return
@@ -133,64 +134,74 @@ export default function HorariosPage() {
       const cachedClasses = getCachedData<ScheduleClass[]>(cacheKey)
 
       if (cachedClasses && cachedClasses.length > 0) {
+        hasCachedView = true
         setClasses(cachedClasses)
         setLoading(false)
-      } else {
+      } else if (!background) {
         setLoading(true)
       }
 
+      const [resDisc, resCanc, resFaltas] = await Promise.all([
+        fetch(`${getApiBase()}/disciplinas/`),
+        fetch(
+          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem.id}`
+        ).catch(() => null),
+        fetch(`${getApiBase()}/faltas/?semestre_id=${currentSem.id}`),
+      ])
 
-      const resDisc = await fetch(`${getApiBase()}/disciplinas/`)
-      if (resDisc.ok) {
-        const dataDisc: ApiDisciplineItem[] = await resDisc.json()
-        const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
-
-        const parsedList: ScheduleClass[] = []
-
-        const resCanc = await fetch(
-          `${getApiBase()}/disciplinas/cancelamentos/bulk?semestre_id=${currentSem!.id}`
-        ).catch(() => null)
-        const resFaltas = await fetch(`${getApiBase()}/faltas/?semestre_id=${currentSem!.id}`)
-        if (!resFaltas.ok) throw new Error("Não foi possível consultar as faltas.")
-        const faltasList: { disciplina_id: string; data: string }[] = await resFaltas.json()
-        const faltasSet = new Set(faltasList.map(f => `${f.disciplina_id}-${f.data}`))
-        const cancList: ApiCancelamento[] =
-          resCanc && resCanc.ok ? await resCanc.json() : (() => { throw new Error("Não foi possível consultar os cancelamentos.") })()
-        if (version !== loadVersion.current) return
-        const cancMap = new Map(
-          cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
-        )
-
-        for (const d of filteredDisc) {
-          const items = parseApiDisciplineToSchedule(d, weekDates, {
-            data_inicio: currentSem!.data_inicio,
-            data_fim: currentSem!.data_fim,
-          })
-
-          items.forEach((item) => {
-            if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
-              item.status = "cancelada"
-              item.note = "Aula Cancelada"
-              item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
-            }
-            if (
-              item.dateStr &&
-              faltasSet.has(`${item.disciplineId}-${item.dateStr}`)
-            ) {
-              item.hasAbsenceRegistered = true
-            }
-          })
-
-          parsedList.push(...items)
-        }
-
-        setClasses(parsedList)
-        setCachedData(cacheKey, parsedList)
-      } else {
+      if (!resDisc.ok) {
         throw new Error("Não foi possível carregar as aulas. Tente novamente.")
       }
+      if (!resFaltas.ok) {
+        throw new Error("Não foi possível consultar as faltas.")
+      }
+      if (!resCanc || !resCanc.ok) {
+        throw new Error("Não foi possível consultar os cancelamentos.")
+      }
+
+      const [dataDisc, cancList, faltasList]: [
+        ApiDisciplineItem[],
+        ApiCancelamento[],
+        { disciplina_id: string; data: string }[],
+      ] = await Promise.all([resDisc.json(), resCanc.json(), resFaltas.json()])
+      if (version !== loadVersion.current) return
+
+      const filteredDisc = dataDisc.filter((d) => d.semestre_id === currentSem!.id)
+      const parsedList: ScheduleClass[] = []
+      const faltasSet = new Set(faltasList.map((f) => `${f.disciplina_id}-${f.data}`))
+      const cancMap = new Map(
+        cancList.map((c) => [`${c.disciplina_id}-${c.data}`, c.id])
+      )
+
+      for (const d of filteredDisc) {
+        const items = parseApiDisciplineToSchedule(d, weekDates, {
+          data_inicio: currentSem!.data_inicio,
+          data_fim: currentSem!.data_fim,
+        })
+
+        items.forEach((item) => {
+          if (item.dateStr && cancMap.has(`${item.disciplineId}-${item.dateStr}`)) {
+            item.status = "cancelada"
+            item.note = "Aula Cancelada"
+            item.cancellationId = cancMap.get(`${item.disciplineId}-${item.dateStr}`)
+          }
+          if (
+            item.dateStr &&
+            faltasSet.has(`${item.disciplineId}-${item.dateStr}`)
+          ) {
+            item.hasAbsenceRegistered = true
+          }
+        })
+
+        parsedList.push(...items)
+      }
+
+      setClasses(parsedList)
+      setCachedData(cacheKey, parsedList)
     } catch (err) {
-      if (version === loadVersion.current) setLoadError(err instanceof Error ? err.message : "Não foi possível carregar a grade.")
+      if (version === loadVersion.current && !hasCachedView) {
+        setLoadError(err instanceof Error ? err.message : "Não foi possível carregar a grade.")
+      }
     } finally {
       if (version === loadVersion.current) setLoading(false)
     }
@@ -202,7 +213,7 @@ export default function HorariosPage() {
   }, [weekOffset, calendarDay])
   useAppResume(({ today, dayChanged }) => {
     if (dayChanged) setCalendarDay(today)
-    else if (!loading) void loadDataForWeek()
+    else if (!loading) void loadDataForWeek(classes.length > 0)
   })
 
   // 3. Registrar Falta: grava no banco e persiste trava por data no localStorage

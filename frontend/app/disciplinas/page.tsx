@@ -170,6 +170,7 @@ export default function DisciplinasPage() {
 
       if (res.ok) {
         const { faltas_atuais_horas: newAbsences } = await res.json()
+        const alreadyRegistered = newAbsences === discipline.absences
         // Limpeza de cache O(1) ultraleve: roda apenas nesta acao pontual sem afetar performance
         clearCache("disciplines")
         clearCache("disciplinas_map")
@@ -178,9 +179,14 @@ export default function DisciplinasPage() {
         setDisciplines((prev) =>
           prev.map((d) => (d.id === discipline.id ? { ...d, absences: newAbsences } : d)),
         )
-        toast.success(`Falta de hoje registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
+        if (alreadyRegistered) {
+          toast.info(`A falta de hoje já estava registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
+        } else {
+          toast.success(`Falta de hoje registrada em ${discipline.acronym || discipline.name} (${newAbsences}/${discipline.absenceLimit}h)`)
+        }
       } else {
-        toast.error("Erro ao registrar falta.")
+        const errData = await res.json().catch(() => null)
+        toast.error(typeof errData?.detail === "string" ? errData.detail : "Erro ao registrar falta.")
       }
     } catch (err) {
       console.error("Erro ao registrar falta:", err)
