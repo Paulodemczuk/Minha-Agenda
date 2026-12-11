@@ -50,3 +50,5 @@ nav:
       - Requisitos do Sistema: requisitos.md
       - Modelagem de Dados (DER): modelagem.md
       - Contratos de API REST: api_contratos.md
+      - Configuracoes e Confiabilidade: confiabilidade_configuracoes.md
+      - Design System: design_system.md
