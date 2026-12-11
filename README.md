@@ -1,8 +1,27 @@
 # Minha Agenda
 
+[![CI Backend](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-backend.yml/badge.svg)](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-backend.yml)
+[![CI Frontend](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-frontend.yml/badge.svg)](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-frontend.yml)
+[![CI Documentation](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-docs.yml/badge.svg)](https://github.com/Paulodemczuk/Minha-Agenda/actions/workflows/ci-docs.yml)
+
 Ecossistema full-stack de organização pessoal e gestão acadêmica (modelado para o formato de horários e menções da UnB), estruturado como Progressive Web App (PWA) com foco em desempenho, confiabilidade de dados e arquitetura desacoplada.
 
+**Portal de Documentação Técnica:** [paulodemczuk.github.io/Minha-Agenda](https://paulodemczuk.github.io/Minha-Agenda/)
+
 Toda a regra de negócio (cálculo de média ponderada e menções, simulador de notas, motor de priorização por Score de Urgência, controle transacional de faltas e snapshot de backup) reside no backend FastAPI, mantendo o frontend Next.js enxuto e previsível.
+
+---
+
+## Visão da Interface
+
+### Agenda Unificada (`/agenda`)
+![Agenda Unificada](docs/assets/screenshots/agenda.png)
+
+### Grade Horária Semanal (`/horarios`)
+![Grade Horária Semanal](docs/assets/screenshots/grade-horaria.png)
+
+### Avaliações e Menção UnB (`/avaliacoes`)
+![Avaliações e Menção UnB](docs/assets/screenshots/avaliacoes.png)
 
 ---
 
@@ -62,8 +81,8 @@ flowchart LR
 ### 1. Clonar o repositório e configurar variáveis de ambiente
 
 ```bash
-git clone <url-do-repositorio>
-cd "Minha agenda"
+git clone https://github.com/Paulodemczuk/Minha-Agenda.git
+cd Minha-Agenda
 ```
 
 Crie os arquivos de ambiente a partir dos exemplos:
